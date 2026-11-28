@@ -155,6 +155,25 @@ namespace Mosaic.UI.Wpf.Controls
             set => SetValue(MatchDropDownWidthProperty, value);
         }
 
+        /// <summary>
+        /// Identifies the <see cref="CornerRadius"/> dependency property.
+        /// </summary>
+        public static readonly DependencyProperty CornerRadiusProperty = DependencyProperty.Register(
+            nameof(CornerRadius), typeof(CornerRadius), typeof(SplitButton),
+            new FrameworkPropertyMetadata(new CornerRadius(0)));
+
+        /// <summary>
+        /// Gets or sets the radius of the split button's corners.
+        /// </summary>
+        /// <value>The corner radius. The default style uses the theme's button corner radius, which is 0 unless rounded buttons are enabled.</value>
+        [Category("Appearance")]
+        [Description("Radius of the split button's corners.")]
+        public CornerRadius CornerRadius
+        {
+            get => (CornerRadius)GetValue(CornerRadiusProperty);
+            set => SetValue(CornerRadiusProperty, value);
+        }
+
         private static readonly DependencyPropertyKey IsPrimaryActionEnabledPropertyKey = DependencyProperty.RegisterReadOnly(
             nameof(IsPrimaryActionEnabled), typeof(bool), typeof(SplitButton), new PropertyMetadata(true));
 

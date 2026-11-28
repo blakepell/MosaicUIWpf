@@ -70,5 +70,21 @@
                 </ContextMenu>
             </mosaic:SplitButton.ContextMenu>
         </mosaic:SplitButton>
+
+        <TextBlock Margin="0,12,0,6" Text="Rounded corners" />
+        <mosaic:SplitButton
+            Width="150"
+            HorizontalAlignment="Left"
+            Content="Rounded"
+            CornerRadius="6">
+            <mosaic:SplitButton.ContextMenu>
+                <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                    <MenuItem
+                        Command="{Binding MenuCommand}"
+                        CommandParameter="Rounded option"
+                        Header="Rounded option" />
+                </ContextMenu>
+            </mosaic:SplitButton.ContextMenu>
+        </mosaic:SplitButton>
     </StackPanel>
 </UserControl>

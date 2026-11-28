@@ -26,6 +26,7 @@ A button with two distinct hit areas: a primary action surface (left) and a drop
 | `IsDropDownOpen` | `bool` | `false` | Whether the context menu is currently open. Bindable two-way. |
 | `DropDownPlacement` | `PlacementMode` | `Bottom` | How the context menu is positioned relative to the control. |
 | `MatchDropDownWidth` | `bool` | `true` | When `true`, the context menu is at least as wide as the button. |
+| `CornerRadius` | `CornerRadius` | Theme `ButtonCornerRadius` (`0`) | Radius of the control's corners. |
 
 ## Events
 
