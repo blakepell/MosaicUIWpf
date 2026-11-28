@@ -162,9 +162,127 @@ namespace Mosaic.UI.Wpf.Controls
             typeof(WindowTitleBar),
             new PropertyMetadata("\xE922"));
 
+        /// <summary>
+        /// Gets or sets a value indicating whether the back button, shown to the left of the
+        /// app icon, is visible.  Defaults to <see langword="false"/>.
+        /// </summary>
+        public static readonly DependencyProperty ShowBackButtonProperty = DependencyProperty.Register(
+            nameof(ShowBackButton),
+            typeof(bool),
+            typeof(WindowTitleBar),
+            new FrameworkPropertyMetadata(false, (d, _) => ((WindowTitleBar)d).UpdateTitleRegion()));
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the back button is enabled.  Use this to keep the
+        /// button visible while indicating there is currently nowhere to go back to.
+        /// Defaults to <see langword="true"/>.  When <see cref="BackButtonCommand"/> is set, the
+        /// command's <see cref="ICommand.CanExecute"/> also governs the enabled state.
+        /// </summary>
+        public static readonly DependencyProperty IsBackButtonEnabledProperty = DependencyProperty.Register(
+            nameof(IsBackButtonEnabled),
+            typeof(bool),
+            typeof(WindowTitleBar),
+            new FrameworkPropertyMetadata(true));
+
+        /// <summary>
+        /// Gets or sets the command executed when the back button is clicked.
+        /// </summary>
+        public static readonly DependencyProperty BackButtonCommandProperty = DependencyProperty.Register(
+            nameof(BackButtonCommand),
+            typeof(ICommand),
+            typeof(WindowTitleBar),
+            new FrameworkPropertyMetadata(null));
+
+        /// <summary>
+        /// Gets or sets the parameter passed to <see cref="BackButtonCommand"/>.
+        /// </summary>
+        public static readonly DependencyProperty BackButtonCommandParameterProperty = DependencyProperty.Register(
+            nameof(BackButtonCommandParameter),
+            typeof(object),
+            typeof(WindowTitleBar),
+            new FrameworkPropertyMetadata(null));
+
+        /// <summary>
+        /// Gets or sets the tooltip shown when hovering the back button.  Defaults to "Back".
+        /// </summary>
+        public static readonly DependencyProperty BackButtonToolTipProperty = DependencyProperty.Register(
+            nameof(BackButtonToolTip),
+            typeof(object),
+            typeof(WindowTitleBar),
+            new FrameworkPropertyMetadata("Back"));
+
+        #endregion
+
+        #region Routed Events
+
+        /// <summary>
+        /// Identifies the <see cref="BackButtonClicked"/> routed event.
+        /// </summary>
+        public static readonly RoutedEvent BackButtonClickedEvent = EventManager.RegisterRoutedEvent(
+            nameof(BackButtonClicked),
+            RoutingStrategy.Bubble,
+            typeof(RoutedEventHandler),
+            typeof(WindowTitleBar));
+
+        /// <summary>
+        /// Occurs when the back button is clicked.  Raised before <see cref="BackButtonCommand"/> executes.
+        /// </summary>
+        [Category("Behavior")]
+        [Description("Occurs when the back button is clicked.")]
+        public event RoutedEventHandler BackButtonClicked
+        {
+            add => AddHandler(BackButtonClickedEvent, value);
+            remove => RemoveHandler(BackButtonClickedEvent, value);
+        }
+
         #endregion
 
         #region Properties
+
+        /// <inheritdoc cref="ShowBackButtonProperty"/>
+        [Category("Appearance")]
+        [Description("Whether the back button to the left of the app icon is visible.")]
+        public bool ShowBackButton
+        {
+            get => (bool)GetValue(ShowBackButtonProperty);
+            set => SetValue(ShowBackButtonProperty, value);
+        }
+
+        /// <inheritdoc cref="IsBackButtonEnabledProperty"/>
+        [Category("Behavior")]
+        [Description("Whether the back button is enabled.")]
+        public bool IsBackButtonEnabled
+        {
+            get => (bool)GetValue(IsBackButtonEnabledProperty);
+            set => SetValue(IsBackButtonEnabledProperty, value);
+        }
+
+        /// <inheritdoc cref="BackButtonCommandProperty"/>
+        [Category("Behavior")]
+        [Description("Command executed when the back button is clicked.")]
+        public ICommand? BackButtonCommand
+        {
+            get => (ICommand?)GetValue(BackButtonCommandProperty);
+            set => SetValue(BackButtonCommandProperty, value);
+        }
+
+        /// <inheritdoc cref="BackButtonCommandParameterProperty"/>
+        [Category("Behavior")]
+        [Description("Parameter passed to the back button command.")]
+        public object? BackButtonCommandParameter
+        {
+            get => GetValue(BackButtonCommandParameterProperty);
+            set => SetValue(BackButtonCommandParameterProperty, value);
+        }
+
+        /// <inheritdoc cref="BackButtonToolTipProperty"/>
+        [Category("Appearance")]
+        [Description("Tooltip shown when hovering the back button.")]
+        public object? BackButtonToolTip
+        {
+            get => GetValue(BackButtonToolTipProperty);
+            set => SetValue(BackButtonToolTipProperty, value);
+        }
 
         /// <inheritdoc cref="TitleTextProperty"/>
         public string? TitleText
@@ -445,6 +563,11 @@ namespace Mosaic.UI.Wpf.Controls
             {
                 _parentWindow?.DragMove();
             }
+        }
+
+        private void OnBackClick(object sender, RoutedEventArgs e)
+        {
+            RaiseEvent(new RoutedEventArgs(BackButtonClickedEvent, this));
         }
 
         private void OnMinimizeClick(object sender, RoutedEventArgs e)

@@ -23,10 +23,10 @@
             <!--  System Buttons (Right)  -->
             <StackPanel
                 x:Name="RightPanel"
-                SizeChanged="OnTitleLayoutSizeChanged"
                 VerticalAlignment="Center"
                 DockPanel.Dock="Right"
-                Orientation="Horizontal">
+                Orientation="Horizontal"
+                SizeChanged="OnTitleLayoutSizeChanged">
 
                 <!--  User-supplied right content (e.g. theme toggle, settings)  -->
                 <ContentPresenter Content="{Binding RightContent, ElementName=TitleBarControl}" />
@@ -74,7 +74,48 @@
                     Visibility="{Binding ShowCloseButton, ElementName=TitleBarControl, Converter={StaticResource BoolToVisibility}}" />
             </StackPanel>
 
-            <StackPanel x:Name="LeftPanel" DockPanel.Dock="Left" Orientation="Horizontal" SizeChanged="OnTitleLayoutSizeChanged">
+            <StackPanel
+                x:Name="LeftPanel"
+                DockPanel.Dock="Left"
+                Orientation="Horizontal"
+                SizeChanged="OnTitleLayoutSizeChanged">
+                <!--  Back  -->
+                <Button
+                    x:Name="BackButton"
+                    Width="40"
+                    HorizontalContentAlignment="Center"
+                    VerticalContentAlignment="Center"
+                    AutomationProperties.Name="Back"
+                    Click="OnBackClick"
+                    Command="{Binding BackButtonCommand, ElementName=TitleBarControl}"
+                    CommandParameter="{Binding BackButtonCommandParameter, ElementName=TitleBarControl}"
+                    IsEnabled="{Binding IsBackButtonEnabled, ElementName=TitleBarControl}"
+                    Style="{DynamicResource {x:Static themes:MosaicTheme.WindowTitleBarButtonStyle}}"
+                    ToolTip="{Binding BackButtonToolTip, ElementName=TitleBarControl}"
+                    ToolTipService.ShowOnDisabled="False"
+                    Visibility="{Binding ShowBackButton, ElementName=TitleBarControl, Converter={StaticResource BoolToVisibility}}">
+                    <!--  Chevron drawn as a stroked geometry so it stays crisp at any DPI and follows the button foreground.  -->
+                    <Path
+                        Data="M 5.5,0.5 L 0.5,6 L 5.5,11.5"
+                        SnapsToDevicePixels="False"
+                        Stretch="None"
+                        StrokeEndLineCap="Round"
+                        StrokeLineJoin="Round"
+                        StrokeStartLineCap="Round"
+                        StrokeThickness="1.25">
+                        <Path.Style>
+                            <Style TargetType="{x:Type Path}">
+                                <Setter Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" />
+                                <Style.Triggers>
+                                    <Trigger Property="IsEnabled" Value="False">
+                                        <Setter Property="Stroke" Value="{DynamicResource {x:Static themes:MosaicTheme.ControlDisabledForegroundBrush}}" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Path.Style>
+                    </Path>
+                </Button>
+
                 <!--  App Icon  -->
                 <Image
                     x:Name="WindowIconImage"
@@ -88,9 +129,7 @@
                     Visibility="{Binding ShowIcon, ElementName=TitleBarControl, Converter={StaticResource BoolToVisibility}}" />
 
                 <!--  User-supplied left content (e.g. breadcrumbs, search)  -->
-                <ContentPresenter
-                    VerticalAlignment="Center"
-                    Content="{Binding LeftContent, ElementName=TitleBarControl}" />
+                <ContentPresenter VerticalAlignment="Center" Content="{Binding LeftContent, ElementName=TitleBarControl}" />
             </StackPanel>
 
             <!--  Transparent fill keeps mouse-hit-test intact for dragging empty title bar space.  -->
@@ -98,7 +137,11 @@
         </DockPanel>
 
         <!--  Title text overlays the full title bar so Center means the window's true center.  -->
-        <Border x:Name="TitleRegion" Background="Transparent" IsHitTestVisible="False" ClipToBounds="True">
+        <Border
+            x:Name="TitleRegion"
+            Background="Transparent"
+            ClipToBounds="True"
+            IsHitTestVisible="False">
             <TextBlock
                 x:Name="TitleTextBlock"
                 HorizontalAlignment="{Binding TitleAlignment, ElementName=TitleBarControl}"
