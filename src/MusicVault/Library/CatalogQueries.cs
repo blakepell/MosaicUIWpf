@@ -1,0 +1,231 @@
+/*
+ * Mosaic UI for WPF
+ *
+ * @project lead      : Blake Pell
+ * @website           : https://www.blakepell.com
+ * @website           : https://www.apexgate.net
+ * @copyright         : Copyright (c), 2023-2026 All rights reserved.
+ * @license           : MIT - https://opensource.org/license/mit/
+ */
+
+using Microsoft.Data.Sqlite;
+
+namespace MusicVault;
+
+internal sealed partial class CatalogStore
+{
+    private const string TrackFields = """
+        t.id,t.path,t.stamp,t.title,t.artist,t.album,t.album_artist,t.disc,t.track_number,t.duration,t.favorite,t.pinned
+        """;
+
+    private const string Matches = """
+        (t.title LIKE $search ESCAPE '\' OR t.artist LIKE $search ESCAPE '\' OR t.album LIKE $search ESCAPE '\'
+         OR t.album_artist LIKE $search ESCAPE '\' OR t.filename LIKE $search ESCAPE '\')
+        """;
+
+    private const string UnicodeMatches = """
+        (vault_contains(t.title,$search) OR vault_contains(t.artist,$search) OR vault_contains(t.album,$search)
+         OR vault_contains(t.album_artist,$search) OR vault_contains(t.filename,$search))
+        """;
+
+    private const string AlbumOrder = "t.disc, CASE WHEN t.track_number=0 THEN 2147483647 ELSE t.track_number END, t.title COLLATE NOCASE,t.id";
+
+    // Superseded searches return no page so routine cancellation doesn't throw under the debugger.
+    internal Task<CatalogPage?> PageAsync(CatalogQuery query, int skip, int size, CancellationToken token) => Task.Run<CatalogPage?>(() =>
+    {
+        if (token.IsCancellationRequested)
+        {
+            return null;
+        }
+
+        using var db = Open();
+        var rows = query.View == CatalogView.Albums
+            ? ReadAlbums(db, query.Search, false, skip, size + 1, token).Cast<LibraryEntry>().ToList()
+            : ReadTracks(db, query, skip, size + 1, token).Cast<LibraryEntry>().ToList();
+        if (token.IsCancellationRequested)
+        {
+            return null;
+        }
+
+        var hasNext = rows.Count > size;
+        if (hasNext)
+        {
+            rows.RemoveAt(size);
+        }
+        return new CatalogPage(rows, hasNext);
+    });
+
+    internal Task<IReadOnlyList<Track>> TracksAsync(CatalogQuery query, CancellationToken token) =>
+        ReadAsync<IReadOnlyList<Track>>(db =>
+        {
+            var tracks = ReadTracks(db, query, 0, -1, token);
+            token.ThrowIfCancellationRequested();
+            return tracks;
+        }, token);
+
+    internal Task<(List<Track> Tracks, int? CurrentIndex)> LoadQueueAsync(CancellationToken token) => ReadAsync(db =>
+    {
+        using var command = Sql(db, $"""
+            SELECT {TrackFields},0,0,q.is_current
+            FROM queue q JOIN track_details t ON t.id=q.track_id
+            ORDER BY q.position
+            """);
+        using var reader = command.ExecuteReader();
+        var currentColumn = reader.GetOrdinal("is_current");
+        var tracks = new List<Track>();
+        int? currentIndex = null;
+        while (reader.Read())
+        {
+            token.ThrowIfCancellationRequested();
+            if (reader.GetBoolean(currentColumn))
+            {
+                currentIndex = tracks.Count;
+            }
+            tracks.Add(ReadTrack(reader));
+        }
+        return (tracks, currentIndex);
+    }, token);
+
+    internal Task<Track?> FindTrackAsync(long id, CancellationToken token) => ReadAsync(db =>
+    {
+        using var command = Sql(db, $"SELECT {TrackFields},0,0 FROM track_details t WHERE id=$id", null, ("$id", id));
+        using var reader = command.ExecuteReader();
+        return reader.Read() ? ReadTrack(reader) : null;
+    }, token);
+
+    internal Task<HomeLibrary> HomeAsync(CancellationToken token) => ReadAsync(db =>
+    {
+        using var count = Sql(db, "SELECT count(*) FROM catalog");
+        var total = Convert.ToInt32(count.ExecuteScalar());
+        var pinnedTracks = ReadShelf(db, "t.pinned=1 ORDER BY t.title COLLATE NOCASE,t.id", -1, token);
+        var pinnedAlbums = ReadAlbums(db, "", true, 0, -1, token);
+        var recent = ReadShelf(db, "t.last_played IS NOT NULL ORDER BY t.last_played DESC,t.id", 18, token);
+        token.ThrowIfCancellationRequested();
+        return new HomeLibrary(total, pinnedTracks, pinnedAlbums, recent);
+    }, token);
+
+    private static List<Track> ReadTracks(SqliteConnection db, CatalogQuery query, int skip, int limit, CancellationToken token)
+    {
+        var table = "catalog t";
+        var filter = "1";
+        var order = "t.title COLLATE NOCASE,t.artist COLLATE NOCASE,t.id";
+        var positions = "0,0";
+        var parameters = new List<(string, object)> { ("$skip", skip), ("$limit", limit) };
+        switch (query.View)
+        {
+            case CatalogView.Playlist:
+                table = """
+                    (SELECT id,track_id,position,ROW_NUMBER() OVER (ORDER BY position,id) AS number
+                     FROM playlist_entries WHERE playlist_id=$playlist) e JOIN track_details t ON t.id=e.track_id
+                    """;
+                positions = "e.id,e.number";
+                order = "e.position,e.id";
+                parameters.Add(("$playlist", query.Playlist!.Id));
+                break;
+            case CatalogView.Album:
+                filter = "t.album=$album COLLATE NOCASE AND t.album_artist=$artist COLLATE NOCASE";
+                order = AlbumOrder;
+                positions = "0,t.track_number";
+                parameters.Add(("$album", query.Album!.Title));
+                parameters.Add(("$artist", query.Album.Artist));
+                break;
+            case CatalogView.Favorites:
+                filter = "t.favorite=1";
+                break;
+        }
+        if (query.Search.Length > 0)
+        {
+            var (match, value) = PrepareSearch(db, query.Search);
+            if (match.Length > 0)
+            {
+                filter += " AND " + match;
+                parameters.Add(("$search", value));
+            }
+        }
+        using var command = Sql(db, $"""
+            SELECT {TrackFields},{positions} FROM {table} WHERE {filter}
+            ORDER BY {order} LIMIT $limit OFFSET $skip
+            """, null, parameters.ToArray());
+        return ReadTrackRows(command, token);
+    }
+
+    private static List<Album> ReadAlbums(SqliteConnection db, string search, bool pinned, int skip, int limit, CancellationToken token)
+    {
+        var (match, value) = PrepareSearch(db, search);
+        var searchClause = match.Length > 0 ? $"HAVING MAX({match})=1" : "";
+        var pinClause = pinned ? """
+            AND EXISTS (SELECT 1 FROM album_pins WHERE title=t.album COLLATE NOCASE AND artist=t.album_artist COLLATE NOCASE)
+            """ : "";
+        using var command = Sql(db, $"""
+            WITH albums AS (
+                SELECT t.album AS title,t.album_artist AS artist,
+                    COALESCE(MIN(CASE WHEN t.plays>0 THEN t.id END),MIN(t.id)) AS cover_id,COUNT(*) AS track_count
+                FROM catalog t WHERE t.album<>'' {pinClause}
+                GROUP BY t.album COLLATE NOCASE,t.album_artist COLLATE NOCASE
+                {searchClause}
+            )
+            SELECT {TrackFields},0,0,a.title,a.artist,a.track_count,p.title IS NOT NULL
+            FROM albums a JOIN track_details t ON t.id=a.cover_id
+            LEFT JOIN album_pins p ON p.title=a.title COLLATE NOCASE AND p.artist=a.artist COLLATE NOCASE
+            ORDER BY a.title COLLATE NOCASE,a.artist COLLATE NOCASE,a.cover_id LIMIT $limit OFFSET $skip
+            """, null, ("$search", value), ("$skip", skip), ("$limit", limit));
+        using var reader = command.ExecuteReader();
+        var result = new List<Album>();
+        while (!token.IsCancellationRequested && reader.Read())
+        {
+            result.Add(new(reader.GetString(14), reader.GetString(15), ReadTrack(reader), reader.GetInt32(16), reader.GetBoolean(17)));
+        }
+        return result;
+    }
+
+    private static List<Track> ReadShelf(SqliteConnection db, string filter, int limit, CancellationToken token)
+    {
+        using var command = Sql(db, $"SELECT {TrackFields},0,0 FROM catalog t WHERE {filter} LIMIT $limit", null, ("$limit", limit));
+        return ReadTrackRows(command, token);
+    }
+
+    private static List<Track> ReadTrackRows(SqliteCommand command, CancellationToken token)
+    {
+        using var reader = command.ExecuteReader();
+        var result = new List<Track>();
+        while (!token.IsCancellationRequested && reader.Read())
+        {
+            result.Add(ReadTrack(reader));
+        }
+        return result;
+    }
+
+    private static Track ReadTrack(SqliteDataReader reader) => new(
+        reader.GetInt64(0), reader.GetString(1), reader.GetInt64(2), reader.GetString(3), reader.GetString(4),
+        reader.GetString(5), reader.GetString(6), reader.GetInt32(7), reader.GetInt32(8), reader.GetDouble(9),
+        reader.GetBoolean(10), reader.GetBoolean(11), reader.GetInt64(12), reader.GetInt32(13));
+
+    private static (string Match, string Value) PrepareSearch(SqliteConnection db, string text)
+    {
+        var colon = text.IndexOf(':');
+        var column = colon >= 0 ? text[..colon].Trim().ToUpperInvariant() switch
+        {
+            "SONG" => "t.title",
+            "ARTIST" => "t.artist",
+            "ALBUM" => "t.album",
+            _ => null
+        } : null;
+        if (column is not null)
+        {
+            text = text[(colon + 1)..].Trim();
+        }
+        if (text.Length == 0)
+        {
+            return ("", "");
+        }
+        if (text.All(char.IsAscii))
+        {
+            var match = column is null ? Matches : $"""{column} LIKE $search ESCAPE '\'""";
+            return (match, "%" + text.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_") + "%");
+        }
+        // SQLite's built-in LIKE folds ASCII case. Use ordinal folding for non-ASCII queries.
+        db.CreateFunction<string, string, bool>("vault_contains",
+            (value, term) => value.Contains(term, StringComparison.OrdinalIgnoreCase), isDeterministic: true);
+        return (column is null ? UnicodeMatches : $"vault_contains({column},$search)", text);
+    }
+}

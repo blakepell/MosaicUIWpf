@@ -11,14 +11,15 @@
 namespace Mosaic.UI.Wpf.Controls
 {
     /// <summary>
-    /// A non-interactive category label displayed inside a <see cref="SideMenu"/>.
+    /// A category label displayed inside a <see cref="SideMenu"/>.
     /// Place one anywhere inside <see cref="SideMenu.MenuItems"/> to visually group the
     /// items that follow it.
     /// </summary>
     /// <remarks>
     /// <see cref="SideMenuHeader"/> extends <see cref="SideMenuItem"/> so it can live in the
     /// same <see cref="SideMenu.MenuItems"/> collection without any type changes.  It is
-    /// rendered with a distinct template and is never selectable.
+    /// rendered with a distinct template and is never selectable. Use
+    /// <see cref="SideMenuItem.Header"/> to display optional content beside the label.
     /// </remarks>
     /// <example>
     /// <code>

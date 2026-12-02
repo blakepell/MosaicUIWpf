@@ -16,6 +16,7 @@ using Mosaic.UI.Wpf.Themes;
 using System.Collections.Concurrent;
 using System.Runtime;
 using System.Text.Json;
+using Mosaic.UI.Wpf.Logging;
 
 namespace Mosaic.UI.Wpf
 {
@@ -150,7 +151,18 @@ namespace Mosaic.UI.Wpf
                 }
 
                 // Didn't exist, instantiate it and save it after making sure there's a DocumentsFolder on it.
-                var clientSettings = appFolderFs.Read<LocalSettings>("LocalSettings.json") ?? new();
+                LocalSettings? clientSettings = null;
+
+                try
+                {
+                    clientSettings = appFolderFs.Read<LocalSettings>("LocalSettings.json");
+                }
+                catch (Exception e)
+                {
+                    Logger.LogError(e, showMessageBox: true);
+                }
+
+                clientSettings ??= new LocalSettings();
 
                 // If there is no document folder set, use the default document folder in the users documents.
                 if (string.IsNullOrWhiteSpace(clientSettings.DocumentsFolder))

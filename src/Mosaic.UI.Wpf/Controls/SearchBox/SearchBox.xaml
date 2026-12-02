@@ -9,7 +9,8 @@
         <Setter Property="BorderBrush" Value="{DynamicResource {x:Static themes:MosaicTheme.ControlBorderBrush}}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="UseLayoutRounding" Value="True" />
-        <Setter Property="Padding" Value="5,4,0,0" />
+        <Setter Property="Padding" Value="5,2,0,2" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="Foreground" Value="{DynamicResource {x:Static themes:MosaicTheme.ControlTextForegroundBrush}}" />
@@ -123,26 +124,22 @@
                                     </Viewbox>
                                 </Grid>
                             </Border>
-                            <!--  Watermark TextBlock  -->
-                            <TextBlock
-                                x:Name="WatermarkTextBlock"
-                                Margin="3,0,0,0"
-                                Padding="5,0,0,0"
-                                VerticalAlignment="Center"
-                                Background="{TemplateBinding Background}"
-                                FontSize="{TemplateBinding FontSize}"
-                                Foreground="Gray"
-                                Text="{Binding Watermark, RelativeSource={RelativeSource TemplatedParent}}"
-                                Visibility="Collapsed" />
-
-                            <ScrollViewer
-                                x:Name="PART_ContentHost"
-                                Height="{TemplateBinding Height}"
-                                Margin="0,0,0,0"
-                                Padding="5,4,0,0"
-                                Panel.ZIndex="1"
-                                Background="{TemplateBinding Background}"
-                                Foreground="{TemplateBinding Foreground}" />
+                            <Grid>
+                                <ScrollViewer
+                                    x:Name="PART_ContentHost"
+                                    VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                    Padding="{TemplateBinding Padding}"
+                                    Background="{TemplateBinding Background}"
+                                    Foreground="{TemplateBinding Foreground}" />
+                                <TextBlock
+                                    x:Name="WatermarkTextBlock"
+                                    VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                    Padding="{TemplateBinding Padding}"
+                                    Foreground="Gray"
+                                    IsHitTestVisible="False"
+                                    Text="{TemplateBinding Watermark}"
+                                    Visibility="Collapsed" />
+                            </Grid>
                         </DockPanel>
 
                     </Border>

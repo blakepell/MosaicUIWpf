@@ -1,0 +1,23 @@
+<wpf:MosaicApp
+    x:Class="MusicVault.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mosaic="http://schemas.apexgate.net/wpf/mosaic-ui"
+    xmlns:vm="clr-namespace:MusicVault"
+    xmlns:wpf="clr-namespace:Mosaic.UI.Wpf;assembly=Mosaic.UI.Wpf"
+    x:TypeArguments="vm:AppSettings, vm:VaultViewModel"
+    Exit="App_OnExit"
+    Startup="App_OnStartup"
+    StartupUri="MainWindow.xaml">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <mosaic:ThemeManager
+                    Native="True"
+                    SystemColors="False"
+                    Theme="Black" />
+                <ResourceDictionary Source="Views/VaultStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</wpf:MosaicApp>

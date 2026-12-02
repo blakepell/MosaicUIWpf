@@ -1,0 +1,256 @@
+/*
+ * Mosaic UI for WPF
+ *
+ * @project lead      : Blake Pell
+ * @website           : https://www.blakepell.com
+ * @website           : https://www.apexgate.net
+ * @copyright         : Copyright (c), 2023-2026 All rights reserved.
+ * @license           : MIT - https://opensource.org/license/mit/
+ */
+
+namespace MusicVault;
+
+public partial class VaultViewModel
+{
+    internal async Task<Playlist?> CreatePlaylistAsync(string name, string description)
+    {
+        Playlist? playlist = null;
+        await RunUiAsync(async () =>
+        {
+            playlist = await _store.CreatePlaylistAsync(name, description, _lifetime.Token);
+            await RefreshPlaylistsAsync();
+            await OpenPlaylistAsync(playlist);
+        });
+        return playlist;
+    }
+
+    internal Task EditPlaylistAsync(Playlist playlist, string name, string description) => RunUiAsync(async () =>
+    {
+        await _store.EditPlaylistAsync(playlist, name, description, _lifetime.Token);
+        await RefreshPlaylistsAsync();
+    });
+
+    internal Task SavePlaylistCoverAsync(Playlist playlist, string path) => RunUiAsync(async () =>
+    {
+        await _store.SavePlaylistCoverAsync(playlist, path, _lifetime.Token);
+        await RefreshPlaylistsAsync();
+    });
+
+    internal Task DeletePlaylistAsync(Playlist playlist) => RunUiAsync(async () =>
+    {
+        await _store.DeletePlaylistAsync(playlist, _lifetime.Token);
+        if (ActivePlaylist?.Id == playlist.Id)
+        {
+            NavigateHome();
+        }
+        await RefreshPlaylistsAsync();
+    });
+
+    internal Task ImportPlaylistAsync(string path) => RunUiAsync(async () =>
+    {
+        var result = await _store.ImportAsync(path, _lifetime.Token);
+        await RefreshPlaylistsAsync();
+        await OpenPlaylistAsync(result.Playlist);
+        await RefreshHomeAsync();
+        Status = $"Imported {result.Imported:N0} tracks. {result.Skipped:N0} missing or unsupported entries.";
+        RequestIndex(scan: false);
+    });
+
+    internal Task AddToPlaylistAsync(Playlist playlist, LibraryEntry entry) => AddEntriesToPlaylistAsync(playlist, [entry]);
+
+    internal Task AddEntriesToPlaylistAsync(Playlist playlist, IReadOnlyList<LibraryEntry> entries) => RunUiAsync(async () =>
+    {
+        var tracks = await ResolveEntriesAsync(entries);
+        if (tracks.Count == 0)
+        {
+            Status = "No tracks are available for this entry.";
+            return;
+        }
+        var added = await _store.AddToPlaylistAsync(playlist, tracks, _lifetime.Token);
+        if (added == 0)
+        {
+            Status = $"The selected tracks are already in {playlist.Name}.";
+            return;
+        }
+        await RefreshPlaylistsAsync();
+        if (ActivePlaylist?.Id == playlist.Id)
+        {
+            await RefreshResultsAsync();
+        }
+        Status = $"Added {added:N0} {(added == 1 ? "track" : "tracks")} to {playlist.Name}.";
+    });
+
+    internal Task RemovePlaylistEntryAsync(Track track) => RunUiAsync(async () =>
+    {
+        if (ActivePlaylist is { } playlist && track.PlaylistEntryId > 0)
+        {
+            await _store.RemovePlaylistEntryAsync(playlist, track, _lifetime.Token);
+            await RefreshPlaylistsAsync();
+            await RefreshResultsAsync();
+        }
+    });
+
+    internal Task MovePlaylistEntryAsync(Track track, Track target, bool after) => RunUiAsync(async () =>
+    {
+        if (ActivePlaylist is { } playlist && track.PlaylistEntryId > 0 && target.PlaylistEntryId > 0)
+        {
+            await _store.MoveEntryAsync(playlist, track, target, after, _lifetime.Token);
+            await RefreshPlaylistsAsync();
+            await RefreshResultsAsync();
+        }
+    });
+
+    internal Task SetFavoriteAsync(Track track, bool favorite) => SaveFavoritesAsync(async () =>
+    {
+        await _store.SetFavoriteAsync(track.Id, favorite, _lifetime.Token);
+        await RefreshTrackAsync(track);
+    });
+
+    internal Task SetPlaylistFavoritesAsync(Playlist playlist, bool favorite) => SaveFavoritesAsync(async () =>
+    {
+        var ids = await _store.SetPlaylistFavoritesAsync(playlist, favorite, _lifetime.Token);
+        QueueItem UpdateFavorite(QueueItem item) => ids.Contains(item.Track.Id) && item.Track.IsFavorite != favorite
+            ? item with { Track = item.Track with { IsFavorite = favorite } }
+            : item;
+
+        var updatedQueue = Queue.Select(UpdateFavorite).ToArray();
+        if (!Queue.SequenceEqual(updatedQueue))
+        {
+            Queue = new(updatedQueue);
+            if (CurrentQueueItem is { } current)
+            {
+                CurrentQueueItem = UpdateFavorite(current);
+            }
+        }
+        for (var i = 0; i < _shuffleRemaining.Count; i++)
+        {
+            _shuffleRemaining[i] = UpdateFavorite(_shuffleRemaining[i]);
+        }
+    });
+
+    private Task SaveFavoritesAsync(Func<Task> save) => RunUiAsync(async () =>
+    {
+        if (IsSavingFavorite)
+        {
+            return;
+        }
+
+        IsSavingFavorite = true;
+        try
+        {
+            await save();
+            await RefreshHomeAsync();
+            await RefreshResultsAsync();
+        }
+        finally
+        {
+            IsSavingFavorite = false;
+        }
+    });
+
+    internal Task TogglePinAsync(LibraryEntry entry) => RunUiAsync(async () =>
+    {
+        var pinned = await _store.TogglePinAsync(entry, _lifetime.Token);
+        if (entry is Album && ActiveAlbum is { } album
+            && string.Equals(entry.Title, album.Title, StringComparison.OrdinalIgnoreCase)
+            && string.Equals(entry.Artist, album.Artist, StringComparison.OrdinalIgnoreCase))
+        {
+            ActiveAlbum = album with { IsPinned = pinned };
+        }
+        else if (entry is Track track)
+        {
+            await RefreshTrackAsync(track);
+        }
+        await RefreshHomeAsync();
+        await RefreshResultsAsync();
+    });
+
+    internal Task EditTrackAsync(Track track, TrackTags tags) => RunUiAsync(async () =>
+    {
+        await _store.EditTrackAsync(track, tags, _lifetime.Token);
+        await RefreshTrackAsync(track);
+        await RefreshHomeAsync();
+        await RefreshResultsAsync();
+    });
+
+    internal Task EditAlbumAsync(Album album, string title, string artist) => RunUiAsync(async () =>
+    {
+        await _store.EditAlbumAsync(album, title, artist, _lifetime.Token);
+        if (ActiveAlbum is { } active && active.Title == album.Title && active.Artist == album.Artist)
+        {
+            ActiveAlbum = album with { Title = title, Artist = artist };
+        }
+        if (CurrentTrack is { } current && current.Album == album.Title && current.AlbumArtist == album.Artist)
+        {
+            await RefreshTrackAsync(current);
+        }
+        await RefreshHomeAsync();
+        await RefreshResultsAsync();
+    });
+
+    private async Task RefreshTrackAsync(Track track)
+    {
+        if (await _store.FindTrackAsync(track.Id, _lifetime.Token) is not { } updated)
+        {
+            return;
+        }
+        for (var i = 0; i < Queue.Count; i++)
+        {
+            var item = Queue[i];
+            if (item.Track.Id != updated.Id)
+            {
+                continue;
+            }
+            var replacement = WithMetadata(item, updated);
+            Queue[i] = replacement;
+            if (CurrentQueueItem?.Key == item.Key)
+            {
+                CurrentQueueItem = replacement;
+            }
+            var shuffleIndex = _shuffleRemaining.IndexOf(item);
+            if (shuffleIndex >= 0)
+            {
+                _shuffleRemaining[shuffleIndex] = replacement;
+            }
+        }
+    }
+
+    private Task RefreshCurrentTrackAsync() => CurrentQueueItem is { } item ? RefreshCurrentTrackAsync(item) : Task.CompletedTask;
+
+    private async Task RefreshCurrentTrackAsync(QueueItem item)
+    {
+        var updated = await _store.FindTrackAsync(item.Track.Id, _lifetime.Token);
+        if (updated is null || CurrentQueueItem is not { } current || current.Key != item.Key)
+        {
+            return;
+        }
+        var replacement = WithMetadata(current, updated);
+        var index = Queue.IndexOf(current);
+        if (replacement != current && index >= 0)
+        {
+            Queue[index] = replacement;
+            CurrentQueueItem = replacement;
+        }
+    }
+
+    private static QueueItem WithMetadata(QueueItem item, Track track) =>
+        item with { Track = track with { PlaylistEntryId = item.Track.PlaylistEntryId, Position = item.Track.Position } };
+
+    private async Task<IReadOnlyList<Track>> ResolveEntryAsync(LibraryEntry entry) => entry is Track track ? [track] :
+        await _store.TracksAsync(new(CatalogView.Album, "", null, (Album)entry), _lifetime.Token);
+
+    private async Task<IReadOnlyList<Track>> ResolveEntriesAsync(IReadOnlyList<LibraryEntry> entries)
+    {
+        if (entries.Count == 1)
+        {
+            return await ResolveEntryAsync(entries[0]);
+        }
+
+        var tracks = new List<Track>();
+        foreach (var entry in entries)
+        {
+            tracks.AddRange(await ResolveEntryAsync(entry));
+        }
+        return tracks;
+    }
+}

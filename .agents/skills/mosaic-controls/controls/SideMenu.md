@@ -46,6 +46,7 @@ A collapsible vertical navigation menu. Items are `SideMenuItem` objects, each w
 |---|---|---|
 | `Text` | `string` | Label shown beside the icon. |
 | `ImageSource` | `string` | Path to the 48px icon image. |
+| `IconTemplate` | `DataTemplate` | Optional icon template that receives the menu item and overrides the default image. |
 | `ContentType` | `Type` | `Type` of the view to navigate to when clicked. |
 | `ContentTypeIsSingleton` | `bool` | When `true`, `AppServices` resolves one shared instance of `ContentType`. |
 | `ParameterCollection` | `SideMenuParameterCollection` | Key/value pairs passed to the view (see below). |
@@ -92,5 +93,5 @@ The demo app passes parameters to `ShellView` via:
 ## Notes
 
 - `ISideMenuRecipient` can be implemented by a view to receive the `SideMenuItem` when navigation occurs.
-- `SideMenuHeader` is a non-navigable grouping item (no icon, no navigation).
+- `SideMenuHeader` is a non-navigable grouping item. Its optional `Header` content appears to the right of the label.
 - Sub-items create collapsible tree nodes in the menu.

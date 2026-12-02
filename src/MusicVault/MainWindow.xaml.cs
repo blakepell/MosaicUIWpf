@@ -1,0 +1,441 @@
+/*
+ * Mosaic UI for WPF
+ *
+ * @project lead      : Blake Pell
+ * @website           : https://www.blakepell.com
+ * @website           : https://www.apexgate.net
+ * @copyright         : Copyright (c), 2023-2026 All rights reserved.
+ * @license           : MIT - https://opensource.org/license/mit/
+ */
+
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Globalization;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Data;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Media.Media3D;
+using System.Windows.Threading;
+using Argus.IO;
+using Argus.Memory;
+using Microsoft.Win32;
+using Mosaic.UI.Wpf;
+using Mosaic.UI.Wpf.Cache;
+using Mosaic.UI.Wpf.Controls;
+using Mosaic.UI.Wpf.Themes;
+
+namespace MusicVault;
+
+/// <summary>The Music Vault library, queue, and transport shell.</summary>
+public partial class MainWindow : Window
+{
+    private readonly VaultViewModel _vault;
+    private readonly AppSettings _appSettings;
+    private readonly ThemeManager _themeManager;
+    private readonly SideMenuItem _music;
+    private readonly SideMenuItem _settings;
+    private readonly SideMenuItem _database;
+    private readonly int _playlistStart;
+    private readonly DispatcherTimer _clock;
+    private long? _seekTrackKey;
+    private double _seekThumbOffset;
+
+    public MainWindow()
+    {
+        InitializeComponent();
+        _vault = AppServices.GetRequiredService<VaultViewModel>();
+        _appSettings = AppServices.GetRequiredService<AppSettings>();
+        _themeManager = AppServices.GetRequiredService<ThemeManager>();
+        ThemeSelector.SelectedValue = _themeManager.Theme;
+        ThemeSelector.SelectionChanged += ThemeSelectionChanged;
+        RestorePaneWidths();
+        DataContext = _vault;
+        _vault.PropertyChanged += ModelChanged;
+        _music = new SideMenuItem("Music", command: _vault.NavigateHomeCommand) { ImageSource = ImageCache.GetImage("app.png") };
+        _settings = new SideMenuItem("Settings", command: _vault.NavigateSettingsCommand) { ImageSource = ImageCache.GetImage("settings-48.png") };
+        _database = new SideMenuItem("Database", command: _vault.NavigateDatabaseCommand)
+        {
+            ImageSource = new BitmapImage(new Uri("pack://application:,,,/MusicVault;component/Assets/database-search-48.png"))
+        };
+        var optionsEnd = Navigation.MenuItems.Count - 1;
+        Navigation.MenuItems.Insert(optionsEnd, _music);
+        Navigation.MenuItems.Insert(optionsEnd + 1, _settings);
+        Navigation.MenuItems.Insert(optionsEnd + 2, _database);
+        _playlistStart = Navigation.MenuItems.Count;
+        _clock = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(150) };
+        _clock.Tick += (_, _) => _vault.Tick(_seekTrackKey.HasValue);
+        ThemeManager.ThemeChanged += SyncThemeSelection;
+    }
+
+    private void CycleTheme(object sender, RoutedEventArgs e) => _themeManager.CycleTheme();
+
+    private void ThemeSelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (ThemeSelector.SelectedValue is MosaicThemeMode theme && theme != _themeManager.Theme)
+        {
+            _themeManager.Theme = theme;
+            _appSettings.Theme = theme;
+        }
+    }
+
+    private void SyncThemeSelection(object? sender, MosaicThemeMode theme) => ThemeSelector.SelectedValue = _themeManager.Theme;
+
+    private async void FavoriteChanged(object sender, RoutedEventArgs e)
+    {
+        if (sender is FavoriteCheckBox { IsEnabled: true, IsChecked: bool favorite, DataContext: Track track } checkbox
+            && favorite != track.IsFavorite)
+        {
+            await _vault.SetFavoriteAsync(track, favorite);
+            checkbox.GetBindingExpression(FavoriteCheckBox.IsCheckedProperty)?.UpdateTarget();
+        }
+    }
+
+    private async void WindowLoaded(object sender, RoutedEventArgs e)
+    {
+        Loaded -= WindowLoaded;
+        Navigation.SelectedItem = _music;
+        _clock.Start();
+        await _vault.InitializeAsync(_appSettings, AppServices.GetRequiredService<JsonFileService>().FolderPath);
+    }
+
+    private void WindowClosed(object? sender, EventArgs e)
+    {
+        _editor?.Close(false);
+        _clock.Stop();
+        ThemeManager.ThemeChanged -= SyncThemeSelection;
+        DatabaseQuery.Dispose();
+        _vault.PropertyChanged -= ModelChanged;
+        _vault.SaveQueueOnExit();
+        _vault.Dispose();
+    }
+
+    private void ModelChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        switch (e.PropertyName)
+        {
+            case nameof(VaultViewModel.IsQueueOpen):
+                UpdatePaneLimits();
+                break;
+            case nameof(VaultViewModel.Screen):
+            case nameof(VaultViewModel.ActivePlaylist):
+                _ = Dispatcher.InvokeAsync(SyncNavigation, DispatcherPriority.DataBind);
+                break;
+            case nameof(VaultViewModel.Playlists):
+                SyncPlaylistMenu();
+                break;
+            case nameof(VaultViewModel.CurrentQueueItem) when _vault.CurrentQueueItem is { } item:
+                _ = Dispatcher.InvokeAsync(() =>
+                {
+                    if (_vault.IsQueueOpen)
+                    {
+                        QueueList.ScrollIntoView(item);
+                    }
+                }, DispatcherPriority.Loaded);
+                break;
+        }
+    }
+
+    private void SyncPlaylistMenu()
+    {
+        var menu = Navigation.MenuItems;
+        var playlistItems = menu.OfType<PlaylistMenuItem>().ToDictionary(item => ((Playlist)item.Tag!).Id);
+        var index = _playlistStart;
+        foreach (var playlist in _vault.Playlists)
+        {
+            if (playlistItems.TryGetValue(playlist.Id, out var item))
+            {
+                item.Tag = playlist;
+                item.Text = playlist.Name;
+                if (!ReferenceEquals(menu[index], item))
+                {
+                    menu.Move(menu.IndexOf(item), index);
+                }
+            }
+            else
+            {
+                menu.Insert(index, new PlaylistMenuItem
+                {
+                    Tag = playlist,
+                    Text = playlist.Name,
+                    IconTemplate = (DataTemplate)Navigation.FindResource("PlaylistNavigationIcon")
+                });
+            }
+            index++;
+        }
+        while (menu.Count > index)
+        {
+            menu.RemoveAt(index);
+        }
+    }
+
+    private void SyncNavigation()
+    {
+        Navigation.SelectedItem = _vault.Screen switch
+        {
+            VaultScreen.Settings => _settings,
+            VaultScreen.Database => _database,
+            VaultScreen.Playlist when _vault.ActivePlaylist is { } active =>
+                Navigation.MenuItems.FirstOrDefault(item => item.Tag is Playlist playlist && playlist.Id == active.Id),
+            _ => _music
+        };
+    }
+
+    private async void OpenPlaylistFromMenu(object? sender, SideMenuItemClickEventArgs e)
+    {
+        if (e.Item is PlaylistMenuItem { Tag: Playlist playlist } && playlist.Id != _vault.ActivePlaylist?.Id)
+        {
+            await _vault.OpenPlaylistCommand.ExecuteAsync(playlist);
+        }
+    }
+
+    private void ActivatePlaylistFromKeyboard(object sender, KeyEventArgs e)
+    {
+        if (e.Key is Key.Enter or Key.Space && sender is SideMenuItemControl { MenuItem: { } item })
+        {
+            e.Handled = true;
+            Navigation.SelectItem(item);
+        }
+    }
+
+    private void OpenSettings(object sender, RoutedEventArgs e) => Navigation.SelectItem(_settings);
+
+    private void OpenSettingsFolder(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var folder = AppServices.GetRequiredService<JsonFileService>().FolderPath;
+            using var process = Process.Start(new ProcessStartInfo(folder) { UseShellExecute = true });
+        }
+        catch (Win32Exception ex)
+        {
+            _vault.Status = $"Could not open the settings folder. {ex.Message}";
+        }
+    }
+
+    private async void AddFolder(object sender, RoutedEventArgs e)
+    {
+        var picker = new OpenFolderDialog { Title = "Choose a folder to index" };
+        if (picker.ShowDialog(this) == true)
+        {
+            await _vault.AddFolderAsync(picker.FolderName);
+        }
+    }
+
+    private async void RemoveFolder(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is MusicFolder folder)
+        {
+            await _vault.RemoveFolderAsync(folder);
+        }
+    }
+
+    private async void ImportPlaylist(object sender, RoutedEventArgs e)
+    {
+        var picker = new OpenFileDialog { Title = "Import a playlist", Filter = "M3U playlists (*.m3u;*.m3u8)|*.m3u;*.m3u8" };
+        if (picker.ShowDialog(this) == true)
+        {
+            await _vault.ImportPlaylistAsync(picker.FileName);
+        }
+    }
+
+    private async void ActivateEntry(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ChangedButton != MouseButton.Left || Ancestor<ButtonBase>(e.OriginalSource) is not null
+            || Ancestor<ListBoxItem>(e.OriginalSource) is not { } row)
+        {
+            return;
+        }
+        e.Handled = true;
+        await ActivateAsync(row.DataContext);
+    }
+
+    private Task ActivateAsync(object? entry) => entry switch
+    {
+        Album album => _vault.OpenAlbumCommand.ExecuteAsync(album),
+        Track track => _vault.PlayEntryCommand.ExecuteAsync(track),
+        QueueItem item => _vault.PlayQueueItemCommand.ExecuteAsync(item),
+        _ => Task.CompletedTask
+    };
+
+    private async void HandleKey(object sender, KeyEventArgs e)
+    {
+        if (_editor?.Content is ArtworkPicker)
+        {
+            return;
+        }
+        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key is Key.D1 or Key.D2 or Key.D3 && _editor is null)
+        {
+            Navigation.SelectItem(e.Key switch { Key.D1 => _music, Key.D2 => _settings, _ => _database });
+            e.Handled = true;
+            return;
+        }
+        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.F && !DatabaseQuery.IsKeyboardFocusWithin)
+        {
+            if (!_vault.ShowSearch)
+            {
+                Navigation.SelectItem(_music);
+            }
+            GlobalSearch.Focus();
+            GlobalSearch.SelectAll();
+            e.Handled = true;
+            return;
+        }
+        if (e.Key == Key.Enter && Ancestor<ListBoxItem>(e.OriginalSource)?.DataContext is LibraryEntry or QueueItem
+            && Ancestor<ButtonBase>(e.OriginalSource) is null)
+        {
+            e.Handled = true;
+            await ActivateAsync(Ancestor<ListBoxItem>(e.OriginalSource)!.DataContext);
+            return;
+        }
+        if (e.Key == Key.MediaPlayPause || (e.Key == Key.Space && Keyboard.Modifiers == ModifierKeys.None
+            && !DatabaseQuery.IsKeyboardFocusWithin
+            && Ancestor<TextBoxBase>(e.OriginalSource) is null && Ancestor<ButtonBase>(e.OriginalSource) is null
+            && Ancestor<SideMenuItemControl>(e.OriginalSource)?.MenuItem is not PlaylistMenuItem
+            && Ancestor<Slider>(e.OriginalSource) is null && !e.IsRepeat))
+        {
+            e.Handled = true;
+            await _vault.TogglePlayCommand.ExecuteAsync(null);
+        }
+        else if (e.Key == Key.MediaNextTrack)
+        {
+            e.Handled = true;
+            await _vault.NextCommand.ExecuteAsync(null);
+        }
+        else if (e.Key == Key.MediaPreviousTrack)
+        {
+            e.Handled = true;
+            await _vault.PreviousCommand.ExecuteAsync(null);
+        }
+    }
+
+    private void BeginSeek(object sender, MouseButtonEventArgs e)
+    {
+        if (_vault.CurrentQueueItem is not { } item ||
+            SeekSlider.Template.FindName("PART_Track", SeekSlider) is not System.Windows.Controls.Primitives.Track track ||
+            !SeekSlider.CaptureMouse())
+        {
+            return;
+        }
+
+        e.Handled = true;
+        SeekSlider.Focus();
+        _seekTrackKey = item.Key;
+        _seekThumbOffset = track.Thumb.IsMouseOver
+            ? e.GetPosition(track.Thumb).X - track.Thumb.ActualWidth / 2
+            : 0;
+        UpdateSeekPreview(e);
+    }
+
+    private void PreviewSeek(object sender, MouseEventArgs e)
+    {
+        if (_seekTrackKey.HasValue)
+        {
+            e.Handled = true;
+            UpdateSeekPreview(e);
+        }
+    }
+
+    private void UpdateSeekPreview(MouseEventArgs e)
+    {
+        if (_seekTrackKey == _vault.CurrentQueueItem?.Key &&
+            SeekSlider.Template.FindName("PART_Track", SeekSlider) is System.Windows.Controls.Primitives.Track track)
+        {
+            var distance = e.GetPosition(track).X - track.Thumb.ActualWidth / 2 - _seekThumbOffset;
+            var position = SeekSlider.Minimum + track.ValueFromDistance(distance, 0);
+            if (double.IsFinite(position))
+            {
+                SeekSlider.SetCurrentValue(Slider.ValueProperty, Math.Clamp(position, SeekSlider.Minimum, SeekSlider.Maximum));
+            }
+        }
+    }
+
+    private async void EndSeek(object sender, MouseButtonEventArgs e)
+    {
+        if (_seekTrackKey is not { } key)
+        {
+            return;
+        }
+
+        e.Handled = true;
+        UpdateSeekPreview(e);
+        var position = SeekSlider.Value;
+        _seekTrackKey = null;
+        SeekSlider.ReleaseMouseCapture();
+        if (_vault.CurrentQueueItem?.Key == key)
+        {
+            await _vault.SeekAsync(position);
+        }
+        if (!_seekTrackKey.HasValue)
+        {
+            SeekSlider.GetBindingExpression(Slider.ValueProperty)?.UpdateTarget();
+        }
+    }
+
+    private void CancelSeek(object sender, MouseEventArgs e)
+    {
+        if (_seekTrackKey.HasValue)
+        {
+            _seekTrackKey = null;
+            SeekSlider.GetBindingExpression(Slider.ValueProperty)?.UpdateTarget();
+        }
+    }
+
+    private async void KeyboardSeek(object sender, KeyEventArgs e)
+    {
+        var position = e.Key switch
+        {
+            Key.Left or Key.Down => _vault.Elapsed - SeekSlider.SmallChange,
+            Key.Right or Key.Up => _vault.Elapsed + SeekSlider.SmallChange,
+            Key.PageDown => _vault.Elapsed - SeekSlider.LargeChange,
+            Key.PageUp => _vault.Elapsed + SeekSlider.LargeChange,
+            Key.Home => 0,
+            Key.End => SeekSlider.Maximum,
+            _ => double.NaN
+        };
+        if (!double.IsNaN(position))
+        {
+            e.Handled = true;
+            if (!_seekTrackKey.HasValue)
+            {
+                await _vault.SeekAsync(Math.Clamp(position, 0, _vault.Duration));
+            }
+        }
+    }
+
+    private static T? Ancestor<T>(object? source) where T : DependencyObject
+    {
+        for (var current = source as DependencyObject; current is not null;)
+        {
+            if (current is T result)
+            {
+                return result;
+            }
+            current = current is Visual or Visual3D ? VisualTreeHelper.GetParent(current) :
+                current is FrameworkContentElement text ? text.Parent : LogicalTreeHelper.GetParent(current);
+        }
+        return null;
+    }
+}
+
+/// <summary>A SideMenu item rendered with playlist artwork and playlist interactions.</summary>
+public sealed class PlaylistMenuItem : SideMenuItem;
+
+/// <summary>Shows an empty-state element when its item count is zero.</summary>
+public sealed class EmptyCountVisibility : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
+        value is 0 ? Visibility.Visible : Visibility.Collapsed;
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => Binding.DoNothing;
+}
+
+/// <summary>Inverts a Boolean view property.</summary>
+public sealed class InvertBoolean : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => value is false;
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => Binding.DoNothing;
+}

@@ -168,6 +168,13 @@ namespace Mosaic.UI.Wpf.Controls
         private ImageSource? _imageSource;
 
         /// <summary>
+        /// Gets or sets an optional template for the 24-by-24 icon slot. The template receives
+        /// this item as its data context and takes precedence over <see cref="ImageSource"/>.
+        /// </summary>
+        [ObservableProperty]
+        private DataTemplate? _iconTemplate;
+
+        /// <summary>
         /// Gets or sets the collection of parameters represented as key-value pairs.
         /// </summary>
         [ObservableProperty]

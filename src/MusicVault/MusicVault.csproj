@@ -1,0 +1,47 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyVersion>2026.11.25.1</AssemblyVersion>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AssemblyTitle>Music Vault</AssemblyTitle>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Remove="Assets\add-48.png" />
+    <None Remove="Assets\app.png" />
+    <None Remove="Assets\database-search-48.png" />
+    <None Remove="Assets\delete-48.png" />
+    <None Remove="Assets\favorite-48.png" />
+    <None Remove="Assets\favorite-grey-48.png" />
+    <None Remove="Assets\folder-documents-48.png" />
+    <None Remove="Assets\picture-48.png" />
+    <None Remove="Assets\play-48.png" />
+    <None Remove="Assets\settings-48.png" />
+    <None Remove="Assets\theme-48.png" />
+    <None Remove="Assets\winamp-96.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Mosaic.UI.Wpf\Mosaic.UI.Wpf.csproj" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.12" />
+    <PackageReference Include="NAudio" Version="2.3.0" />
+    <PackageReference Include="TagLibSharp" Version="2.3.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets\add-48.png" />
+    <Resource Include="Assets\app.png" />
+    <Resource Include="Assets\database-search-48.png" />
+    <Resource Include="Assets\delete-48.png" />
+    <Resource Include="Assets\favorite-48.png" />
+    <Resource Include="Assets\favorite-grey-48.png" />
+    <Resource Include="Assets\folder-documents-48.png" />
+    <Resource Include="Assets\picture-48.png" />
+    <Resource Include="Assets\play-48.png" />
+    <Resource Include="Assets\settings-48.png" />
+    <Resource Include="Assets\theme-48.png" />
+    <Resource Include="Assets\winamp-96.png" />
+  </ItemGroup>
+</Project>

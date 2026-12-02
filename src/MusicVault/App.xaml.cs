@@ -1,0 +1,54 @@
+/*
+ * Mosaic UI for WPF
+ *
+ * @project lead      : Blake Pell
+ * @website           : https://www.blakepell.com
+ * @website           : https://www.apexgate.net
+ * @copyright         : Copyright (c), 2023-2026 All rights reserved.
+ * @license           : MIT - https://opensource.org/license/mit/
+ */
+
+using System.Text.Json.Serialization;
+using System.Windows;
+using Mosaic.UI.Wpf;
+using Mosaic.UI.Wpf.Common;
+using Mosaic.UI.Wpf.Interfaces;
+
+namespace MusicVault;
+
+/// <summary>Hosts Music Vault and its Mosaic resources.</summary>
+public partial class App : MosaicApp<AppSettings, VaultViewModel>
+{
+    private void App_OnStartup(object sender, StartupEventArgs e)
+    {
+        AppFolder = @"Apps\MusicVault";
+        ProgId = "Mosaic_MusicVault";
+        base.OnStartup(e);
+    }
+
+    private void App_OnExit(object sender, ExitEventArgs e) => base.OnExit(e);
+}
+
+/// <summary>Stores Music Vault's workstation preferences.</summary>
+public sealed class AppSettings : IAppSettings
+{
+    [JsonIgnore]
+    public string? ApplicationDataFolder { get; set; }
+
+    [JsonIgnore]
+    public LocalSettings? ClientSettings { get; set; }
+
+    // Earlier builds saved a fixed "Theme" value before Music Vault offered a theme choice.
+    [JsonPropertyName("PreferredTheme")]
+    public MosaicThemeMode Theme { get; set; } = MosaicThemeMode.Black;
+    public double Volume { get; set; } = 0.7;
+    public bool Shuffle { get; set; }
+    public RepeatMode Repeat { get; set; }
+    public bool HideNowPlayingArtwork { get; set; }
+    public double? NavigationWidth { get; set; }
+    public double? QueueWidth { get; set; }
+    public WindowPlacement? WindowPlacement { get; set; }
+}
+
+/// <summary>The normal window bounds in screen pixels and whether the window was maximized.</summary>
+public sealed record WindowPlacement(int Left, int Top, int Right, int Bottom, bool IsMaximized);

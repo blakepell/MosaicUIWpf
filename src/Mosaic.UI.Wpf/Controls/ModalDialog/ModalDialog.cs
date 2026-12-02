@@ -488,6 +488,13 @@ namespace Mosaic.UI.Wpf.Controls
             protected override Visual GetVisualChild(int index) => _root;
 
             /// <inheritdoc />
+            protected override System.Collections.IEnumerator LogicalChildren
+            {
+                // WPF walks logical children to invalidate theme resources in the open dialog.
+                get { yield return _root; }
+            }
+
+            /// <inheritdoc />
             protected override Size MeasureOverride(Size constraint)
             {
                 var size = this.AdornedElement.RenderSize;
