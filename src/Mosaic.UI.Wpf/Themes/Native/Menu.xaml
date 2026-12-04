@@ -2,6 +2,7 @@
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:common="clr-namespace:Mosaic.UI.Wpf.Common"
     xmlns:controls="clr-namespace:Mosaic.UI.Wpf.Controls"
     xmlns:converters="clr-namespace:Mosaic.UI.Wpf.Converters"
     xmlns:system="clr-namespace:System;assembly=System.Runtime"
@@ -337,10 +338,10 @@
                     SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
                 <Popup
                     x:Name="PART_Popup"
+                    common:PopupPlacementHelper.IgnoreMenuDropAlignment="True"
                     AllowsTransparency="True"
                     Focusable="False"
                     IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}"
-                    Placement="Bottom"
                     PlacementTarget="{Binding ElementName=TemplateRoot}"
                     PopupAnimation="{DynamicResource {x:Static SystemParameters.MenuPopupAnimationKey}}">
                     <controls:SystemDropShadowChrome x:Name="Shdw" Color="Transparent">
