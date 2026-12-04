@@ -813,6 +813,22 @@
                             RefreshSchemaAfterQuery="False" />
                     </Grid>
 
+                    <Grid Grid.Row="1" Visibility="{Binding IsScripting, Converter={StaticResource BoolVisibility}}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition />
+                        </Grid.RowDefinitions>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource PageHeading}" Text="Scripting" />
+                            <Separator Margin="0,6,0,8" Background="{DynamicResource {x:Static mosaic:MosaicTheme.ControlSeparatorBrush}}" />
+                        </StackPanel>
+                        <mosaic:ScriptEditorControl
+                            x:Name="ScriptEditor"
+                            Grid.Row="1"
+                            Margin="0,4,0,0"
+                            AutomationProperties.Name="Music Vault JavaScript editor" />
+                    </Grid>
+
                     <Grid Grid.Row="1" Visibility="{Binding IsSettings, Converter={StaticResource BoolVisibility}}">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />

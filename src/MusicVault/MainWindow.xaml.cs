@@ -39,6 +39,7 @@ public partial class MainWindow : Window
     private readonly SideMenuItem _music;
     private readonly SideMenuItem _settings;
     private readonly SideMenuItem _database;
+    private readonly SideMenuItem _scripting;
     private readonly int _playlistStart;
     private readonly DispatcherTimer _clock;
     private long? _seekTrackKey;
@@ -61,10 +62,15 @@ public partial class MainWindow : Window
         {
             ImageSource = new BitmapImage(new Uri("pack://application:,,,/MusicVault;component/Assets/database-search-48.png"))
         };
+        _scripting = new SideMenuItem("Scripting", command: _vault.NavigateScriptingCommand)
+        {
+            ImageSource = new BitmapImage(new Uri("pack://application:,,,/MusicVault;component/Assets/javascript-48.png"))
+        };
         var optionsEnd = Navigation.MenuItems.Count - 1;
         Navigation.MenuItems.Insert(optionsEnd, _music);
         Navigation.MenuItems.Insert(optionsEnd + 1, _settings);
         Navigation.MenuItems.Insert(optionsEnd + 2, _database);
+        Navigation.MenuItems.Insert(optionsEnd + 3, _scripting);
         _playlistStart = Navigation.MenuItems.Count;
         _clock = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(150) };
         _clock.Tick += (_, _) => _vault.Tick(_seekTrackKey.HasValue);
@@ -108,6 +114,7 @@ public partial class MainWindow : Window
         _clock.Stop();
         ThemeManager.ThemeChanged -= SyncThemeSelection;
         DatabaseQuery.Dispose();
+        ScriptEditor.Stop();
         _vault.PropertyChanged -= ModelChanged;
         _vault.SaveQueueOnExit();
         _vault.Dispose();
@@ -178,6 +185,7 @@ public partial class MainWindow : Window
         {
             VaultScreen.Settings => _settings,
             VaultScreen.Database => _database,
+            VaultScreen.Scripting => _scripting,
             VaultScreen.Playlist when _vault.ActivePlaylist is { } active =>
                 Navigation.MenuItems.FirstOrDefault(item => item.Tag is Playlist playlist && playlist.Id == active.Id),
             _ => _music
@@ -273,7 +281,8 @@ public partial class MainWindow : Window
             e.Handled = true;
             return;
         }
-        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.F && !DatabaseQuery.IsKeyboardFocusWithin)
+        var isToolFocused = DatabaseQuery.IsKeyboardFocusWithin || ScriptEditor.IsKeyboardFocusWithin;
+        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.F && !isToolFocused)
         {
             if (!_vault.ShowSearch)
             {
@@ -292,7 +301,7 @@ public partial class MainWindow : Window
             return;
         }
         if (e.Key == Key.MediaPlayPause || (e.Key == Key.Space && Keyboard.Modifiers == ModifierKeys.None
-            && !DatabaseQuery.IsKeyboardFocusWithin
+            && !isToolFocused
             && Ancestor<TextBoxBase>(e.OriginalSource) is null && Ancestor<ButtonBase>(e.OriginalSource) is null
             && Ancestor<SideMenuItemControl>(e.OriginalSource)?.MenuItem is not PlaylistMenuItem
             && Ancestor<Slider>(e.OriginalSource) is null && !e.IsRepeat))

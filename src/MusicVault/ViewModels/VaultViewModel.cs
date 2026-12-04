@@ -16,7 +16,7 @@ using CommunityToolkit.Mvvm.Input;
 namespace MusicVault;
 
 /// <summary>The selected navigation destination in Music Vault.</summary>
-public enum VaultScreen { Home, Catalog, Playlist, Album, Settings, Database }
+public enum VaultScreen { Home, Catalog, Playlist, Album, Settings, Database, Scripting }
 
 /// <summary>Coordinates Music Vault's catalog, indexing, and playback views.</summary>
 public partial class VaultViewModel : ObservableObject, IDisposable
@@ -39,7 +39,7 @@ public partial class VaultViewModel : ObservableObject, IDisposable
     private bool _clearingSearch;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsHome), nameof(IsSettings), nameof(IsDatabase), nameof(ShowResults), nameof(IsCollection))]
+    [NotifyPropertyChangedFor(nameof(IsHome), nameof(IsSettings), nameof(IsDatabase), nameof(IsScripting), nameof(ShowResults), nameof(IsCollection))]
     [NotifyPropertyChangedFor(nameof(IsCatalog), nameof(ShowSearch), nameof(ShowTrackColumns), nameof(ShowPosition), nameof(PageTitle))]
     private VaultScreen _screen;
 
@@ -86,6 +86,7 @@ public partial class VaultViewModel : ObservableObject, IDisposable
     public bool IsHome => Screen == VaultScreen.Home;
     public bool IsSettings => Screen == VaultScreen.Settings;
     public bool IsDatabase => Screen == VaultScreen.Database;
+    public bool IsScripting => Screen == VaultScreen.Scripting;
     public bool IsCatalog => Screen == VaultScreen.Catalog;
     public bool ShowSearch => Screen is VaultScreen.Home or VaultScreen.Catalog or VaultScreen.Playlist or VaultScreen.Album;
     public bool IsCollection => Screen is VaultScreen.Playlist or VaultScreen.Album;
@@ -186,6 +187,9 @@ public partial class VaultViewModel : ObservableObject, IDisposable
 
     [RelayCommand]
     private void NavigateDatabase() => SetDestination(VaultScreen.Database);
+
+    [RelayCommand]
+    private void NavigateScripting() => SetDestination(VaultScreen.Scripting);
 
     [RelayCommand]
     private void ShowCatalog(string? kind)
