@@ -15,10 +15,7 @@ using Mosaic.UI.Wpf.Controls.WaveformVisualizer;
 namespace Mosaic.UI.Wpf.Controls
 {
     /// <summary>
-    /// A real-time spectrum analyzer designed to pair with the <see cref="AudioPlayer"/> control. It renders
-    /// frequency bands across the horizontal axis and signal strength (amplitude) on the vertical axis, with
-    /// optional peak-hold indicators and amplitude-driven color intensity that makes strong frequencies easy
-    /// to identify at a glance.
+    /// Displays a real-time audio spectrum as bars, animated flames, or pulsing acrylic-style lighting.
     /// </summary>
     /// <remarks>
     /// The analyzer captures the audio rendered by the default Windows output device using WASAPI loopback —
@@ -63,6 +60,9 @@ namespace Mosaic.UI.Wpf.Controls
         private static readonly Brush DefaultBarBrush = CreateFrozenBrush(Color.FromRgb(0, 191, 255));
         private static readonly Brush DefaultIntensityBrush = CreateIntensityGradient();
         private static readonly Brush DefaultPeakBrush = CreateFrozenBrush(Color.FromRgb(245, 245, 245));
+        private static readonly Brush GlowMask = CreateGlowMask();
+        private static readonly Brush AcrylicSheen = CreateAcrylicSheen();
+        private static readonly TimeSpan SampleTimeout = TimeSpan.FromMilliseconds(150);
 
         private readonly Lock _captureLock = new();
         private readonly SemaphoreSlim _lifecycleLock = new(1, 1);
@@ -92,6 +92,30 @@ namespace Mosaic.UI.Wpf.Controls
         #endregion
 
         #region Dependency Properties
+
+        /// <summary>
+        /// Identifies the <see cref="DisplayType"/> dependency property.
+        /// </summary>
+        public static readonly DependencyProperty DisplayTypeProperty = DependencyProperty.Register(
+            nameof(DisplayType),
+            typeof(AudioSpectrumDisplayType),
+            typeof(AudioPlayerSpectrumAnalyzer),
+            new FrameworkPropertyMetadata(AudioSpectrumDisplayType.Bars, FrameworkPropertyMetadataOptions.AffectsRender),
+            value => Enum.IsDefined((AudioSpectrumDisplayType)value));
+
+        /// <summary>
+        /// Gets or sets how the frequency spectrum is rendered.
+        /// </summary>
+        /// <value>
+        /// The display mode. The default is <see cref="AudioSpectrumDisplayType.Bars"/>.
+        /// </value>
+        [Category("Appearance")]
+        [Description("How the frequency spectrum is rendered.")]
+        public AudioSpectrumDisplayType DisplayType
+        {
+            get => (AudioSpectrumDisplayType)GetValue(DisplayTypeProperty);
+            set => SetValue(DisplayTypeProperty, value);
+        }
 
         /// <summary>
         /// Identifies the <see cref="IsActive"/> dependency property.
@@ -383,7 +407,8 @@ namespace Mosaic.UI.Wpf.Controls
         private void RenderSpectrum(DrawingContext drawingContext)
         {
             var size = RenderSize;
-            drawingContext.DrawRectangle(Background, null, new Rect(size));
+            var bounds = new Rect(size);
+            drawingContext.DrawRectangle(Background, null, bounds);
 
             if (size.Width <= 0 || size.Height <= 0 || _bandValues.Length == 0)
             {
@@ -392,6 +417,22 @@ namespace Mosaic.UI.Wpf.Controls
 
             UpdateBandValues();
 
+            switch (DisplayType)
+            {
+                case AudioSpectrumDisplayType.Flames:
+                    DrawFlames(drawingContext, size);
+                    break;
+                case AudioSpectrumDisplayType.Acrylic:
+                    DrawAcrylic(drawingContext, bounds);
+                    break;
+                default:
+                    DrawBars(drawingContext, size);
+                    break;
+            }
+        }
+
+        private void DrawBars(DrawingContext drawingContext, Size size)
+        {
             int bandCount = _bandValues.Length;
             double spacing = Math.Max(0, BarSpacing);
             double slotWidth = size.Width / bandCount;
@@ -448,6 +489,112 @@ namespace Mosaic.UI.Wpf.Controls
                     }
                 }
             }
+        }
+
+        private void DrawFlames(DrawingContext drawingContext, Size size)
+        {
+            if (BarBrush is not Brush flameBrush)
+            {
+                return;
+            }
+
+            // A tall, faint contour sits behind the more saturated body of the flame.
+            drawingContext.PushOpacity(0.32);
+            drawingContext.DrawGeometry(flameBrush, null, CreateFlameProfile(size, 0.94));
+            drawingContext.Pop();
+            drawingContext.DrawGeometry(flameBrush, null, CreateFlameProfile(size, 0.64));
+        }
+
+        private StreamGeometry CreateFlameProfile(Size size, double heightScale)
+        {
+            var profile = new StreamGeometry();
+            using (StreamGeometryContext path = profile.Open())
+            {
+                var previous = new Point(0, size.Height);
+                path.BeginFigure(previous, isFilled: true, isClosed: true);
+
+                double bandWidth = size.Width / _bandValues.Length;
+                for (int band = 0; band < _bandValues.Length; band++)
+                {
+                    var next = new Point((band + 0.5) * bandWidth, size.Height * (1 - _bandValues[band] * heightScale));
+                    double handle = (next.X - previous.X) / 3;
+                    path.BezierTo(new Point(previous.X + handle, previous.Y), new Point(next.X - handle, next.Y),
+                        next, isStroked: false, isSmoothJoin: false);
+                    previous = next;
+                }
+
+                path.LineTo(new Point(size.Width, size.Height), isStroked: false, isSmoothJoin: false);
+            }
+
+            profile.Freeze();
+            return profile;
+        }
+
+        private void DrawAcrylic(DrawingContext drawingContext, Rect bounds)
+        {
+            ReadOnlySpan<double> bands = _bandValues;
+            int bassEnd = (bands.Length + 3) / 4;
+            int midsEnd = Math.Max(bassEnd, 2 * bands.Length / 3);
+            double bass = GetBandEnergy(bands[..bassEnd]);
+            double mids = GetBandEnergy(bands[bassEnd..midsEnd]);
+            double treble = GetBandEnergy(bands[midsEnd..]);
+            Brush? accentBrush = UseColorIntensity ? IntensityBrush ?? BarBrush : BarBrush;
+
+            var clip = new RectangleGeometry(bounds);
+            clip.Freeze();
+            drawingContext.PushClip(clip);
+            DrawGlow(drawingContext, bounds, BarBrush, bass, 0.22, 0.72);
+            DrawGlow(drawingContext, bounds, accentBrush, mids, 0.77, 0.62);
+            DrawGlow(drawingContext, bounds, accentBrush, treble, 0.53, 0.18);
+            drawingContext.DrawRectangle(AcrylicSheen, null, bounds);
+            drawingContext.Pop();
+        }
+
+        private static double GetBandEnergy(ReadOnlySpan<double> bands)
+        {
+            double sumOfSquares = 0;
+            foreach (double band in bands)
+            {
+                sumOfSquares += band * band;
+            }
+
+            return Math.Sqrt(sumOfSquares / Math.Max(1, bands.Length));
+        }
+
+        private static void DrawGlow(DrawingContext drawingContext, Rect bounds, Brush? brush, double energy,
+            double centerX, double centerY)
+        {
+            if (brush is null || energy <= 0.0001)
+            {
+                return;
+            }
+
+            double radiusX = bounds.Width * (0.29 + 0.25 * energy);
+            double radiusY = bounds.Height * (0.60 + 0.40 * energy);
+            var glow = new Rect(bounds.Width * centerX - radiusX, bounds.Height * centerY - radiusY,
+                radiusX * 2, radiusY * 2);
+
+            drawingContext.PushOpacity(Math.Min(1, energy * 1.8));
+            drawingContext.PushOpacityMask(GlowMask);
+            drawingContext.DrawRectangle(brush, null, glow);
+            drawingContext.Pop();
+            drawingContext.Pop();
+        }
+
+        private static RadialGradientBrush CreateGlowMask()
+        {
+            var brush = new RadialGradientBrush(Colors.Black, Color.FromArgb(0, 0, 0, 0));
+            brush.GradientStops.Insert(1, new GradientStop(Color.FromArgb(108, 0, 0, 0), 0.52));
+            brush.Freeze();
+            return brush;
+        }
+
+        private static LinearGradientBrush CreateAcrylicSheen()
+        {
+            var brush = new LinearGradientBrush(Color.FromArgb(38, 255, 255, 255), Color.FromArgb(0, 255, 255, 255), 90);
+            brush.GradientStops.Insert(1, new GradientStop(Color.FromArgb(8, 255, 255, 255), 0.38));
+            brush.Freeze();
+            return brush;
         }
 
         /// <summary>
@@ -508,7 +655,7 @@ namespace Mosaic.UI.Wpf.Controls
                 currentCapture = _capture;
             }
 
-            double[]? samples = currentCapture?.GetRecentSamples();
+            double[]? samples = currentCapture?.GetRecentSamples(SampleTimeout);
             if (samples == null || samples.Length < FftSize)
             {
                 return [];
@@ -653,6 +800,8 @@ namespace Mosaic.UI.Wpf.Controls
                 {
                     (AudioCapture? oldCapture, IDisposable? oldSession) = DetachCaptureSession();
                     _renderTimer.Stop();
+                    Array.Clear(_bandValues);
+                    Array.Clear(_peakValues);
                     InvalidateVisual();
 
                     if (oldSession is not null)

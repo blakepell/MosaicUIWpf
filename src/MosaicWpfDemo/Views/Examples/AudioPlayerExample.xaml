@@ -6,6 +6,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:local="clr-namespace:MosaicWpfDemo.Views.Examples"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:mosaic="http://schemas.apexgate.net/wpf/mosaic-ui"
     d:DesignHeight="450"
     d:DesignWidth="800"
     mc:Ignorable="d">
@@ -41,8 +42,36 @@
                 BandCount="32"
                 IsActive="True"
                 ShowPeaks="True"
-                UseColorIntensity="True" />
+                UseColorIntensity="True">
+                <controls:AudioPlayerSpectrumAnalyzer.Style>
+                    <Style TargetType="{x:Type controls:AudioPlayerSpectrumAnalyzer}">
+                        <Style.Triggers>
+                            <Trigger Property="DisplayType" Value="Acrylic">
+                                <Setter Property="IntensityBrush" Value="{DynamicResource {x:Static mosaic:MosaicTheme.AccentBrush}}" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </controls:AudioPlayerSpectrumAnalyzer.Style>
+            </controls:AudioPlayerSpectrumAnalyzer>
         </Border>
+
+        <StackPanel
+            Margin="0,12,0,0"
+            HorizontalAlignment="Center"
+            Orientation="Horizontal">
+            <Label
+                x:Name="VisualizationLabel"
+                Margin="0,0,6,0"
+                VerticalAlignment="Center"
+                Content="_Visualization"
+                Target="{Binding ElementName=VisualizationPicker}" />
+            <controls:EnumComboBox
+                x:Name="VisualizationPicker"
+                Width="130"
+                AutomationProperties.LabeledBy="{Binding ElementName=VisualizationLabel}"
+                EnumType="{x:Type controls:AudioSpectrumDisplayType}"
+                SelectedValue="{Binding DisplayType, ElementName=Spectrum, Mode=TwoWay}" />
+        </StackPanel>
 
         <Button
             x:Name="OpenFileButton"

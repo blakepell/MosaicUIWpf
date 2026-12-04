@@ -22,6 +22,7 @@ namespace Mosaic.UI.Wpf.Controls.WaveformVisualizer
 
         private readonly Lock sampleLock = new();
         private readonly Queue<double> sampleBuffer = new(MaxBufferSize);
+        private long lastPacketTimestamp;
         private readonly Action<Exception> reportError;
         private IAudioClient? audioClient;
         private IAudioCaptureClient? captureClient;
@@ -43,11 +44,17 @@ namespace Mosaic.UI.Wpf.Controls.WaveformVisualizer
         /// <summary>
         /// Gets a snapshot of the most recently captured audio samples.
         /// </summary>
+        /// <param name="maximumAge">The optional maximum age of the latest packet.</param>
         /// <returns>A snapshot of normalized audio samples.</returns>
-        public double[] GetRecentSamples()
+        public double[] GetRecentSamples(TimeSpan? maximumAge = null)
         {
             lock (sampleLock)
             {
+                if (maximumAge is TimeSpan age && Stopwatch.GetElapsedTime(lastPacketTimestamp) > age)
+                {
+                    return [];
+                }
+
                 return sampleBuffer.ToArray();
             }
         }
@@ -255,6 +262,8 @@ namespace Mosaic.UI.Wpf.Controls.WaveformVisualizer
 
                     EnqueueSample(frameTotal / waveFormat.Channels);
                 }
+
+                lastPacketTimestamp = Stopwatch.GetTimestamp();
             }
         }
 
@@ -266,6 +275,8 @@ namespace Mosaic.UI.Wpf.Controls.WaveformVisualizer
                 {
                     EnqueueSample(0);
                 }
+
+                lastPacketTimestamp = Stopwatch.GetTimestamp();
             }
         }
 
