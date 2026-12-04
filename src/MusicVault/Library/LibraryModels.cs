@@ -65,7 +65,7 @@ internal record HomeLibrary(int Count, IReadOnlyList<Track> PinnedSongs, IReadOn
     IReadOnlyList<Track> Recent);
 internal record TrackTags(string Title, string Artist, string Album, string AlbumArtist, int Disc, int Number, double Duration);
 internal record FolderScan(int Found, int Unreadable);
-internal record PlaylistImport(Playlist Playlist, int Imported, int Skipped);
+internal record PlaylistImport(long PlaylistId, int Imported, int Skipped);
 
 internal static class AudioTime
 {

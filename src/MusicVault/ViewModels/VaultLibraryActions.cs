@@ -8,6 +8,9 @@
  * @license           : MIT - https://opensource.org/license/mit/
  */
 
+using System.Diagnostics;
+using System.IO;
+
 namespace MusicVault;
 
 public partial class VaultViewModel
@@ -46,14 +49,75 @@ public partial class VaultViewModel
         await RefreshPlaylistsAsync();
     });
 
-    internal Task ImportPlaylistAsync(string path) => RunUiAsync(async () =>
+    internal Task ImportPlaylistsAsync(IReadOnlyList<string> paths) => RunUiAsync(async () =>
     {
-        var result = await _store.ImportAsync(path, _lifetime.Token);
-        await RefreshPlaylistsAsync();
-        await OpenPlaylistAsync(result.Playlist);
-        await RefreshHomeAsync();
-        Status = $"Imported {result.Imported:N0} tracks. {result.Skipped:N0} missing or unsupported entries.";
-        RequestIndex(scan: false);
+        long? lastPlaylistId = null;
+        var imported = 0;
+        var skipped = 0;
+        var succeeded = 0;
+        string? firstFailure = null;
+        foreach (var path in paths)
+        {
+            try
+            {
+                var result = await _store.ImportAsync(path, _lifetime.Token);
+                lastPlaylistId = result.PlaylistId;
+                imported += result.Imported;
+                skipped += result.Skipped;
+                succeeded++;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                firstFailure ??= Path.GetFileName(path);
+                Trace.TraceWarning("Could not import playlist {0}: {1}", path, ex.Message);
+            }
+        }
+
+        if (lastPlaylistId is long id)
+        {
+            await RefreshPlaylistsAsync();
+            await OpenPlaylistAsync(Playlists.FirstOrDefault(playlist => playlist.Id == id));
+            await RefreshHomeAsync();
+            RequestIndex(scan: false);
+        }
+
+        var summary = $"Processed {succeeded:N0} of {paths.Count:N0} playlist files. Added {imported:N0} tracks.";
+        if (skipped > 0)
+        {
+            summary += $" Skipped {skipped:N0} missing or unsupported entries.";
+        }
+        if (firstFailure is not null)
+        {
+            summary += $" Could not read {firstFailure}.";
+        }
+        Status = summary;
+    });
+
+    internal Task ExportAllPlaylistsAsync(string folder) => RunUiAsync(async () =>
+    {
+        var playlists = await _store.PlaylistsAsync(_lifetime.Token);
+        if (playlists.Count == 0)
+        {
+            Status = "There are no playlists to export.";
+            return;
+        }
+
+        var exported = 0;
+        try
+        {
+            foreach (var playlist in playlists)
+            {
+                await _store.ExportPlaylistAsync(playlist, folder, _lifetime.Token);
+                exported++;
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Trace.TraceWarning("Could not finish exporting playlists to {0}: {1}", folder, ex.Message);
+            Status = $"Exported {exported:N0} of {playlists.Count:N0} playlists. {ex.Message}";
+            return;
+        }
+        Status = $"Exported {exported:N0} playlists to {folder}.";
     });
 
     internal Task AddToPlaylistAsync(Playlist playlist, LibraryEntry entry) => AddEntriesToPlaylistAsync(playlist, [entry]);
@@ -100,9 +164,11 @@ public partial class VaultViewModel
         }
     });
 
-    internal Task SetFavoriteAsync(Track track, bool favorite) => SaveFavoritesAsync(async () =>
+    private readonly SemaphoreSlim _favoriteUpdates = new(1);
+
+    internal Task ToggleFavoriteAsync(Track track) => SaveFavoritesAsync(async () =>
     {
-        await _store.SetFavoriteAsync(track.Id, favorite, _lifetime.Token);
+        await _store.ToggleFavoriteAsync(track.Id, _lifetime.Token);
         await RefreshTrackAsync(track);
     });
 
@@ -130,12 +196,7 @@ public partial class VaultViewModel
 
     private Task SaveFavoritesAsync(Func<Task> save) => RunUiAsync(async () =>
     {
-        if (IsSavingFavorite)
-        {
-            return;
-        }
-
-        IsSavingFavorite = true;
+        await _favoriteUpdates.WaitAsync(_lifetime.Token);
         try
         {
             await save();
@@ -144,7 +205,7 @@ public partial class VaultViewModel
         }
         finally
         {
-            IsSavingFavorite = false;
+            _favoriteUpdates.Release();
         }
     });
 

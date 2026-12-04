@@ -162,12 +162,11 @@
                     Grid.Column="5"
                     Style="{StaticResource EntrySecondary}"
                     Text="{Binding DurationText}" />
-                <mosaic:FavoriteCheckBox
+                <local:TrackFavoriteCheckBox
                     Grid.Column="6"
-                    Checked="FavoriteChanged"
                     IsChecked="{Binding IsFavorite, Mode=OneWay}"
                     Style="{StaticResource TrackFavorite}"
-                    Unchecked="FavoriteChanged" />
+                    Toggled="ToggleFavorite" />
             </Grid>
         </DataTemplate>
         <DataTemplate DataType="{x:Type local:Album}">
@@ -375,6 +374,8 @@
                                                             Source="/MusicVault;component/Assets/winamp-96.png" />
                                                     </MenuItem.Icon>
                                                 </MenuItem>
+                                                <Separator />
+                                                <MenuItem Click="ExportAllPlaylists" Header="Export All Playlists" />
                                             </ContextMenu>
                                         </Button.ContextMenu>
                                         <i:Interaction.Behaviors>
@@ -515,14 +516,7 @@
                                 ItemContainerStyle="{StaticResource MenuItemRow}"
                                 ItemTemplate="{StaticResource ShelfEntry}"
                                 ItemsSource="{Binding PinnedSongs}"
-                                ScrollViewer.VerticalScrollBarVisibility="Disabled"
-                                Style="{StaticResource VaultList}">
-                                <ListBox.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <WrapPanel />
-                                    </ItemsPanelTemplate>
-                                </ListBox.ItemsPanel>
-                            </ListBox>
+                                Style="{StaticResource HomeShelf}" />
                             <TextBlock
                                 Margin="0,18,0,7"
                                 Style="{StaticResource SectionTitle}"
@@ -537,36 +531,24 @@
                                 ItemContainerStyle="{StaticResource MenuItemRow}"
                                 ItemTemplate="{StaticResource ShelfEntry}"
                                 ItemsSource="{Binding PinnedAlbums}"
-                                ScrollViewer.VerticalScrollBarVisibility="Disabled"
-                                Style="{StaticResource VaultList}">
-                                <ListBox.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <WrapPanel />
-                                    </ItemsPanelTemplate>
-                                </ListBox.ItemsPanel>
-                            </ListBox>
-                            <TextBlock
-                                Margin="0,18,0,7"
-                                Style="{StaticResource SectionTitle}"
-                                Text="Recently played" />
-                            <TextBlock
-                                Margin="0,2,0,8"
-                                Style="{StaticResource MutedText}"
-                                Text="Songs will appear here after you play them."
-                                Visibility="{Binding Recent.Count, Converter={StaticResource EmptyCount}}" />
-                            <ListBox
-                                AutomationProperties.Name="Recently played songs"
-                                ItemContainerStyle="{StaticResource MenuItemRow}"
-                                ItemTemplate="{StaticResource ShelfEntry}"
-                                ItemsSource="{Binding Recent}"
-                                ScrollViewer.VerticalScrollBarVisibility="Disabled"
-                                Style="{StaticResource VaultList}">
-                                <ListBox.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <WrapPanel />
-                                    </ItemsPanelTemplate>
-                                </ListBox.ItemsPanel>
-                            </ListBox>
+                                Style="{StaticResource HomeShelf}" />
+                            <StackPanel Visibility="{Binding ShowRecentlyPlayed, Converter={StaticResource BoolVisibility}}">
+                                <TextBlock
+                                    Margin="0,18,0,7"
+                                    Style="{StaticResource SectionTitle}"
+                                    Text="Recently played" />
+                                <TextBlock
+                                    Margin="0,2,0,8"
+                                    Style="{StaticResource MutedText}"
+                                    Text="Songs will appear here after you play them."
+                                    Visibility="{Binding Recent.Count, Converter={StaticResource EmptyCount}}" />
+                                <ListBox
+                                    AutomationProperties.Name="Recently played songs"
+                                    ItemContainerStyle="{StaticResource MenuItemRow}"
+                                    ItemTemplate="{StaticResource ShelfEntry}"
+                                    ItemsSource="{Binding Recent}"
+                                    Style="{StaticResource HomeShelf}" />
+                            </StackPanel>
                             <Button
                                 Margin="0,17,0,10"
                                 HorizontalAlignment="Left"
@@ -858,6 +840,16 @@
                                     Content="Open folder" />
                             </mosaic:SettingsItem>
                             <mosaic:SettingsItem
+                                x:Name="PlaylistExportFolderSetting"
+                                IconSource="/MusicVault;component/Assets/folder-documents-48.png"
+                                Title="Playlist export folder">
+                                <Button
+                                    Padding="12,4"
+                                    AutomationProperties.Name="Choose playlist export folder"
+                                    Click="BrowsePlaylistExportFolder"
+                                    Content="Choose folder…" />
+                            </mosaic:SettingsItem>
+                            <mosaic:SettingsItem
                                 Description="Choose the color theme for Music Vault."
                                 IconSource="/MusicVault;component/Assets/theme-48.png"
                                 Title="Theme">
@@ -875,6 +867,22 @@
                                     AutomationProperties.Name="Show Now Playing artwork"
                                     Focusable="True"
                                     IsChecked="{Binding ShowNowPlayingArtwork, Mode=TwoWay}" />
+                            </mosaic:SettingsItem>
+                            <mosaic:SettingsItem
+                                Description="Maximum number of songs shown on Music. Enter 0 to hide this section."
+                                Title="Recently played limit">
+                                <mosaic:NumericTextBox
+                                    Width="100"
+                                    Padding="6,4"
+                                    AutomationProperties.Name="Recently played limit"
+                                    DecimalPlaces="0"
+                                    IsEnabled="{Binding IsReady}"
+                                    LostFocus="CommitRecentlyPlayedLimit"
+                                    MaxValue="2147483647"
+                                    MinValue="0"
+                                    PreviewKeyDown="RecentlyPlayedLimitKeyDown"
+                                    Style="{StaticResource {x:Type TextBox}}"
+                                    Text="{Binding RecentlyPlayedLimit, Mode=OneWay}" />
                             </mosaic:SettingsItem>
                             <TextBlock
                                 Margin="0,23,0,7"
@@ -1123,13 +1131,12 @@
                                 Style="{StaticResource EntrySecondary}"
                                 Text="{Binding CurrentTrack.Album}" />
                         </StackPanel>
-                        <mosaic:FavoriteCheckBox
+                        <local:TrackFavoriteCheckBox
                             Grid.Column="2"
-                            Checked="FavoriteChanged"
                             DataContext="{Binding CurrentTrack}"
                             IsChecked="{Binding IsFavorite, Mode=OneWay, FallbackValue=False}"
                             Style="{StaticResource TrackFavorite}"
-                            Unchecked="FavoriteChanged" />
+                            Toggled="ToggleFavorite" />
                     </Grid>
                     <Grid Grid.Column="1" VerticalAlignment="Center">
                         <Grid.RowDefinitions>

@@ -290,9 +290,8 @@ internal sealed partial class CatalogStore(string databasePath)
             return 0;
         }, token);
 
-    internal Task SetFavoriteAsync(long trackId, bool favorite, CancellationToken token) =>
-        ChangeAsync("UPDATE tracks SET favorite=$favorite WHERE id=$id", token,
-            ("$favorite", favorite), ("$id", trackId));
+    internal Task ToggleFavoriteAsync(long trackId, CancellationToken token) =>
+        ChangeAsync("UPDATE tracks SET favorite=1-favorite WHERE id=$id", token, ("$id", trackId));
 
     internal Task<HashSet<long>> SetPlaylistFavoritesAsync(Playlist playlist, bool favorite, CancellationToken token) =>
         WriteAsync((db, tx) =>

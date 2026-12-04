@@ -32,6 +32,8 @@ public partial class App : MosaicApp<AppSettings, VaultViewModel>
 /// <summary>Stores Music Vault's workstation preferences.</summary>
 public sealed class AppSettings : IAppSettings
 {
+    internal const int DefaultRecentlyPlayedLimit = 18;
+
     [JsonIgnore]
     public string? ApplicationDataFolder { get; set; }
 
@@ -45,6 +47,8 @@ public sealed class AppSettings : IAppSettings
     public bool Shuffle { get; set; }
     public RepeatMode Repeat { get; set; }
     public bool HideNowPlayingArtwork { get; set; }
+    public int RecentlyPlayedLimit { get; set; } = DefaultRecentlyPlayedLimit;
+    public string? PlaylistExportFolder { get; set; }
     public double? NavigationWidth { get; set; }
     public double? QueueWidth { get; set; }
     public WindowPlacement? WindowPlacement { get; set; }

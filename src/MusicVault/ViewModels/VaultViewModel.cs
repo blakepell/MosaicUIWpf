@@ -56,7 +56,6 @@ public partial class VaultViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(ShowEmptyResults))]
     private bool _hasLoadedResults;
 
-    [ObservableProperty] private bool _isSavingFavorite;
     [ObservableProperty] private bool _isReady;
     [ObservableProperty] private string? _databaseConnectionString;
     [ObservableProperty] private bool _hasPrevious;
@@ -66,6 +65,9 @@ public partial class VaultViewModel : ObservableObject, IDisposable
     [ObservableProperty] private IReadOnlyList<Track> _pinnedSongs = [];
     [ObservableProperty] private IReadOnlyList<Album> _pinnedAlbums = [];
     [ObservableProperty] private IReadOnlyList<Track> _recent = [];
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowRecentlyPlayed))]
+    private int _recentlyPlayedLimit = AppSettings.DefaultRecentlyPlayedLimit;
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowEmptyResults))]
     private IReadOnlyList<LibraryEntry> _results = [];
@@ -84,6 +86,7 @@ public partial class VaultViewModel : ObservableObject, IDisposable
     [ObservableProperty] private Track? _playlistCover;
 
     public bool IsHome => Screen == VaultScreen.Home;
+    public bool ShowRecentlyPlayed => RecentlyPlayedLimit > 0;
     public bool IsSettings => Screen == VaultScreen.Settings;
     public bool IsDatabase => Screen == VaultScreen.Database;
     public bool IsScripting => Screen == VaultScreen.Scripting;
@@ -119,6 +122,7 @@ public partial class VaultViewModel : ObservableObject, IDisposable
     internal Task InitializeAsync(AppSettings settings, string? databaseFolder = null) => RunUiAsync(async () =>
     {
         _settings = settings;
+        RecentlyPlayedLimit = settings.RecentlyPlayedLimit = Math.Max(0, settings.RecentlyPlayedLimit);
         ShowNowPlayingArtwork = !settings.HideNowPlayingArtwork;
         Volume = double.IsFinite(settings.Volume) ? Math.Clamp(settings.Volume, 0, 1) : 0.7;
         Shuffle = settings.Shuffle;
@@ -357,12 +361,24 @@ public partial class VaultViewModel : ObservableObject, IDisposable
         }
     }
 
+    partial void OnRecentlyPlayedLimitChanged(int value)
+    {
+        if (_settings is not null)
+        {
+            _settings.RecentlyPlayedLimit = value;
+        }
+        if (_ready)
+        {
+            _ = RefreshHomeAsync();
+        }
+    }
+
     private async Task RefreshHomeAsync()
     {
         var generation = ++_homeRequest;
         await RunUiAsync(async () =>
         {
-            var home = await _store.HomeAsync(_lifetime.Token);
+            var home = await _store.HomeAsync(RecentlyPlayedLimit, _lifetime.Token);
             if (generation == _homeRequest)
             {
                 CatalogCount = home.Count;

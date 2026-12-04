@@ -43,7 +43,7 @@
     </Style>
     <Style x:Key="TrackFavorite" TargetType="mosaic:FavoriteCheckBox">
         <Setter Property="Symbol" Value="♥" />
-        <Setter Property="SymbolSize" Value="17" />
+        <Setter Property="SymbolSize" Value="22" />
         <Setter Property="CheckedBrush" Value="{DynamicResource {x:Static mosaic:MosaicTheme.AccentBrush}}" />
         <Setter Property="UncheckedBrush" Value="{DynamicResource {x:Static mosaic:MosaicTheme.ControlTextSecondaryForegroundBrush}}" />
         <Setter Property="HoverBrush" Value="{DynamicResource {x:Static mosaic:MosaicTheme.ControlForegroundBrush}}" />
@@ -56,9 +56,9 @@
             <DataTrigger Binding="{Binding}" Value="{x:Null}">
                 <Setter Property="IsEnabled" Value="False" />
             </DataTrigger>
-            <DataTrigger Binding="{Binding DataContext.IsSavingFavorite, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
-                <Setter Property="IsEnabled" Value="False" />
-            </DataTrigger>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter Property="HoverBrush" Value="{DynamicResource {x:Static mosaic:MosaicTheme.AccentHoverBrush}}" />
+            </Trigger>
         </Style.Triggers>
     </Style>
     <Style x:Key="VaultButton" TargetType="Button">
@@ -218,6 +218,26 @@
         <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling" />
         <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel" />
         <Setter Property="ItemContainerStyle" Value="{StaticResource VaultItem}" />
+    </Style>
+    <Style
+        x:Key="HomeShelf"
+        BasedOn="{StaticResource VaultList}"
+        TargetType="ListBox">
+        <!-- The home page supplies the viewport for all shelves. -->
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBox">
+                    <ItemsPresenter />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="ItemsPanel">
+            <Setter.Value>
+                <ItemsPanelTemplate>
+                    <WrapPanel />
+                </ItemsPanelTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
     <Style x:Key="TransportFocus" TargetType="Control">
         <Setter Property="Template">

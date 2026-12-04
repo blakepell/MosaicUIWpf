@@ -161,10 +161,17 @@ internal sealed partial class CatalogStore
         var (files, skipped) = await Task.Run(() => ReadPlaylistFile(filePath, token), token).ConfigureAwait(false);
         return await WriteAsync((db, tx) =>
         {
-            var playlist = InsertPlaylist(db, tx, Path.GetFileNameWithoutExtension(filePath), "", filePath);
+            db.CreateCollation("vault_path", StringComparer.OrdinalIgnoreCase.Compare);
+            using var existing = Sql(db, """
+                SELECT id FROM playlists WHERE path=$path COLLATE vault_path ORDER BY id LIMIT 1
+                """, tx, ("$path", filePath));
+            var playlistId = existing.ExecuteScalar() is long id
+                ? id
+                : InsertPlaylist(db, tx, Path.GetFileNameWithoutExtension(filePath), "", filePath).Id;
             using var upsert = PrepareTrackUpsert(db, tx, true);
-            AppendTracks(db, tx, playlist.Id, files.Select(file => UpsertTrack(upsert, file)), token);
-            return new PlaylistImport(playlist with { TrackCount = files.Count }, files.Count, skipped);
+            var added = AppendTracks(db, tx, playlistId, files.Select(file => UpsertTrack(upsert, file)), token,
+                skipDuplicates: true);
+            return new PlaylistImport(playlistId, added, skipped);
         }, token).ConfigureAwait(false);
     }
 

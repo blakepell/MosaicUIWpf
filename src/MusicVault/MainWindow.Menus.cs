@@ -149,7 +149,7 @@ public partial class MainWindow
         if (entry is Track track)
         {
             AddAction(menu, track.IsFavorite ? "Remove from favorites" : "Add to favorites",
-                () => _vault.SetFavoriteAsync(track, !track.IsFavorite));
+                () => _vault.ToggleFavoriteAsync(track));
             if (showExplorer)
             {
                 AddAction(menu, "Open in Explorer", () => OpenInExplorerAsync(track.Path), iconAsset: "folder-documents-48.png");

@@ -11,6 +11,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -50,6 +51,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         _vault = AppServices.GetRequiredService<VaultViewModel>();
         _appSettings = AppServices.GetRequiredService<AppSettings>();
+        UpdatePlaylistExportFolderSetting();
         _themeManager = AppServices.GetRequiredService<ThemeManager>();
         ThemeSelector.SelectedValue = _themeManager.Theme;
         ThemeSelector.SelectionChanged += ThemeSelectionChanged;
@@ -90,13 +92,31 @@ public partial class MainWindow : Window
 
     private void SyncThemeSelection(object? sender, MosaicThemeMode theme) => ThemeSelector.SelectedValue = _themeManager.Theme;
 
-    private async void FavoriteChanged(object sender, RoutedEventArgs e)
+    private async void ToggleFavorite(object? sender, EventArgs e)
     {
-        if (sender is FavoriteCheckBox { IsEnabled: true, IsChecked: bool favorite, DataContext: Track track } checkbox
-            && favorite != track.IsFavorite)
+        if (sender is FavoriteCheckBox { DataContext: Track track } checkbox)
         {
-            await _vault.SetFavoriteAsync(track, favorite);
+            await _vault.ToggleFavoriteAsync(track);
             checkbox.GetBindingExpression(FavoriteCheckBox.IsCheckedProperty)?.UpdateTarget();
+        }
+    }
+
+    private void CommitRecentlyPlayedLimit(object sender, RoutedEventArgs e)
+    {
+        var input = (NumericTextBox)sender;
+        if (int.TryParse(input.Text, out var limit) && limit >= 0)
+        {
+            _vault.RecentlyPlayedLimit = limit;
+        }
+        input.GetBindingExpression(TextBox.TextProperty)?.UpdateTarget();
+    }
+
+    private void RecentlyPlayedLimitKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            CommitRecentlyPlayedLimit(sender, e);
+            e.Handled = true;
         }
     }
 
@@ -243,12 +263,55 @@ public partial class MainWindow : Window
 
     private async void ImportPlaylist(object sender, RoutedEventArgs e)
     {
-        var picker = new OpenFileDialog { Title = "Import a playlist", Filter = "M3U playlists (*.m3u;*.m3u8)|*.m3u;*.m3u8" };
+        var picker = new OpenFileDialog
+        {
+            Title = "Import playlists",
+            Filter = "M3U playlists (*.m3u;*.m3u8)|*.m3u;*.m3u8",
+            Multiselect = true
+        };
         if (picker.ShowDialog(this) == true)
         {
-            await _vault.ImportPlaylistAsync(picker.FileName);
+            await _vault.ImportPlaylistsAsync(picker.FileNames);
         }
     }
+
+    private void BrowsePlaylistExportFolder(object sender, RoutedEventArgs e) =>
+        ChoosePlaylistExportFolder("Choose the playlist export folder");
+
+    private async void ExportAllPlaylists(object sender, RoutedEventArgs e)
+    {
+        var folder = _appSettings.PlaylistExportFolder;
+        if (!Directory.Exists(folder))
+        {
+            folder = ChoosePlaylistExportFolder("Choose a folder before exporting playlists");
+        }
+        if (folder is not null)
+        {
+            await _vault.ExportAllPlaylistsAsync(folder);
+        }
+    }
+
+    private string? ChoosePlaylistExportFolder(string title)
+    {
+        var picker = new OpenFolderDialog { Title = title };
+        if (Directory.Exists(_appSettings.PlaylistExportFolder))
+        {
+            picker.InitialDirectory = _appSettings.PlaylistExportFolder;
+        }
+        if (picker.ShowDialog(this) != true)
+        {
+            return null;
+        }
+
+        _appSettings.PlaylistExportFolder = picker.FolderName;
+        UpdatePlaylistExportFolderSetting();
+        App.SaveAppSettings();
+        return picker.FolderName;
+    }
+
+    private void UpdatePlaylistExportFolderSetting() =>
+        PlaylistExportFolderSetting.Description = _appSettings.PlaylistExportFolder
+            ?? "Choose where Music Vault saves exported M3U files.";
 
     private async void ActivateEntry(object sender, MouseButtonEventArgs e)
     {

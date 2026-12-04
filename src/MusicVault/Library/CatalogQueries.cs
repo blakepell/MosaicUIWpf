@@ -93,13 +93,13 @@ internal sealed partial class CatalogStore
         return reader.Read() ? ReadTrack(reader) : null;
     }, token);
 
-    internal Task<HomeLibrary> HomeAsync(CancellationToken token) => ReadAsync(db =>
+    internal Task<HomeLibrary> HomeAsync(int recentLimit, CancellationToken token) => ReadAsync(db =>
     {
         using var count = Sql(db, "SELECT count(*) FROM catalog");
         var total = Convert.ToInt32(count.ExecuteScalar());
         var pinnedTracks = ReadShelf(db, "t.pinned=1 ORDER BY t.title COLLATE NOCASE,t.id", -1, token);
         var pinnedAlbums = ReadAlbums(db, "", true, 0, -1, token);
-        var recent = ReadShelf(db, "t.last_played IS NOT NULL ORDER BY t.last_played DESC,t.id", 18, token);
+        var recent = ReadShelf(db, "t.last_played IS NOT NULL ORDER BY t.last_played DESC,t.id", recentLimit, token);
         token.ThrowIfCancellationRequested();
         return new HomeLibrary(total, pinnedTracks, pinnedAlbums, recent);
     }, token);
