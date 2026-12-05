@@ -53,7 +53,7 @@ public sealed class VaultScriptClient
     /// <returns>A task that completes when the edit is saved.</returns>
     /// <exception cref="ArgumentException">The destination is invalid.</exception>
     [Description("Await saving changed fields to \"database\", \"file\", or \"both\".")]
-    public Task SaveTrack(ScriptTrack track, string destination)
+    public Task SaveTrack(ScriptTrack track, string destination = "both")
     {
         destination = destination.Trim().ToLowerInvariant();
         if (destination is not ("database" or "file" or "both"))
