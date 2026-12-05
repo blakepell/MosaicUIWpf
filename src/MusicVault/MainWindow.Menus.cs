@@ -41,13 +41,21 @@ public partial class MainWindow
 
     private void CollectionArtworkMenuOpening(object sender, ContextMenuEventArgs e) =>
         e.Handled = _artworkRequestActive || _editor is not null ||
-            (CollectionArtwork.Track is null && CollectionArtwork.Playlist?.CoverPath is null);
+            (CollectionArtwork.Track is null && CollectionArtwork.Playlist is null);
 
     private void PopulateCollectionArtworkMenu(object sender, RoutedEventArgs e)
     {
         var menu = (ContextMenu)sender;
         menu.Items.Clear();
-        AddCopyArtworkAction(menu, CollectionArtwork.Track, CollectionArtwork.Playlist?.CoverPath);
+        var playlist = CollectionArtwork.Playlist;
+        if (CollectionArtwork.Track is not null || playlist?.CoverPath is not null)
+        {
+            AddCopyArtworkAction(menu, CollectionArtwork.Track, playlist?.CoverPath);
+        }
+        if (playlist is not null)
+        {
+            AddPastePlaylistCoverAction(menu, playlist);
+        }
     }
 
     private void AddCopyArtworkAction(ContextMenu menu, Track? track, string? playlistCoverPath = null) =>
@@ -60,6 +68,10 @@ public partial class MainWindow
         AddAction(menu, "Paste Album Art", () => RunArtworkRequestAsync(() => _vault.PasteArtworkAsync(track)),
             enabled: !_artworkRequestActive && ClipboardHasImage());
     }
+
+    private void AddPastePlaylistCoverAction(ContextMenu menu, Playlist playlist) =>
+        AddAction(menu, "Paste Playlist Cover Art", () => RunArtworkRequestAsync(() => _vault.PastePlaylistCoverAsync(playlist)),
+            enabled: !_artworkRequestActive && ClipboardHasImage(), iconAsset: "picture-48.png");
 
     private static bool ClipboardHasImage()
     {
@@ -145,6 +157,7 @@ public partial class MainWindow
                 AddAction(menu, "Play playlist", () => _vault.PlayPlaylistCommand.ExecuteAsync(playlist), iconAsset: "play-48.png");
                 AddAction(menu, "Rename or edit…", () => EditPlaylistAsync(playlist));
                 AddAction(menu, "Select Playlist Cover Art…", () => SelectPlaylistCoverAsync(playlist), iconAsset: "picture-48.png");
+                AddPastePlaylistCoverAction(menu, playlist);
                 if (playlist.CoverPath is { } coverPath)
                 {
                     AddCopyArtworkAction(menu, null, coverPath);

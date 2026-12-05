@@ -224,6 +224,14 @@ internal sealed partial class CatalogStore(string databasePath)
         {
             image = ArtworkCache.Decode(input);
         }
+        SavePlaylistCover(playlist, image, token);
+    }, token);
+
+    internal Task SavePlaylistCoverAsync(Playlist playlist, BitmapSource image, CancellationToken token) =>
+        Task.Run(() => SavePlaylistCover(playlist, image, token), token);
+
+    private void SavePlaylistCover(Playlist playlist, BitmapSource image, CancellationToken token)
+    {
         var path = PlaylistCoverPath(playlist.Id);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         var temporary = path + $".{Guid.NewGuid():N}.tmp";
@@ -239,17 +247,18 @@ internal sealed partial class CatalogStore(string databasePath)
             using var db = Open();
             using var tx = db.BeginTransaction();
             using var exists = Sql(db, "SELECT 1 FROM playlists WHERE id=$id", tx, ("$id", playlist.Id));
-            if (exists.ExecuteScalar() is not null)
+            if (exists.ExecuteScalar() is null)
             {
-                File.Move(temporary, path, overwrite: true);
+                throw new InvalidOperationException("The playlist no longer exists.");
             }
+            File.Move(temporary, path, overwrite: true);
             tx.Commit();
         }
         finally
         {
             TryDeleteCover(temporary);
         }
-    }, token);
+    }
 
     private string PlaylistCoverPath(long id) => Path.Combine(Path.GetDirectoryName(databasePath)!, "Playlist Covers",
         FormattableString.Invariant($"{id}.png"));

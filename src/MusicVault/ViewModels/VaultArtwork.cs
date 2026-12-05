@@ -40,15 +40,35 @@ public partial class VaultViewModel
 
     internal Task PasteArtworkAsync(Track track) => RunUiAsync(async () =>
     {
-        if (Clipboard.GetImage() is not { } image)
+        if (ReadClipboardArtwork() is { } image)
         {
-            Status = "Copy an image before pasting album artwork.";
+            await SavePastedArtworkAsync(track, image, _lifetime.Token);
+        }
+    });
+
+    internal Task PastePlaylistCoverAsync(Playlist playlist) => RunUiAsync(async () =>
+    {
+        if (ReadClipboardArtwork() is not { } image)
+        {
             return;
         }
 
-        image.Freeze();
-        await SavePastedArtworkAsync(track, image, _lifetime.Token);
+        await _store.SavePlaylistCoverAsync(playlist, image, _lifetime.Token);
+        await RefreshPlaylistsAsync();
+        Status = "Playlist cover art saved.";
     });
+
+    private BitmapSource? ReadClipboardArtwork()
+    {
+        if (Clipboard.GetImage() is not { } image)
+        {
+            Status = "Copy an image before pasting album artwork.";
+            return null;
+        }
+
+        image.Freeze();
+        return image;
+    }
 
     private async Task SavePastedArtworkAsync(Track track, BitmapSource image, CancellationToken token)
     {
