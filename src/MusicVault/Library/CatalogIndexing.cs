@@ -19,7 +19,7 @@ internal sealed partial class CatalogStore
     private const int ScanBatchSize = 500;
     private const int MetadataBatchSize = 64;
 
-    internal Task UpdateArtworkStampAsync(Track track, long stamp, CancellationToken token) =>
+    internal Task UpdateFileStampAsync(Track track, long stamp, CancellationToken token) =>
         ChangeAsync("UPDATE tracks SET stamp=$stamp WHERE id=$id AND path=$path", token,
             ("$stamp", stamp), ("$id", track.Id), ("$path", track.Path));
 

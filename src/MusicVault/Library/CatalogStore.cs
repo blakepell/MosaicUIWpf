@@ -36,7 +36,21 @@ internal sealed partial class CatalogStore(string databasePath)
         command.ExecuteNonQuery();
 
         using var tx = connection.BeginTransaction();
-        using var columns = Sql(connection, "PRAGMA table_info(playlists)", tx);
+        EnsureColumns(connection, tx, "playlists", PlaylistColumns);
+        if (EnsureColumns(connection, tx, "tracks", [("edit_track_number", "INTEGER")]))
+        {
+            using var dropViews = Sql(connection, "DROP VIEW IF EXISTS catalog; DROP VIEW IF EXISTS track_details;", tx);
+            dropViews.ExecuteNonQuery();
+        }
+        using var views = Sql(connection, CatalogViews, tx);
+        views.ExecuteNonQuery();
+        tx.Commit();
+    }, token);
+
+    private static bool EnsureColumns(SqliteConnection connection, SqliteTransaction tx, string table,
+        (string Name, string Definition)[] requiredColumns)
+    {
+        using var columns = Sql(connection, $"PRAGMA table_info({table})", tx);
         var existing = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         using (var reader = columns.ExecuteReader())
         {
@@ -45,16 +59,18 @@ internal sealed partial class CatalogStore(string databasePath)
                 existing.Add(reader.GetString(1));
             }
         }
-        foreach (var (name, definition) in PlaylistColumns)
+        var changed = false;
+        foreach (var (name, definition) in requiredColumns)
         {
             if (!existing.Contains(name))
             {
-                using var add = Sql(connection, $"ALTER TABLE playlists ADD COLUMN {name} {definition}", tx);
+                using var add = Sql(connection, $"ALTER TABLE {table} ADD COLUMN {name} {definition}", tx);
                 add.ExecuteNonQuery();
+                changed = true;
             }
         }
-        tx.Commit();
-    }, token);
+        return changed;
+    }
 
     private static readonly (string Name, string Definition)[] PlaylistColumns =
         [("filename", "TEXT"), ("path", "TEXT"), ("plays", "INTEGER NOT NULL DEFAULT 0"), ("last_played", "INTEGER")];
@@ -109,11 +125,15 @@ internal sealed partial class CatalogStore(string databasePath)
             title TEXT NOT NULL COLLATE NOCASE, artist TEXT NOT NULL COLLATE NOCASE,
             PRIMARY KEY (title, artist)
         );
+        """;
+
+    private const string CatalogViews = """
         CREATE VIEW IF NOT EXISTS track_details AS
             SELECT id, path, filename, stamp, COALESCE(edit_title,title) AS title,
                    COALESCE(edit_artist,artist) AS artist, COALESCE(edit_album,album) AS album,
                    COALESCE(edit_album_artist,NULLIF(album_artist,''),edit_artist,artist) AS album_artist,
-                   disc, track_number, duration, favorite, pinned, last_played, plays, tagged, imported
+                   disc, COALESCE(edit_track_number,track_number) AS track_number,
+                   duration, favorite, pinned, last_played, plays, tagged, imported
             FROM tracks;
         CREATE VIEW IF NOT EXISTS catalog AS
             SELECT t.* FROM track_details t WHERE imported=1
@@ -390,10 +410,12 @@ internal sealed partial class CatalogStore(string databasePath)
     internal Task EditTrackAsync(Track track, TrackTags tags, CancellationToken token) =>
         ChangeAsync("""
             UPDATE tracks SET edit_title=COALESCE($title,edit_title),edit_artist=COALESCE($artist,edit_artist),
-                edit_album=COALESCE($album,edit_album),edit_album_artist=COALESCE($albumArtist,edit_album_artist) WHERE id=$id
+                edit_album=COALESCE($album,edit_album),edit_album_artist=COALESCE($albumArtist,edit_album_artist),
+                edit_track_number=COALESCE($trackNumber,edit_track_number) WHERE id=$id
             """, token, ("$id", track.Id), ("$title", Override(track.Title, tags.Title)),
             ("$artist", Override(track.Artist, tags.Artist)), ("$album", Override(track.Album, tags.Album)),
-            ("$albumArtist", Override(track.AlbumArtist, tags.AlbumArtist)));
+            ("$albumArtist", Override(track.AlbumArtist, tags.AlbumArtist)),
+            ("$trackNumber", track.TrackNumber == tags.Number ? DBNull.Value : tags.Number));
 
     private static object Override(string previous, string edited) => previous == edited ? DBNull.Value : edited;
 

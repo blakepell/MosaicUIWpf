@@ -538,7 +538,7 @@ public partial class VaultViewModel
         Elapsed = start;
         try
         {
-            await _artworkCommit;
+            await _audioFileCommit;
             if (request != _transportRequest || _lifetime.IsCancellationRequested)
             {
                 return;

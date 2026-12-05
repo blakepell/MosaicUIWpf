@@ -274,10 +274,32 @@ public partial class VaultViewModel
 
     internal Task EditTrackAsync(Track track, TrackTags tags) => RunUiAsync(async () =>
     {
-        await _store.EditTrackAsync(track, tags, _lifetime.Token);
+        var token = _lifetime.Token;
+        Status = "Saving song details…";
+        await _store.EditTrackAsync(track, tags, token);
+        string? fileError = null;
+        long? stamp = null;
+        try
+        {
+            stamp = await AudioTagFile.WriteTrackTagsAsync(track.Path, tags,
+                commit => CommitAudioFileAsync(track, commit, token), token);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException
+            or FormatException or TagLib.UnsupportedFormatException or TagLib.CorruptFileException)
+        {
+            fileError = ex.Message;
+            Trace.TraceWarning("Could not save song tags to {0}: {1}", track.Path, ex.Message);
+        }
+        if (stamp is long updatedStamp)
+        {
+            await _store.UpdateFileStampAsync(track, updatedStamp, token);
+        }
         await RefreshTrackAsync(track);
         await RefreshHomeAsync();
         await RefreshResultsAsync();
+        Status = fileError is null
+            ? "Song details saved in Music Vault and in the audio file."
+            : $"Song details saved in Music Vault. Could not update the audio file. {fileError}";
     });
 
     internal Task EditAlbumAsync(Album album, string title, string artist) => RunUiAsync(async () =>

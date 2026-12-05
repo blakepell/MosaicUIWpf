@@ -16,7 +16,7 @@ namespace MusicVault;
 
 public partial class VaultViewModel
 {
-    private Task _artworkCommit = Task.CompletedTask;
+    private Task _audioFileCommit = Task.CompletedTask;
 
     internal Task CopyArtworkAsync(Track? track, string? playlistCoverPath = null) => RunUiAsync(async () =>
     {
@@ -100,8 +100,8 @@ public partial class VaultViewModel
     private async Task SaveEmbeddedArtworkAsync(Track track, byte[] image, CancellationToken token)
     {
         Status = "Saving album artwork to the MP3…";
-        var stamp = await Mp3Artwork.WriteAsync(track.Path, image, commit => CommitArtworkAsync(track, commit, token), token);
-        await _store.UpdateArtworkStampAsync(track, stamp, token);
+        var stamp = await Mp3Artwork.WriteAsync(track.Path, image, commit => CommitAudioFileAsync(track, commit, token), token);
+        await _store.UpdateFileStampAsync(track, stamp, token);
         await RefreshArtworkAsync(track);
         Status = "Album artwork saved to the MP3.";
     }
@@ -121,13 +121,18 @@ public partial class VaultViewModel
         await RefreshResultsAsync();
     }
 
-    private async Task CommitArtworkAsync(Track track, Action commit, CancellationToken token)
+    private async Task CommitAudioFileAsync(Track track, Action commit, CancellationToken token)
     {
+        while (!_audioFileCommit.IsCompleted)
+        {
+            await _audioFileCommit;
+        }
+        token.ThrowIfCancellationRequested();
         var current = CurrentQueueItem;
         var editingCurrent = current?.Track.Id == track.Id;
         if (editingCurrent && IsOpening)
         {
-            throw new IOException("Playback is opening this MP3. Try saving the artwork again in a moment.");
+            throw new IOException("Playback is opening this file. Try saving again in a moment.");
         }
 
         var resume = editingCurrent && _player.HasSource;
@@ -135,7 +140,7 @@ public partial class VaultViewModel
         var position = resume ? _player.Position : 0;
         var transport = _transportRequest;
         var finished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        _artworkCommit = finished.Task;
+        _audioFileCommit = finished.Task;
         try
         {
             if (resume)

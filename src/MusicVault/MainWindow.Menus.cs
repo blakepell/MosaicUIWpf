@@ -8,6 +8,7 @@
  * @license           : MIT - https://opensource.org/license/mit/
  */
 
+using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -361,12 +362,17 @@ public partial class MainWindow
     {
         if (entry is Track track)
         {
+            var number = track.TrackNumber > 0 ? track.TrackNumber.ToString(CultureInfo.InvariantCulture) : "";
             var values = await EditFieldsAsync("Edit song details", "Save",
-                [("Title", track.Title), ("Artist", track.Artist), ("Album", track.Album), ("Album artist", track.AlbumArtist)],
-                "Changes are saved in the Music Vault catalog.");
+                [("Title", track.Title), ("Artist", track.Artist), ("Album", track.Album), ("Album artist", track.AlbumArtist),
+                    ("Track number", number)],
+                "Changes are saved in Music Vault and written to the audio file when its tags are writable.",
+                fields => fields[^1].Length == 0 || int.TryParse(fields[^1], NumberStyles.None, CultureInfo.InvariantCulture, out _)
+                    ? null : "Enter a whole track number of zero or higher, or leave it blank.");
             if (values is not null)
             {
-                await _vault.EditTrackAsync(track, new(values[0], values[1], values[2], values[3], track.Disc, track.TrackNumber, track.Duration));
+                var trackNumber = values[^1].Length == 0 ? 0 : int.Parse(values[^1], CultureInfo.InvariantCulture);
+                await _vault.EditTrackAsync(track, new(values[0], values[1], values[2], values[3], track.Disc, trackNumber, track.Duration));
             }
         }
         else if (entry is Album album)
@@ -389,7 +395,8 @@ public partial class MainWindow
         }
     }
 
-    private async Task<string[]?> EditFieldsAsync(string title, string accept, (string Label, string Value)[] fields, string description = "")
+    private async Task<string[]?> EditFieldsAsync(string title, string accept, (string Label, string Value)[] fields,
+        string description = "", Func<string[], string?>? validate = null)
     {
         var panel = new StackPanel { MinWidth = 330 };
         var boxes = new List<TextBox>();
@@ -401,18 +408,31 @@ public partial class MainWindow
             panel.Children.Add(box);
             boxes.Add(box);
         }
+        var error = new TextBlock { TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
+        AutomationProperties.SetLiveSetting(error, System.Windows.Automation.AutomationLiveSetting.Polite);
+        panel.Children.Add(error);
+        string[]? result = null;
         var confirmation = ShowDialogAsync(title, description, accept, panel, () =>
         {
-            if (!string.IsNullOrWhiteSpace(boxes[0].Text))
+            var values = boxes.Select(box => box.Text.Trim()).ToArray();
+            if (values[0].Length == 0)
             {
-                return true;
+                boxes[0].Focus();
+                return false;
             }
-            boxes[0].Focus();
-            return false;
+            if (validate?.Invoke(values) is { } message)
+            {
+                error.Text = message;
+                error.Visibility = Visibility.Visible;
+                boxes[^1].Focus();
+                return false;
+            }
+            result = values;
+            return true;
         });
         boxes[0].SelectAll();
         await Dispatcher.InvokeAsync(() => boxes[0].Focus(), System.Windows.Threading.DispatcherPriority.Input);
-        return await confirmation == true ? boxes.Select(box => box.Text.Trim()).ToArray() : null;
+        return await confirmation == true ? result : null;
     }
 
     private ModalDialog? _editor;
