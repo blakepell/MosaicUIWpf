@@ -39,8 +39,63 @@ internal static class AudioTagFile
         && tag.Track == (uint)values.Number && (tag.JoinedPerformers ?? "") == values.Artist
         && (tag.JoinedAlbumArtists ?? "") == values.AlbumArtist);
 
+    internal static Task<long> WriteScriptTagsAsync(string path, TrackEdits edits, Func<Action, Task> commit,
+        Action<Action, long, TrackTagChange> persist, CancellationToken token)
+    {
+        TrackFileTags? before = null;
+        TrackTags? originalMetadata = null;
+        TrackFileTags? expected = null;
+        TrackFileTags? after = null;
+        return WriteAsync(path, audio =>
+        {
+            before = TrackFileTags.Read(audio.Tag);
+            originalMetadata = AudioFiles.ReadTags(audio, AudioFiles.FromFileName(path));
+            if (Mp3Artwork.Supports(path))
+            {
+                audio.GetTag(TagLib.TagTypes.Id3v2, true);
+            }
+            var tag = audio.Tag;
+            expected = new(
+                edits.Title ?? before.Title, edits.Artist is null ? before.Artists : ToNames(edits.Artist),
+                edits.Album ?? before.Album, edits.AlbumArtist is null ? before.AlbumArtists : ToNames(edits.AlbumArtist),
+                edits.Disc is int disc ? (uint)disc : before.Disc,
+                edits.TrackNumber is int number ? (uint)number : before.TrackNumber);
+            if (edits.Title is not null)
+            {
+                tag.Title = expected.Title;
+            }
+            if (edits.Artist is not null)
+            {
+                tag.Performers = expected.Artists;
+            }
+            if (edits.Album is not null)
+            {
+                tag.Album = expected.Album;
+            }
+            if (edits.AlbumArtist is not null)
+            {
+                tag.AlbumArtists = expected.AlbumArtists;
+            }
+            if (edits.Disc.HasValue)
+            {
+                tag.Disc = expected.Disc;
+            }
+            if (edits.TrackNumber.HasValue)
+            {
+                tag.Track = expected.TrackNumber;
+            }
+        }, commit, token, tag =>
+        {
+            after = TrackFileTags.Read(tag);
+            // Verify the desired values, including performer arrays and unedited fields.
+            return expected!.Matches(after);
+        }, (replace, stamp) => persist(replace, stamp, new(before!, after!, originalMetadata!)));
+    }
+
+    private static string[] ToNames(string value) => value.Length == 0 ? [] : [value];
+
     internal static async Task<long> WriteAsync(string path, Action<TagLib.File> edit, Func<Action, Task> commit,
-        CancellationToken token, Func<TagLib.Tag, bool>? verify = null)
+        CancellationToken token, Func<TagLib.Tag, bool>? verify = null, Action<Action, long>? persist = null)
     {
         var stagedPath = Path.Combine(Path.GetDirectoryName(path)!, $".music-vault-{Guid.NewGuid():N}.tmp");
         try
@@ -54,24 +109,60 @@ internal static class AudioTagFile
                 {
                     throw new IOException("The audio file changed while its tags were being prepared. Try again.");
                 }
-                File.Replace(stagedPath, path, null);
+                if (persist is null)
+                {
+                    File.Replace(stagedPath, path, null);
+                }
+                else
+                {
+                    ReplaceWithCatalogUpdate(stagedPath, path, persist);
+                }
             });
             return File.GetLastWriteTimeUtc(path).Ticks;
         }
         finally
         {
+            DeleteTemporaryFile(stagedPath);
+        }
+    }
+
+    private static void ReplaceWithCatalogUpdate(string stagedPath, string path, Action<Action, long> persist)
+    {
+        var backup = stagedPath + ".bak";
+        var replaced = false;
+        try
+        {
+            persist(() =>
+            {
+                File.Replace(stagedPath, path, backup);
+                replaced = true;
+            }, File.GetLastWriteTimeUtc(stagedPath).Ticks);
+        }
+        catch (Exception saveError) when (replaced)
+        {
             try
             {
-                File.Delete(stagedPath);
+                File.Replace(backup, path, null);
             }
-            catch (IOException ex)
+            catch (Exception restoreError) when (restoreError is IOException or UnauthorizedAccessException)
             {
-                Trace.TraceWarning("Could not delete staged audio file: {0}", ex.Message);
+                throw new IOException($"Could not restore the original audio file. Its backup is at “{backup}”.",
+                    new AggregateException(saveError, restoreError));
             }
-            catch (UnauthorizedAccessException ex)
-            {
-                Trace.TraceWarning("Could not delete staged audio file: {0}", ex.Message);
-            }
+            throw;
+        }
+        DeleteTemporaryFile(backup);
+    }
+
+    private static void DeleteTemporaryFile(string path)
+    {
+        try
+        {
+            File.Delete(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Trace.TraceWarning("Could not delete temporary audio file: {0}", ex.Message);
         }
     }
 
@@ -115,4 +206,20 @@ internal static class AudioTagFile
         }
         return (stamp, length);
     }
+}
+
+/// <summary>Captures the original catalog metadata and the edited file tags.</summary>
+internal sealed record TrackTagChange(TrackFileTags Before, TrackFileTags After, TrackTags OriginalMetadata);
+
+/// <summary>Captures the editable fields as stored in the audio file.</summary>
+internal sealed record TrackFileTags(string? Title, string[] Artists, string? Album, string[] AlbumArtists,
+    uint Disc, uint TrackNumber)
+{
+    internal static TrackFileTags Read(TagLib.Tag tag) =>
+        new(tag.Title, tag.Performers, tag.Album, tag.AlbumArtists, tag.Disc, tag.Track);
+
+    internal bool Matches(TrackFileTags other) =>
+        (Title ?? "") == (other.Title ?? "") && (Album ?? "") == (other.Album ?? "") &&
+        Disc == other.Disc && TrackNumber == other.TrackNumber &&
+        Artists.SequenceEqual(other.Artists) && AlbumArtists.SequenceEqual(other.AlbumArtists);
 }

@@ -920,6 +920,16 @@
                                     IsChecked="{Binding ShowNowPlayingArtwork, Mode=TwoWay}" />
                             </mosaic:SettingsItem>
                             <mosaic:SettingsItem
+                                Description="Record before and after values when a script saves track metadata."
+                                IconSource="/MusicVault;component/Assets/javascript-48.png"
+                                Title="Audit script track changes">
+                                <mosaic:ToggleButton
+                                    AutomationProperties.Name="Audit script track changes"
+                                    Focusable="True"
+                                    IsChecked="{Binding AuditScriptTrackChanges, Mode=TwoWay}"
+                                    IsEnabled="{Binding IsReady}" />
+                            </mosaic:SettingsItem>
+                            <mosaic:SettingsItem
                                 Description="Maximum number of songs shown on Music. Enter 0 to hide this section."
                                 Title="Recently played limit">
                                 <mosaic:NumericTextBox

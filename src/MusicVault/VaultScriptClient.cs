@@ -14,18 +14,20 @@ using Mosaic.UI.Wpf.Controls.Scripting;
 
 namespace MusicVault;
 
-/// <summary>Provides scripts with library and queue records and controls Music Vault playback.</summary>
-[ScriptModule(Name = "client", Description = "Browse Music Vault's loaded playlists and queue or control playback.")]
+/// <summary>Provides script access to track metadata, artwork, playlists, and playback.</summary>
+[ScriptModule(Name = "client", Description = "Search and edit tracks, open the album art picker, or control playback.")]
 public sealed class VaultScriptClient
 {
     private readonly VaultViewModel _vault;
     private readonly Dispatcher _dispatcher;
+    private readonly Func<Track, Task> _downloadArtwork;
     private readonly SemaphoreSlim _playbackCommands = new(1);
 
-    internal VaultScriptClient(VaultViewModel vault, Dispatcher dispatcher)
+    internal VaultScriptClient(VaultViewModel vault, Dispatcher dispatcher, Func<Track, Task> downloadArtwork)
     {
         _vault = vault;
         _dispatcher = dispatcher;
+        _downloadArtwork = downloadArtwork;
     }
 
     /// <summary>Gets a snapshot of the playlist records loaded in the sidebar.</summary>
@@ -37,6 +39,51 @@ public sealed class VaultScriptClient
     [Description("A snapshot of track records in queue order, including duplicates.")]
     public IReadOnlyList<Track> NowPlaying =>
         _dispatcher.Invoke(() => _vault.Queue.Select(item => item.Track with { }).ToArray());
+
+    /// <summary>Finds editable tracks by title, artist, album, album artist, or file name.</summary>
+    /// <param name="search">The case-insensitive text to find, or an empty string for all tracks.</param>
+    /// <returns>The matching tracks.</returns>
+    [Description("Await a case-insensitive search across titles, artists, albums, and file names. Use an empty string for all tracks.")]
+    public Task<ScriptTrack[]> SearchTracks(string search) =>
+        _dispatcher.InvokeAsync(() => _vault.SearchScriptTracksAsync(search.Trim())).Task.Unwrap();
+
+    /// <summary>Saves the changed metadata on an editable track.</summary>
+    /// <param name="track">A track returned by <see cref="SearchTracks"/>.</param>
+    /// <param name="destination">The save destination, either database, file, or both.</param>
+    /// <returns>A task that completes when the edit is saved.</returns>
+    /// <exception cref="ArgumentException">The destination is invalid.</exception>
+    [Description("Await saving changed fields to \"database\", \"file\", or \"both\".")]
+    public Task SaveTrack(ScriptTrack track, string destination)
+    {
+        destination = destination.Trim().ToLowerInvariant();
+        if (destination is not ("database" or "file" or "both"))
+        {
+            throw new ArgumentException("Choose database, file, or both as the destination.", nameof(destination));
+        }
+        return _dispatcher.InvokeAsync(() =>
+            _vault.SaveScriptTrackAsync(track, destination != "file", destination != "database")).Task.Unwrap();
+    }
+
+    /// <summary>Opens the Download Album Art dialog for a search result.</summary>
+    /// <param name="track">The track to look up.</param>
+    /// <returns>A task that completes when the dialog closes and any selected artwork is saved.</returns>
+    [Description("Open Download Album Art for an MP3 track. Await it to wait for the dialog and any save.")]
+    public Task DownloadAlbumArt(ScriptTrack track) => OpenAlbumArtAsync(track.Id, track.Path);
+
+    /// <summary>Opens the Download Album Art dialog for a queued track.</summary>
+    /// <param name="track">The track to look up.</param>
+    /// <returns>A task that completes when the dialog closes and any selected artwork is saved.</returns>
+    public Task DownloadAlbumArt(Track track) => OpenAlbumArtAsync(track.Id, track.Path);
+
+    private Task OpenAlbumArtAsync(long id, string path) => _dispatcher.InvokeAsync(async () =>
+    {
+        var track = await _vault.FindScriptTrackAsync(id, path);
+        if (!Mp3Artwork.Supports(track.Path))
+        {
+            throw new NotSupportedException("The Download Album Art dialog is available for MP3 tracks.");
+        }
+        await _downloadArtwork(track);
+    }).Task.Unwrap();
 
     /// <summary>Starts or resumes the current track, or starts the first queued track if none is selected.</summary>
     [Description("Starts or resumes playback. Await it to wait for completion.")]

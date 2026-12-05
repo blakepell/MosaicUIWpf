@@ -68,7 +68,7 @@ public sealed record MusicFolder(long Id, string Path);
 /// <summary>Determines what happens when the current track or queue ends.</summary>
 public enum RepeatMode { Off, All, One }
 
-internal enum CatalogView { Songs, Albums, Favorites, Playlist, Album }
+internal enum CatalogView { Songs, Albums, Favorites, Playlist, Album, AllTracks }
 internal record CatalogQuery(CatalogView View, string Search, Playlist? Playlist = null, Album? Album = null);
 internal record CatalogPage(IReadOnlyList<LibraryEntry> Entries, bool HasNext);
 internal record HomeLibrary(int Count, IReadOnlyList<Track> PinnedSongs, IReadOnlyList<Album> PinnedAlbums,
@@ -116,19 +116,24 @@ internal static class AudioFiles
         try
         {
             using var file = TagLib.File.Create(path);
-            var tag = file.Tag;
-            return new(
-                Prefer(tag.Title, guessed.Title), Prefer(tag.JoinedPerformers, guessed.Artist),
-                Prefer(tag.Album, guessed.Album), Prefer(tag.JoinedAlbumArtists, ""),
-                (int)Math.Min(tag.Disc, int.MaxValue), (int)Math.Min(tag.Track, int.MaxValue),
-                file.Properties?.Duration.TotalSeconds ?? 0,
-                tag.Pictures.Any(picture => picture.Data.Count > 0));
+            return ReadTags(file, guessed);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or TagLib.UnsupportedFormatException
             or TagLib.CorruptFileException or ArgumentException or FormatException)
         {
             return guessed;
         }
+    }
+
+    internal static TrackTags ReadTags(TagLib.File file, TrackTags guessed)
+    {
+        var tag = file.Tag;
+        return new(
+            Prefer(tag.Title, guessed.Title), Prefer(tag.JoinedPerformers, guessed.Artist),
+            Prefer(tag.Album, guessed.Album), Prefer(tag.JoinedAlbumArtists, ""),
+            (int)Math.Min(tag.Disc, int.MaxValue), (int)Math.Min(tag.Track, int.MaxValue),
+            file.Properties?.Duration.TotalSeconds ?? 0,
+            tag.Pictures.Any(picture => picture.Data.Count > 0));
     }
 
     private static string Prefer(string? value, string fallback) =>

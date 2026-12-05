@@ -54,7 +54,7 @@ public partial class MainWindow : Window
         _vault = AppServices.GetRequiredService<VaultViewModel>();
         _appSettings = AppServices.GetRequiredService<AppSettings>();
         var scriptEnvironment = new ScriptEnvironment();
-        scriptEnvironment.RegisterModule(new VaultScriptClient(_vault, Dispatcher));
+        scriptEnvironment.RegisterModule(new VaultScriptClient(_vault, Dispatcher, DownloadArtworkAsync));
         ScriptEditor.Environment = scriptEnvironment;
         ScriptEditor.ShowSaveDialog = dialog => ShowRememberedDialog(dialog, "SaveScript");
         DatabaseQuery.ShowSaveDialog = dialog => ShowRememberedDialog(dialog, $"SaveDatabaseResults.{dialog.DefaultExt}");

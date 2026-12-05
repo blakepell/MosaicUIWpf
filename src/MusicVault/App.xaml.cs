@@ -47,6 +47,10 @@ public sealed class AppSettings : IAppSettings
     public bool Shuffle { get; set; }
     public RepeatMode Repeat { get; set; }
     public bool HideNowPlayingArtwork { get; set; }
+
+    /// <summary>Gets or sets a value that indicates whether script track edits are written to the audit ledger.</summary>
+    public bool AuditScriptTrackChanges { get; set; }
+
     public int RecentlyPlayedLimit { get; set; } = DefaultRecentlyPlayedLimit;
     public string? PlaylistExportFolder { get; set; }
 

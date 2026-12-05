@@ -87,12 +87,15 @@ internal sealed partial class CatalogStore
         return (tracks, currentIndex);
     }, token);
 
-    internal Task<Track?> FindTrackAsync(long id, CancellationToken token) => ReadAsync(db =>
+    internal Task<Track?> FindTrackAsync(long id, CancellationToken token) =>
+        ReadAsync(db => FindTrack(db, id), token);
+
+    private Track? FindTrack(SqliteConnection db, long id, SqliteTransaction? transaction = null)
     {
-        using var command = Sql(db, $"SELECT {TrackFields},0,0 FROM track_details t WHERE id=$id", null, ("$id", id));
+        using var command = Sql(db, $"SELECT {TrackFields},0,0 FROM track_details t WHERE id=$id", transaction, ("$id", id));
         using var reader = command.ExecuteReader();
         return reader.Read() ? ReadTrack(reader) : null;
-    }, token);
+    }
 
     internal Task<HomeLibrary> HomeAsync(int recentLimit, CancellationToken token) => ReadAsync(db =>
     {
@@ -115,6 +118,9 @@ internal sealed partial class CatalogStore
         var parameters = new List<(string, object)> { ("$skip", skip), ("$limit", limit) };
         switch (query.View)
         {
+            case CatalogView.AllTracks:
+                table = "track_details t";
+                break;
             case CatalogView.Playlist:
                 table = """
                     (SELECT id,track_id,position,ROW_NUMBER() OVER (ORDER BY position,id) AS number

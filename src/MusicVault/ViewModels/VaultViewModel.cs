@@ -57,6 +57,7 @@ public partial class VaultViewModel : ObservableObject, IDisposable
     private bool _hasLoadedResults;
 
     [ObservableProperty] private bool _isReady;
+    [ObservableProperty] private bool _auditScriptTrackChanges;
     [ObservableProperty] private string? _databaseConnectionString;
     [ObservableProperty] private bool _hasPrevious;
     [ObservableProperty] private bool _hasNext;
@@ -122,6 +123,7 @@ public partial class VaultViewModel : ObservableObject, IDisposable
     internal Task InitializeAsync(AppSettings settings, string? databaseFolder = null) => RunUiAsync(async () =>
     {
         _settings = settings;
+        AuditScriptTrackChanges = settings.AuditScriptTrackChanges;
         RecentlyPlayedLimit = settings.RecentlyPlayedLimit = Math.Max(0, settings.RecentlyPlayedLimit);
         ShowNowPlayingArtwork = !settings.HideNowPlayingArtwork;
         Volume = double.IsFinite(settings.Volume) ? Math.Clamp(settings.Volume, 0, 1) : 0.7;
@@ -140,6 +142,14 @@ public partial class VaultViewModel : ObservableObject, IDisposable
         IsReady = true;
         RequestIndex(scan: Folders.Count > 0);
     });
+
+    partial void OnAuditScriptTrackChangesChanged(bool value)
+    {
+        if (_settings is not null)
+        {
+            _settings.AuditScriptTrackChanges = value;
+        }
+    }
 
     partial void OnSearchChanged(string value)
     {

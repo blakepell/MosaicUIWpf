@@ -40,6 +40,7 @@ internal sealed partial class CatalogStore(string databasePath)
         var trackNumberAdded = EnsureColumns(connection, tx, "tracks", [("edit_track_number", "INTEGER")]);
         var artworkAdded = EnsureColumns(connection, tx, "tracks",
             [("has_album_art", "INTEGER NOT NULL DEFAULT 0 CHECK (has_album_art IN (0,1))")]);
+        var discAdded = EnsureColumns(connection, tx, "tracks", [("edit_disc", "INTEGER")]);
         if (artworkAdded)
         {
             // Requeue existing metadata so the index can backfill embedded artwork.
@@ -48,7 +49,7 @@ internal sealed partial class CatalogStore(string databasePath)
                 """, tx);
             backfill.ExecuteNonQuery();
         }
-        if (trackNumberAdded || artworkAdded)
+        if (trackNumberAdded || artworkAdded || discAdded)
         {
             using var dropViews = Sql(connection, "DROP VIEW IF EXISTS catalog; DROP VIEW IF EXISTS track_details;", tx);
             dropViews.ExecuteNonQuery();
@@ -113,6 +114,11 @@ internal sealed partial class CatalogStore(string databasePath)
             revision INTEGER NOT NULL,
             image BLOB NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS audit (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            old_value TEXT NOT NULL CHECK (json_valid(old_value)),
+            new_value TEXT NOT NULL CHECK (json_valid(new_value))
+        );
         CREATE INDEX IF NOT EXISTS folder_tracks_track ON folder_tracks(track_id);
         CREATE INDEX IF NOT EXISTS tracks_pending ON tracks(id) WHERE tagged=0;
         CREATE INDEX IF NOT EXISTS tracks_recent ON tracks(last_played DESC) WHERE last_played IS NOT NULL;
@@ -143,7 +149,7 @@ internal sealed partial class CatalogStore(string databasePath)
             SELECT id, path, filename, stamp, COALESCE(edit_title,title) AS title,
                    COALESCE(edit_artist,artist) AS artist, COALESCE(edit_album,album) AS album,
                    COALESCE(edit_album_artist,NULLIF(album_artist,''),edit_artist,artist) AS album_artist,
-                   disc, COALESCE(edit_track_number,track_number) AS track_number,
+                   COALESCE(edit_disc,disc) AS disc, COALESCE(edit_track_number,track_number) AS track_number,
                    duration, favorite, pinned, last_played, plays, tagged, imported, has_album_art
             FROM tracks;
         CREATE VIEW IF NOT EXISTS catalog AS
