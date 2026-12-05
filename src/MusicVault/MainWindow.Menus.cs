@@ -23,20 +23,79 @@ public partial class MainWindow
     private bool _artworkRequestActive;
 
     private void ArtworkMenuOpening(object sender, ContextMenuEventArgs e) =>
-        e.Handled = _artworkRequestActive || _editor is not null ||
-            _vault.CurrentTrack is not { } track || !Mp3Artwork.Supports(track.Path);
+        e.Handled = _artworkRequestActive || _editor is not null || _vault.CurrentTrack is null;
 
     private void PopulateArtworkMenu(object sender, RoutedEventArgs e)
     {
         var menu = (ContextMenu)sender;
         menu.Items.Clear();
-        if (_vault.CurrentTrack is { } track && Mp3Artwork.Supports(track.Path))
+        if (_vault.CurrentTrack is { } track)
         {
-            AddAction(menu, "Download Album Art", () => DownloadArtworkAsync(track), iconAsset: "picture-48.png");
+            if (Mp3Artwork.Supports(track.Path))
+            {
+                AddAction(menu, "Download Album Art", () => DownloadArtworkAsync(track), iconAsset: "picture-48.png");
+            }
+            AddSongArtworkActions(menu, track);
         }
     }
 
-    private async Task DownloadArtworkAsync(Track track)
+    private void CollectionArtworkMenuOpening(object sender, ContextMenuEventArgs e) =>
+        e.Handled = _artworkRequestActive || _editor is not null ||
+            (CollectionArtwork.Track is null && CollectionArtwork.Playlist?.CoverPath is null);
+
+    private void PopulateCollectionArtworkMenu(object sender, RoutedEventArgs e)
+    {
+        var menu = (ContextMenu)sender;
+        menu.Items.Clear();
+        AddCopyArtworkAction(menu, CollectionArtwork.Track, CollectionArtwork.Playlist?.CoverPath);
+    }
+
+    private void AddCopyArtworkAction(ContextMenu menu, Track? track, string? playlistCoverPath = null) =>
+        AddAction(menu, "Copy Album Art", () => RunArtworkRequestAsync(() => _vault.CopyArtworkAsync(track, playlistCoverPath)),
+            enabled: !_artworkRequestActive, iconAsset: "picture-48.png");
+
+    private void AddSongArtworkActions(ContextMenu menu, Track track)
+    {
+        AddCopyArtworkAction(menu, track);
+        AddAction(menu, "Paste Album Art", () => RunArtworkRequestAsync(() => _vault.PasteArtworkAsync(track)),
+            enabled: !_artworkRequestActive && ClipboardHasImage());
+    }
+
+    private static bool ClipboardHasImage()
+    {
+        try
+        {
+            return Clipboard.ContainsImage();
+        }
+        catch (ExternalException)
+        {
+            return false;
+        }
+    }
+
+    private Task DownloadArtworkAsync(Track track) => RunArtworkRequestAsync(async () =>
+    {
+        using var lookup = new CancellationTokenSource();
+        var picker = new ArtworkPicker();
+        var dialog = new ModalDialog
+        {
+            Title = "Download Album Art",
+            Description = string.IsNullOrWhiteSpace(track.Artist) ? track.Title : $"{track.Title} · {track.Artist}",
+            Content = picker,
+            BlurRadius = 6
+        };
+        var confirmation = ShowEditorAsync(dialog);
+        var results = picker.LoadAsync(track, lookup.Token);
+        var accepted = await confirmation;
+        lookup.Cancel();
+        await results;
+        if (accepted == true && picker.SelectedArtwork is { } match)
+        {
+            await _vault.SaveArtworkAsync(track, match);
+        }
+    });
+
+    private async Task RunArtworkRequestAsync(Func<Task> action)
     {
         if (_artworkRequestActive || _editor is not null)
         {
@@ -46,24 +105,7 @@ public partial class MainWindow
         _artworkRequestActive = true;
         try
         {
-            using var lookup = new CancellationTokenSource();
-            var picker = new ArtworkPicker();
-            var dialog = new ModalDialog
-            {
-                Title = "Download Album Art",
-                Description = string.IsNullOrWhiteSpace(track.Artist) ? track.Title : $"{track.Title} · {track.Artist}",
-                Content = picker,
-                BlurRadius = 6
-            };
-            var confirmation = ShowEditorAsync(dialog);
-            var results = picker.LoadAsync(track, lookup.Token);
-            var accepted = await confirmation;
-            lookup.Cancel();
-            await results;
-            if (accepted == true && picker.SelectedArtwork is { } match)
-            {
-                await _vault.SaveArtworkAsync(track, match);
-            }
+            await action();
         }
         finally
         {
@@ -103,6 +145,10 @@ public partial class MainWindow
                 AddAction(menu, "Play playlist", () => _vault.PlayPlaylistCommand.ExecuteAsync(playlist), iconAsset: "play-48.png");
                 AddAction(menu, "Rename or edit…", () => EditPlaylistAsync(playlist));
                 AddAction(menu, "Select Playlist Cover Art…", () => SelectPlaylistCoverAsync(playlist), iconAsset: "picture-48.png");
+                if (playlist.CoverPath is { } coverPath)
+                {
+                    AddCopyArtworkAction(menu, null, coverPath);
+                }
                 menu.Items.Add(new Separator());
                 AddAction(menu, "Favorite All", () => ConfirmPlaylistFavoritesAsync(playlist, true),
                     enabled: playlist.TrackCount > 0, iconAsset: "favorite-48.png");
@@ -157,6 +203,15 @@ public partial class MainWindow
         }
         AddAction(menu, entry.Pinned ? "Unpin from home" : "Pin to home", () => _vault.TogglePinAsync(entry));
         AddAction(menu, entry is Track ? "Edit song details…" : "Edit album details…", () => EditEntryAsync(entry));
+        menu.Items.Add(new Separator());
+        if (entry is Track song)
+        {
+            AddSongArtworkActions(menu, song);
+        }
+        else
+        {
+            AddCopyArtworkAction(menu, entry.Cover);
+        }
 
         if (!queueRow && entry is Track { PlaylistEntryId: > 0 } item && _vault.IsPlaylist)
         {

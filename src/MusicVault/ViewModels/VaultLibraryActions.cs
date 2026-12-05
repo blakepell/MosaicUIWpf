@@ -249,11 +249,11 @@ public partial class VaultViewModel
         await RefreshResultsAsync();
     });
 
-    private async Task RefreshTrackAsync(Track track)
+    private async Task<Track?> RefreshTrackAsync(Track track)
     {
         if (await _store.FindTrackAsync(track.Id, _lifetime.Token) is not { } updated)
         {
-            return;
+            return null;
         }
         for (var i = 0; i < Queue.Count; i++)
         {
@@ -274,6 +274,7 @@ public partial class VaultViewModel
                 _shuffleRemaining[shuffleIndex] = replacement;
             }
         }
+        return updated;
     }
 
     private Task RefreshCurrentTrackAsync() => CurrentQueueItem is { } item ? RefreshCurrentTrackAsync(item) : Task.CompletedTask;

@@ -626,8 +626,14 @@
                                             Width="116"
                                             Height="116"
                                             HorizontalAlignment="Left"
+                                            AutomationProperties.Name="Collection artwork"
                                             Background="{DynamicResource {x:Static mosaic:MosaicTheme.ControlBackgroundLightBrush}}"
-                                            CornerRadius="7">
+                                            ContextMenuOpening="CollectionArtworkMenuOpening"
+                                            CornerRadius="7"
+                                            Focusable="True">
+                                            <mosaic:ClipBorder.ContextMenu>
+                                                <ContextMenu Opened="PopulateCollectionArtworkMenu" />
+                                            </mosaic:ClipBorder.ContextMenu>
                                             <Grid>
                                                 <TextBlock FontSize="41" Style="{StaticResource CoverPlaceholder}" />
                                                 <local:CoverArt
@@ -987,20 +993,23 @@
                                 FontWeight="SemiBold"
                                 Text="Now playing" />
                         </DockPanel>
-                        <StackPanel Grid.Row="1" Margin="0,0,0,11">
+                        <StackPanel
+                            Grid.Row="1"
+                            Margin="0,0,0,11"
+                            AutomationProperties.Name="Now Playing song"
+                            Background="Transparent"
+                            ContextMenuOpening="ArtworkMenuOpening"
+                            Focusable="True">
+                            <StackPanel.ContextMenu>
+                                <ContextMenu Opened="PopulateArtworkMenu" />
+                            </StackPanel.ContextMenu>
                             <mosaic:ClipBorder
                                 x:Name="NowPlayingArtwork"
                                 Height="164"
                                 Padding="8"
-                                AutomationProperties.Name="Now Playing artwork"
                                 Background="{DynamicResource {x:Static mosaic:MosaicTheme.ControlBackgroundLightBrush}}"
-                                ContextMenuOpening="ArtworkMenuOpening"
                                 CornerRadius="9"
-                                Focusable="True"
                                 Visibility="{Binding ShowNowPlayingArtwork, Converter={StaticResource BoolVisibility}}">
-                                <mosaic:ClipBorder.ContextMenu>
-                                    <ContextMenu Opened="PopulateArtworkMenu" />
-                                </mosaic:ClipBorder.ContextMenu>
                                 <Grid>
                                     <TextBlock FontSize="47">
                                         <TextBlock.Style>
@@ -1094,7 +1103,15 @@
                         <ColumnDefinition Width="2*" />
                         <ColumnDefinition Width="0.8*" />
                     </Grid.ColumnDefinitions>
-                    <Grid Margin="0,0,14,0">
+                    <Grid
+                        Margin="0,0,14,0"
+                        AutomationProperties.Name="Playback song"
+                        Background="Transparent"
+                        ContextMenuOpening="ArtworkMenuOpening"
+                        Focusable="True">
+                        <Grid.ContextMenu>
+                            <ContextMenu Opened="PopulateArtworkMenu" />
+                        </Grid.ContextMenu>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="59" />
                             <ColumnDefinition />
@@ -1104,14 +1121,8 @@
                             Width="49"
                             Height="49"
                             HorizontalAlignment="Left"
-                            AutomationProperties.Name="Playback artwork"
                             Background="{DynamicResource {x:Static mosaic:MosaicTheme.ControlBackgroundLightBrush}}"
-                            ContextMenuOpening="ArtworkMenuOpening"
-                            CornerRadius="6"
-                            Focusable="True">
-                            <mosaic:ClipBorder.ContextMenu>
-                                <ContextMenu Opened="PopulateArtworkMenu" />
-                            </mosaic:ClipBorder.ContextMenu>
+                            CornerRadius="6">
                             <Grid>
                                 <TextBlock FontSize="19" Style="{StaticResource CoverPlaceholder}" />
                                 <local:CoverArt Stretch="UniformToFill" Track="{Binding CurrentTrack}" />

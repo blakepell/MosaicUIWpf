@@ -42,7 +42,7 @@ public sealed class CoverArt : Image
     }
 
     private CancellationTokenSource? _request;
-    private (string? PlaylistPath, long PlaylistStamp, string? TrackPath, long TrackStamp)? _displayed;
+    private (string? PlaylistPath, long PlaylistStamp, ArtworkCache.CacheKey? Track)? _displayed;
 
     public CoverArt()
     {
@@ -65,7 +65,7 @@ public sealed class CoverArt : Image
     {
         var track = Track;
         var key = (PlaylistPath: Playlist?.CoverPath, PlaylistStamp: Playlist?.CoverStamp ?? 0,
-            TrackPath: track?.Path, TrackStamp: track?.Stamp ?? 0);
+            Track: track is null ? (ArtworkCache.CacheKey?)null : new ArtworkCache.CacheKey(track));
         if (_displayed == key)
         {
             return;
@@ -82,7 +82,7 @@ public sealed class CoverArt : Image
         }
     }
 
-    private async Task LoadAsync((string? PlaylistPath, long PlaylistStamp, string? TrackPath, long TrackStamp) key,
+    private async Task LoadAsync((string? PlaylistPath, long PlaylistStamp, ArtworkCache.CacheKey? Track) key,
         Track? track, CancellationTokenSource request)
     {
         try
@@ -105,7 +105,7 @@ public sealed class CoverArt : Image
         }
         catch (Exception ex)
         {
-            Trace.TraceWarning("Music Vault artwork could not be loaded for {0}: {1}", key.PlaylistPath ?? key.TrackPath, ex.Message);
+            Trace.TraceWarning("Music Vault artwork could not be loaded for {0}: {1}", key.PlaylistPath ?? track?.Path, ex.Message);
         }
         finally
         {
@@ -124,13 +124,17 @@ internal static class ArtworkCache
     private const int ImageByteLimit = 12 * 1024 * 1024;
     private static readonly SemaphoreSlim Readers = new(3);
     private static readonly object Gate = new();
-    private static readonly LinkedList<((string Path, long Stamp) Key, BitmapSource? Art)> Recency = new();
-    private static readonly Dictionary<(string Path, long Stamp),
-        LinkedListNode<((string Path, long Stamp) Key, BitmapSource? Art)>> Cache = new();
+    private static readonly LinkedList<(CacheKey Key, BitmapSource? Art)> Recency = new();
+    private static readonly Dictionary<CacheKey, LinkedListNode<(CacheKey Key, BitmapSource? Art)>> Cache = new();
+
+    internal readonly record struct CacheKey(string Path, long Stamp, (CatalogStore Store, long Revision)? CustomArtwork)
+    {
+        internal CacheKey(Track track) : this(track.Path, track.Stamp, track.CustomArtwork) { }
+    }
 
     internal static async Task<BitmapSource?> GetAsync(Track track, CancellationToken token)
     {
-        var key = (track.Path, track.Stamp);
+        var key = new CacheKey(track);
         if (TryGet(key, out var cached))
         {
             return cached;
@@ -142,7 +146,7 @@ internal static class ArtworkCache
             {
                 return cached;
             }
-            var image = await Task.Run(() => ReadEmbeddedImage(track.Path), token).ConfigureAwait(false);
+            var image = await Task.Run(() => ReadTrackImage(track), token).ConfigureAwait(false);
             lock (Gate)
             {
                 if (!Cache.ContainsKey(key))
@@ -163,7 +167,7 @@ internal static class ArtworkCache
         }
     }
 
-    private static bool TryGet((string Path, long Stamp) key, out BitmapSource? image)
+    private static bool TryGet(CacheKey key, out BitmapSource? image)
     {
         lock (Gate)
         {
@@ -179,18 +183,24 @@ internal static class ArtworkCache
         }
     }
 
-    private static BitmapSource? ReadEmbeddedImage(string path)
+    internal static BitmapSource? ReadTrackImage(Track track, int size = 320)
     {
+        if (track.CustomArtwork is { } custom && custom.Store.ReadTrackArtwork(track.Id, custom.Revision) is { } data)
+        {
+            using var stream = new MemoryStream(data, writable: false);
+            return Decode(stream, size);
+        }
+
         try
         {
-            using var audio = TagLib.File.Create(path, TagLib.ReadStyle.None);
+            using var audio = TagLib.File.Create(track.Path, TagLib.ReadStyle.None);
             var pictures = audio.Tag.Pictures;
             var picture = pictures.FirstOrDefault(p => p.Type == TagLib.PictureType.FrontCover)
                 ?? pictures.FirstOrDefault();
             if (picture is not null && picture.Data.Count <= ImageByteLimit)
             {
                 using var stream = new MemoryStream(picture.Data.Data, false);
-                return Decode(stream);
+                return Decode(stream, size);
             }
         }
         catch (Exception ex) when (IsArtworkError(ex))
@@ -204,12 +214,12 @@ internal static class ArtworkCache
         or TagLib.CorruptFileException or TagLib.UnsupportedFormatException or NotSupportedException
         or ArgumentException or FormatException or System.Runtime.InteropServices.COMException;
 
-    internal static BitmapSource? ReadPlaylistImage(string path)
+    internal static BitmapSource? ReadPlaylistImage(string path, int size = 320)
     {
         try
         {
             using var stream = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
-            return Decode(stream);
+            return Decode(stream, size);
         }
         catch (Exception ex) when (IsArtworkError(ex))
         {
@@ -237,5 +247,13 @@ internal static class ArtworkCache
         result.EndInit();
         result.Freeze();
         return result;
+    }
+
+    internal static byte[] Encode(BitmapSource image, BitmapEncoder encoder)
+    {
+        using var output = new MemoryStream();
+        encoder.Frames.Add(BitmapFrame.Create(image));
+        encoder.Save(output);
+        return output.ToArray();
     }
 }

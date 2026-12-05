@@ -9,6 +9,8 @@
  */
 
 using System.IO;
+using System.Windows;
+using System.Windows.Media.Imaging;
 
 namespace MusicVault;
 
@@ -16,27 +18,88 @@ public partial class VaultViewModel
 {
     private Task _artworkCommit = Task.CompletedTask;
 
+    internal Task CopyArtworkAsync(Track? track, string? playlistCoverPath = null) => RunUiAsync(async () =>
+    {
+        const int copySize = 1600;
+        var token = _lifetime.Token;
+        var image = await Task.Run(() =>
+        {
+            var cover = playlistCoverPath is null ? null : ArtworkCache.ReadPlaylistImage(playlistCoverPath, copySize);
+            return cover ?? (track is null ? null : ArtworkCache.ReadTrackImage(track, copySize));
+        }, token);
+        if (image is null)
+        {
+            Status = "There is no album artwork to copy.";
+            return;
+        }
+
+        token.ThrowIfCancellationRequested();
+        Clipboard.SetImage(image);
+        Status = "Album artwork copied.";
+    });
+
+    internal Task PasteArtworkAsync(Track track) => RunUiAsync(async () =>
+    {
+        if (Clipboard.GetImage() is not { } image)
+        {
+            Status = "Copy an image before pasting album artwork.";
+            return;
+        }
+
+        image.Freeze();
+        await SavePastedArtworkAsync(track, image, _lifetime.Token);
+    });
+
+    private async Task SavePastedArtworkAsync(Track track, BitmapSource image, CancellationToken token)
+    {
+        var embed = Mp3Artwork.Supports(track.Path);
+        Status = "Saving album artwork…";
+        var data = await Task.Run(() => ArtworkCache.Encode(image, embed
+            ? new JpegBitmapEncoder { QualityLevel = 92 }
+            : new PngBitmapEncoder()), token);
+        if (embed)
+        {
+            await SaveEmbeddedArtworkAsync(track, data, token);
+        }
+        else
+        {
+            await _store.SaveTrackArtworkAsync(track, data, token);
+            await RefreshArtworkAsync(track);
+            Status = "Album artwork saved in Music Vault.";
+        }
+    }
+
     internal Task SaveArtworkAsync(Track track, AlbumArtMatch match) => RunUiAsync(async () =>
     {
         var token = _lifetime.Token;
         Status = "Downloading album artwork…";
         var image = await AlbumArtService.DownloadAsync(match, token);
+        await SaveEmbeddedArtworkAsync(track, image, token);
+    });
+
+    private async Task SaveEmbeddedArtworkAsync(Track track, byte[] image, CancellationToken token)
+    {
         Status = "Saving album artwork to the MP3…";
         var stamp = await Mp3Artwork.WriteAsync(track.Path, image, commit => CommitArtworkAsync(track, commit, token), token);
         await _store.UpdateArtworkStampAsync(track, stamp, token);
-        await RefreshTrackAsync(track);
-        if (PlaylistCover?.Id == track.Id)
+        await RefreshArtworkAsync(track);
+        Status = "Album artwork saved to the MP3.";
+    }
+
+    private async Task RefreshArtworkAsync(Track track)
+    {
+        var updated = await RefreshTrackAsync(track);
+        if (updated is not null && PlaylistCover?.Id == updated.Id)
         {
-            PlaylistCover = PlaylistCover with { Stamp = stamp };
+            PlaylistCover = updated;
         }
-        if (ActiveAlbum is { } album && album.Cover.Id == track.Id)
+        if (updated is not null && ActiveAlbum is { } album && album.Cover.Id == updated.Id)
         {
-            ActiveAlbum = album with { CoverTrack = album.Cover with { Stamp = stamp } };
+            ActiveAlbum = album with { CoverTrack = updated };
         }
         await RefreshHomeAsync();
         await RefreshResultsAsync();
-        Status = "Album artwork saved to the MP3.";
-    });
+    }
 
     private async Task CommitArtworkAsync(Track track, Action commit, CancellationToken token)
     {

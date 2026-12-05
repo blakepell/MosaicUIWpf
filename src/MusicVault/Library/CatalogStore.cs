@@ -81,6 +81,11 @@ internal sealed partial class CatalogStore(string databasePath)
             scan TEXT NOT NULL,
             PRIMARY KEY (folder_id, track_id)
         );
+        CREATE TABLE IF NOT EXISTS track_artwork (
+            track_id INTEGER PRIMARY KEY REFERENCES tracks(id) ON DELETE CASCADE,
+            revision INTEGER NOT NULL,
+            image BLOB NOT NULL
+        );
         CREATE INDEX IF NOT EXISTS folder_tracks_track ON folder_tracks(track_id);
         CREATE INDEX IF NOT EXISTS tracks_pending ON tracks(id) WHERE tagged=0;
         CREATE INDEX IF NOT EXISTS tracks_recent ON tracks(last_played DESC) WHERE last_played IS NOT NULL;
@@ -166,6 +171,20 @@ internal sealed partial class CatalogStore(string databasePath)
 
     internal Task RemoveFolderAsync(long id, CancellationToken token) =>
         ChangeAsync("DELETE FROM folders WHERE id=$id", token, ("$id", id));
+
+    internal Task SaveTrackArtworkAsync(Track track, byte[] image, CancellationToken token) =>
+        ChangeAsync("""
+            INSERT INTO track_artwork(track_id,revision,image) VALUES($id,1,$image)
+            ON CONFLICT(track_id) DO UPDATE SET revision=revision+1,image=excluded.image
+            """, token, ("$id", track.Id), ("$image", image));
+
+    internal byte[]? ReadTrackArtwork(long id, long revision)
+    {
+        using var db = Open();
+        using var command = Sql(db, "SELECT image FROM track_artwork WHERE track_id=$id AND revision=$revision",
+            null, ("$id", id), ("$revision", revision));
+        return command.ExecuteScalar() as byte[];
+    }
 
     internal Task<IReadOnlyList<Playlist>> PlaylistsAsync(CancellationToken token) => ReadAsync<IReadOnlyList<Playlist>>(db =>
     {

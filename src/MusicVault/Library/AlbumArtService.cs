@@ -83,14 +83,8 @@ internal static class AlbumArtService
             image = await Http.GetByteArrayAsync(match.Artwork, token).ConfigureAwait(false);
         }
 
-        return await Task.Run(() =>
-        {
-            var encoder = new JpegBitmapEncoder { QualityLevel = 92 };
-            encoder.Frames.Add(BitmapFrame.Create(Decode(image, 600)));
-            using var output = new MemoryStream();
-            encoder.Save(output);
-            return output.ToArray();
-        }, token).ConfigureAwait(false);
+        return await Task.Run(() => ArtworkCache.Encode(Decode(image, 600),
+            new JpegBitmapEncoder { QualityLevel = 92 }), token).ConfigureAwait(false);
     }
 
     private static BitmapSource Decode(byte[] data, int size)

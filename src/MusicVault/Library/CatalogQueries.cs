@@ -15,7 +15,8 @@ namespace MusicVault;
 internal sealed partial class CatalogStore
 {
     private const string TrackFields = """
-        t.id,t.path,t.stamp,t.title,t.artist,t.album,t.album_artist,t.disc,t.track_number,t.duration,t.favorite,t.pinned
+        t.id,t.path,t.stamp,t.title,t.artist,t.album,t.album_artist,t.disc,t.track_number,t.duration,t.favorite,t.pinned,
+        (SELECT revision FROM track_artwork WHERE track_id=t.id) AS artwork_revision
         """;
 
     private const string Matches = """
@@ -104,7 +105,7 @@ internal sealed partial class CatalogStore
         return new HomeLibrary(total, pinnedTracks, pinnedAlbums, recent);
     }, token);
 
-    private static List<Track> ReadTracks(SqliteConnection db, CatalogQuery query, int skip, int limit, CancellationToken token)
+    private List<Track> ReadTracks(SqliteConnection db, CatalogQuery query, int skip, int limit, CancellationToken token)
     {
         var table = "catalog t";
         var filter = "1";
@@ -149,7 +150,7 @@ internal sealed partial class CatalogStore
         return ReadTrackRows(command, token);
     }
 
-    private static List<Album> ReadAlbums(SqliteConnection db, string search, bool pinned, int skip, int limit, CancellationToken token)
+    private List<Album> ReadAlbums(SqliteConnection db, string search, bool pinned, int skip, int limit, CancellationToken token)
     {
         var (match, value) = PrepareSearch(db, search);
         var searchClause = match.Length > 0 ? $"HAVING MAX({match})=1" : "";
@@ -173,18 +174,18 @@ internal sealed partial class CatalogStore
         var result = new List<Album>();
         while (!token.IsCancellationRequested && reader.Read())
         {
-            result.Add(new(reader.GetString(14), reader.GetString(15), ReadTrack(reader), reader.GetInt32(16), reader.GetBoolean(17)));
+            result.Add(new(reader.GetString(15), reader.GetString(16), ReadTrack(reader), reader.GetInt32(17), reader.GetBoolean(18)));
         }
         return result;
     }
 
-    private static List<Track> ReadShelf(SqliteConnection db, string filter, int limit, CancellationToken token)
+    private List<Track> ReadShelf(SqliteConnection db, string filter, int limit, CancellationToken token)
     {
         using var command = Sql(db, $"SELECT {TrackFields},0,0 FROM catalog t WHERE {filter} LIMIT $limit", null, ("$limit", limit));
         return ReadTrackRows(command, token);
     }
 
-    private static List<Track> ReadTrackRows(SqliteCommand command, CancellationToken token)
+    private List<Track> ReadTrackRows(SqliteCommand command, CancellationToken token)
     {
         using var reader = command.ExecuteReader();
         var result = new List<Track>();
@@ -195,10 +196,13 @@ internal sealed partial class CatalogStore
         return result;
     }
 
-    private static Track ReadTrack(SqliteDataReader reader) => new(
+    private Track ReadTrack(SqliteDataReader reader) => new(
         reader.GetInt64(0), reader.GetString(1), reader.GetInt64(2), reader.GetString(3), reader.GetString(4),
         reader.GetString(5), reader.GetString(6), reader.GetInt32(7), reader.GetInt32(8), reader.GetDouble(9),
-        reader.GetBoolean(10), reader.GetBoolean(11), reader.GetInt64(12), reader.GetInt32(13));
+        reader.GetBoolean(10), reader.GetBoolean(11), reader.GetInt64(13), reader.GetInt32(14))
+    {
+        CustomArtwork = reader.IsDBNull(12) ? null : (this, reader.GetInt64(12))
+    };
 
     private static (string Match, string Value) PrepareSearch(SqliteConnection db, string text)
     {

@@ -27,6 +27,8 @@ public sealed record Track(
     int Disc, int TrackNumber, double Duration, bool IsFavorite, bool IsPinned,
     long PlaylistEntryId = 0, int Position = 0) : LibraryEntry(Title, Artist)
 {
+    internal (CatalogStore Store, long Revision)? CustomArtwork { get; init; }
+
     public string DurationText => Duration > 0 ? AudioTime.Format(Duration) : "—";
     public bool HasPosition => Position > 0;
     public override string Subtitle => string.IsNullOrEmpty(Artist) ? "Unknown artist" : Artist;
