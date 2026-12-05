@@ -50,6 +50,14 @@ public sealed class VaultScriptClient
     [Description("Advances using the current shuffle and repeat settings.")]
     public Task MoveNext() => DispatchAsync(_vault.MoveNextAsync);
 
+    /// <summary>Plays the previous track using the current shuffle history and repeat settings.</summary>
+    [Description("Plays the previous track using the current shuffle history and repeat settings.")]
+    public Task MovePrevious() => DispatchAsync(() => _vault.MovePreviousAsync());
+
+    /// <summary>Plays the first track in the displayed queue.</summary>
+    [Description("Plays the first track in the displayed queue.")]
+    public Task MoveFirst() => DispatchAsync(_vault.MoveFirstAsync);
+
     /// <summary>Plays the final track in the displayed queue.</summary>
     [Description("Plays the final track in the displayed queue.")]
     public Task MoveLast() => DispatchAsync(_vault.MoveLastAsync);

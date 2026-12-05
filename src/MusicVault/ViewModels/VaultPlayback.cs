@@ -414,19 +414,23 @@ public partial class VaultViewModel
 
     internal Task MoveNextAsync() => AdvanceAsync(automatic: false);
 
+    internal Task MoveFirstAsync() => Queue.FirstOrDefault() is { } item ? SelectAsync(item) : Task.CompletedTask;
+
     internal Task MoveLastAsync() => Queue.LastOrDefault() is { } item ? SelectAsync(item) : Task.CompletedTask;
 
     [RelayCommand(AllowConcurrentExecutions = true)]
     private Task NextAsync() => RunUiAsync(MoveNextAsync);
 
     [RelayCommand(AllowConcurrentExecutions = true)]
-    private Task PreviousAsync() => RunUiAsync(async () =>
+    private Task PreviousAsync() => RunUiAsync(() => MovePreviousAsync(restartCurrent: true));
+
+    internal async Task MovePreviousAsync(bool restartCurrent = false)
     {
         if (CurrentQueueItem is not { } current)
         {
             return;
         }
-        if (Elapsed >= 3)
+        if (restartCurrent && Elapsed >= 3)
         {
             await SeekAsync(0);
             return;
@@ -457,8 +461,11 @@ public partial class VaultViewModel
                 return;
             }
         }
-        await SeekAsync(0);
-    });
+        if (restartCurrent)
+        {
+            await SeekAsync(0);
+        }
+    }
 
     internal Task SeekAsync(double position) => RunUiAsync(async () =>
     {
