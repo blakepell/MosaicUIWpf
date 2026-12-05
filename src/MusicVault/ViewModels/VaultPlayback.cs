@@ -384,7 +384,9 @@ public partial class VaultViewModel
     });
 
     [RelayCommand(AllowConcurrentExecutions = true)]
-    private Task TogglePlayAsync() => RunUiAsync(async () =>
+    private Task TogglePlayAsync() => RunUiAsync(() => SetPlayingAsync(!_player.IsPlaying));
+
+    internal async Task SetPlayingAsync(bool play)
     {
         if (IsOpening)
         {
@@ -392,17 +394,30 @@ public partial class VaultViewModel
         }
         if (_player.HasSource)
         {
-            _player.TogglePause();
+            if (_player.IsPlaying != play)
+            {
+                _player.TogglePause();
+            }
             IsPlaying = _player.IsPlaying;
         }
-        else if ((CurrentQueueItem ?? Queue.FirstOrDefault()) is { } item)
+        else if (play && (CurrentQueueItem ?? Queue.FirstOrDefault()) is { } item)
         {
             await SelectAsync(item);
         }
-    });
+    }
+
+    internal Task StopPlaybackAsync()
+    {
+        ++_playIntent;
+        return StopAsync();
+    }
+
+    internal Task MoveNextAsync() => AdvanceAsync(automatic: false);
+
+    internal Task MoveLastAsync() => Queue.LastOrDefault() is { } item ? SelectAsync(item) : Task.CompletedTask;
 
     [RelayCommand(AllowConcurrentExecutions = true)]
-    private Task NextAsync() => RunUiAsync(() => AdvanceAsync(automatic: false));
+    private Task NextAsync() => RunUiAsync(MoveNextAsync);
 
     [RelayCommand(AllowConcurrentExecutions = true)]
     private Task PreviousAsync() => RunUiAsync(async () =>

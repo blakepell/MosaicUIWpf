@@ -542,7 +542,7 @@ public partial class VaultViewModel : ObservableObject, IDisposable
         };
     }
 
-    private async Task RunUiAsync(Func<Task> action)
+    internal async Task RunUiAsync(Func<Task> action)
     {
         try
         {
@@ -565,6 +565,7 @@ public partial class VaultViewModel : ObservableObject, IDisposable
 
     public void Dispose()
     {
+        IsReady = false;
         _lifetime.Cancel();
         _player.Dispose();
         _lifetime.Dispose();
