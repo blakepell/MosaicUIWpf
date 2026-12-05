@@ -16,7 +16,7 @@ internal sealed partial class CatalogStore
 {
     private const string TrackFields = """
         t.id,t.path,t.stamp,t.title,t.artist,t.album,t.album_artist,t.disc,t.track_number,t.duration,t.favorite,t.pinned,
-        (SELECT revision FROM track_artwork WHERE track_id=t.id) AS artwork_revision
+        (SELECT revision FROM track_artwork WHERE track_id=t.id) AS artwork_revision,t.has_album_art
         """;
 
     private const string Matches = """
@@ -175,7 +175,7 @@ internal sealed partial class CatalogStore
         var result = new List<Album>();
         while (!token.IsCancellationRequested && reader.Read())
         {
-            result.Add(new(reader.GetString(15), reader.GetString(16), ReadTrack(reader), reader.GetInt32(17), reader.GetBoolean(18)));
+            result.Add(new(reader.GetString(16), reader.GetString(17), ReadTrack(reader), reader.GetInt32(18), reader.GetBoolean(19)));
         }
         return result;
     }
@@ -200,9 +200,10 @@ internal sealed partial class CatalogStore
     private Track ReadTrack(SqliteDataReader reader) => new(
         reader.GetInt64(0), reader.GetString(1), reader.GetInt64(2), reader.GetString(3), reader.GetString(4),
         reader.GetString(5), reader.GetString(6), reader.GetInt32(7), reader.GetInt32(8), reader.GetDouble(9),
-        reader.GetBoolean(10), reader.GetBoolean(11), reader.GetInt64(13), reader.GetInt32(14))
+        reader.GetBoolean(10), reader.GetBoolean(11), reader.GetInt64(14), reader.GetInt32(15))
     {
-        CustomArtwork = reader.IsDBNull(12) ? null : (this, reader.GetInt64(12))
+        CustomArtwork = reader.IsDBNull(12) ? null : (this, reader.GetInt64(12)),
+        HasAlbumArt = reader.GetBoolean(13)
     };
 
     private static (string Match, string Value) PrepareSearch(SqliteConnection db, string text)

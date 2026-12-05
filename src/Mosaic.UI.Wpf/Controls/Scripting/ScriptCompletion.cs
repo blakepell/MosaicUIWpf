@@ -87,11 +87,12 @@ public static class ScriptCompletion
     }
 
     /// <summary>
-    /// Gets the loop and multiline string snippets ported from ApexGate.
+    /// Gets the built-in loop and multiline string snippets.
     /// </summary>
     public static IReadOnlyList<ICompletionData> GetSnippets() => [
         Snippet("For Loop", "A snippet to show how to do a basic for loop.", "for (let i = 1; i <= 5; i++) {\n    \n}"),
         Snippet("For Loop Of", "A snippet to show how to iterate over a collection named items.", "for (const item of items) {\n    \n}"),
+        Snippet("Foreach Loop", "Iterates over a collection named items using foreach.", "foreach (let item in items)\n{\n    \n}"),
         Snippet("Multiline String", "A snippet that creates a string variable with a multiline string syntax.", "let buf = `\n\n`;"),
         Snippet("While Loop", "A snippet to show how to do a while loop with pausing.", "let count = 1;\nwhile (count <= 5) {\n    log.Info(count.ToString());\n    await ui.PauseAsync(1000);\n    count++;\n}")
     ];

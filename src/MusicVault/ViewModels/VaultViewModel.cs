@@ -138,10 +138,7 @@ public partial class VaultViewModel : ObservableObject, IDisposable
         await RestoreQueueAsync(_lifetime.Token);
         _ready = true;
         IsReady = true;
-        if (Folders.Count > 0)
-        {
-            RequestIndex();
-        }
+        RequestIndex(scan: Folders.Count > 0);
     });
 
     partial void OnSearchChanged(string value)

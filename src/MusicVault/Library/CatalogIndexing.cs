@@ -19,9 +19,11 @@ internal sealed partial class CatalogStore
     private const int ScanBatchSize = 500;
     private const int MetadataBatchSize = 64;
 
-    internal Task UpdateFileStampAsync(Track track, long stamp, CancellationToken token) =>
-        ChangeAsync("UPDATE tracks SET stamp=$stamp WHERE id=$id AND path=$path", token,
-            ("$stamp", stamp), ("$id", track.Id), ("$path", track.Path));
+    internal Task UpdateFileStampAsync(Track track, long stamp, CancellationToken token, bool artworkSaved = false) =>
+        ChangeAsync("""
+            UPDATE tracks SET stamp=$stamp,has_album_art=MAX(has_album_art,$artworkSaved)
+            WHERE id=$id AND path=$path
+            """, token, ("$stamp", stamp), ("$artworkSaved", artworkSaved), ("$id", track.Id), ("$path", track.Path));
 
     internal Task<FolderScan> ScanFolderAsync(MusicFolder folder, Action<int> report, CancellationToken token) =>
         Task.Run(async () =>
@@ -103,9 +105,7 @@ internal sealed partial class CatalogStore
             var pending = await ReadAsync(db =>
             {
                 using var command = Sql(db, """
-                    SELECT t.id,t.path,t.stamp FROM tracks t WHERE t.tagged=0 AND
-                        (t.imported=1 OR EXISTS (SELECT 1 FROM folder_tracks WHERE track_id=t.id))
-                    ORDER BY t.id LIMIT $size
+                    SELECT id,path,stamp FROM tracks WHERE tagged=0 ORDER BY id LIMIT $size
                     """, null, ("$size", MetadataBatchSize));
                 using var reader = command.ExecuteReader();
                 var rows = new List<(long Id, string Path, long Stamp)>();
@@ -172,10 +172,11 @@ internal sealed partial class CatalogStore
 
     private static SqliteCommand PrepareTrackTagUpdate(SqliteConnection db, SqliteTransaction tx) => Sql(db, """
         UPDATE tracks SET title=$title,artist=$artist,album=$album,album_artist=$albumArtist,
-            disc=$disc,track_number=$number,duration=$duration,tagged=1
+            disc=$disc,track_number=$number,duration=$duration,tagged=1,
+            has_album_art=($hasEmbeddedArtwork OR EXISTS (SELECT 1 FROM track_artwork WHERE track_id=tracks.id))
         WHERE id=$id AND stamp=$stamp
         """, tx, ("$title", ""), ("$artist", ""), ("$album", ""), ("$albumArtist", ""),
-        ("$disc", 0), ("$number", 0), ("$duration", 0d), ("$id", 0L), ("$stamp", 0L));
+        ("$disc", 0), ("$number", 0), ("$duration", 0d), ("$hasEmbeddedArtwork", false), ("$id", 0L), ("$stamp", 0L));
 
     private static void UpdateTrackTags(SqliteCommand command, long id, long stamp, TrackTags tag)
     {
@@ -186,6 +187,7 @@ internal sealed partial class CatalogStore
         command.Parameters["$disc"].Value = tag.Disc;
         command.Parameters["$number"].Value = tag.Number;
         command.Parameters["$duration"].Value = tag.Duration;
+        command.Parameters["$hasEmbeddedArtwork"].Value = tag.HasEmbeddedArtwork;
         command.Parameters["$id"].Value = id;
         command.Parameters["$stamp"].Value = stamp;
         command.ExecuteNonQuery();

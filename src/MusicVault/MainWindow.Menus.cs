@@ -66,6 +66,13 @@ public partial class MainWindow
             AddAction(menu, "Download Album Art", () => DownloadArtworkAsync(track),
                 enabled: !_artworkRequestActive && _editor is null, iconAsset: "picture-48.png");
         }
+        AddAction(menu, "Select Album Art from File", () => RunArtworkRequestAsync(async () =>
+        {
+            if (SelectCoverArtFile("Select Album Art", "SelectAlbumArt") is { } path)
+            {
+                await _vault.SaveArtworkFileAsync(track, path);
+            }
+        }), enabled: !_artworkRequestActive && _editor is null, iconAsset: "picture-48.png");
         AddCopyArtworkAction(menu, track);
         AddAction(menu, "Paste Album Art", () => RunArtworkRequestAsync(() => _vault.PasteArtworkAsync(track)),
             enabled: !_artworkRequestActive && ClipboardHasImage());
@@ -327,16 +334,21 @@ public partial class MainWindow
 
     private async Task SelectPlaylistCoverAsync(Playlist playlist)
     {
+        if (SelectCoverArtFile("Select Playlist Cover Art", "SelectPlaylistCover") is { } path)
+        {
+            await _vault.SavePlaylistCoverAsync(playlist, path);
+        }
+    }
+
+    private string? SelectCoverArtFile(string title, string dialogKey)
+    {
         var picker = new OpenFileDialog
         {
-            Title = "Select Playlist Cover Art",
+            Title = title,
             Filter = "Image files (*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff)|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff",
             InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures)
         };
-        if (ShowRememberedDialog(picker, "SelectPlaylistCover"))
-        {
-            await _vault.SavePlaylistCoverAsync(playlist, picker.FileName);
-        }
+        return ShowRememberedDialog(picker, dialogKey) ? picker.FileName : null;
     }
 
     private async Task ConfirmPlaylistFavoritesAsync(Playlist playlist, bool favorite)

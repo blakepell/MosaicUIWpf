@@ -42,7 +42,7 @@ public partial class VaultViewModel
     {
         if (ReadClipboardArtwork() is { } image)
         {
-            await SavePastedArtworkAsync(track, image, _lifetime.Token);
+            await SaveArtworkImageAsync(track, image, _lifetime.Token);
         }
     });
 
@@ -70,7 +70,18 @@ public partial class VaultViewModel
         return image;
     }
 
-    private async Task SavePastedArtworkAsync(Track track, BitmapSource image, CancellationToken token)
+    internal Task SaveArtworkFileAsync(Track track, string path) => RunUiAsync(async () =>
+    {
+        var token = _lifetime.Token;
+        var image = await Task.Run(() =>
+        {
+            using var stream = File.OpenRead(path);
+            return ArtworkCache.Decode(stream, 1600);
+        }, token);
+        await SaveArtworkImageAsync(track, image, token);
+    });
+
+    private async Task SaveArtworkImageAsync(Track track, BitmapSource image, CancellationToken token)
     {
         var embed = Mp3Artwork.Supports(track.Path);
         Status = "Saving album artwork…";
@@ -101,7 +112,8 @@ public partial class VaultViewModel
     {
         Status = "Saving album artwork to the MP3…";
         var stamp = await Mp3Artwork.WriteAsync(track.Path, image, commit => CommitAudioFileAsync(track, commit, token), token);
-        await _store.UpdateFileStampAsync(track, stamp, token);
+        // The artwork is already on disk, so finish recording it even if the request is canceled.
+        await _store.UpdateFileStampAsync(track, stamp, CancellationToken.None, artworkSaved: true);
         await RefreshArtworkAsync(track);
         Status = "Album artwork saved to the MP3.";
     }

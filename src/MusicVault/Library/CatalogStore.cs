@@ -37,7 +37,18 @@ internal sealed partial class CatalogStore(string databasePath)
 
         using var tx = connection.BeginTransaction();
         EnsureColumns(connection, tx, "playlists", PlaylistColumns);
-        if (EnsureColumns(connection, tx, "tracks", [("edit_track_number", "INTEGER")]))
+        var trackNumberAdded = EnsureColumns(connection, tx, "tracks", [("edit_track_number", "INTEGER")]);
+        var artworkAdded = EnsureColumns(connection, tx, "tracks",
+            [("has_album_art", "INTEGER NOT NULL DEFAULT 0 CHECK (has_album_art IN (0,1))")]);
+        if (artworkAdded)
+        {
+            // Requeue existing metadata so the index can backfill embedded artwork.
+            using var backfill = Sql(connection, """
+                UPDATE tracks SET tagged=0,has_album_art=EXISTS (SELECT 1 FROM track_artwork WHERE track_id=tracks.id)
+                """, tx);
+            backfill.ExecuteNonQuery();
+        }
+        if (trackNumberAdded || artworkAdded)
         {
             using var dropViews = Sql(connection, "DROP VIEW IF EXISTS catalog; DROP VIEW IF EXISTS track_details;", tx);
             dropViews.ExecuteNonQuery();
@@ -133,7 +144,7 @@ internal sealed partial class CatalogStore(string databasePath)
                    COALESCE(edit_artist,artist) AS artist, COALESCE(edit_album,album) AS album,
                    COALESCE(edit_album_artist,NULLIF(album_artist,''),edit_artist,artist) AS album_artist,
                    disc, COALESCE(edit_track_number,track_number) AS track_number,
-                   duration, favorite, pinned, last_played, plays, tagged, imported
+                   duration, favorite, pinned, last_played, plays, tagged, imported, has_album_art
             FROM tracks;
         CREATE VIEW IF NOT EXISTS catalog AS
             SELECT t.* FROM track_details t WHERE imported=1
@@ -195,7 +206,8 @@ internal sealed partial class CatalogStore(string databasePath)
     internal Task SaveTrackArtworkAsync(Track track, byte[] image, CancellationToken token) =>
         ChangeAsync("""
             INSERT INTO track_artwork(track_id,revision,image) VALUES($id,1,$image)
-            ON CONFLICT(track_id) DO UPDATE SET revision=revision+1,image=excluded.image
+            ON CONFLICT(track_id) DO UPDATE SET revision=revision+1,image=excluded.image;
+            UPDATE tracks SET has_album_art=1 WHERE id=$id;
             """, token, ("$id", track.Id), ("$image", image));
 
     internal byte[]? ReadTrackArtwork(long id, long revision)

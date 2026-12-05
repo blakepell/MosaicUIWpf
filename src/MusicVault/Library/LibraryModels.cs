@@ -29,6 +29,11 @@ public sealed record Track(
 {
     internal (CatalogStore Store, long Revision)? CustomArtwork { get; init; }
 
+    /// <summary>
+    /// Gets a value that indicates whether the track has embedded or catalog-stored album art.
+    /// </summary>
+    public bool HasAlbumArt { get; init; }
+
     public string DurationText => Duration > 0 ? AudioTime.Format(Duration) : "—";
     public bool HasPosition => Position > 0;
     public override string Subtitle => string.IsNullOrEmpty(Artist) ? "Unknown artist" : Artist;
@@ -68,7 +73,8 @@ internal record CatalogQuery(CatalogView View, string Search, Playlist? Playlist
 internal record CatalogPage(IReadOnlyList<LibraryEntry> Entries, bool HasNext);
 internal record HomeLibrary(int Count, IReadOnlyList<Track> PinnedSongs, IReadOnlyList<Album> PinnedAlbums,
     IReadOnlyList<Track> Recent);
-internal record TrackTags(string Title, string Artist, string Album, string AlbumArtist, int Disc, int Number, double Duration);
+internal record TrackTags(string Title, string Artist, string Album, string AlbumArtist, int Disc, int Number,
+    double Duration, bool HasEmbeddedArtwork = false);
 internal record FolderScan(int Found, int Unreadable);
 internal record PlaylistImport(long PlaylistId, int Imported, int Skipped);
 
@@ -115,7 +121,8 @@ internal static class AudioFiles
                 Prefer(tag.Title, guessed.Title), Prefer(tag.JoinedPerformers, guessed.Artist),
                 Prefer(tag.Album, guessed.Album), Prefer(tag.JoinedAlbumArtists, ""),
                 (int)Math.Min(tag.Disc, int.MaxValue), (int)Math.Min(tag.Track, int.MaxValue),
-                file.Properties?.Duration.TotalSeconds ?? 0);
+                file.Properties?.Duration.TotalSeconds ?? 0,
+                tag.Pictures.Any(picture => picture.Data.Count > 0));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or TagLib.UnsupportedFormatException
             or TagLib.CorruptFileException or ArgumentException or FormatException)
