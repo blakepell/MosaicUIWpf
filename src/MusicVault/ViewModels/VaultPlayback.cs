@@ -171,14 +171,15 @@ public partial class VaultViewModel
         {
             return;
         }
-        if (entry is Track track && IsCollection && Results.Contains(entry))
+        if (entry is Track track && Screen == VaultScreen.Album && Results.Contains(entry))
         {
             await StartCollectionAsync(FullCollectionQuery(), track);
             return;
         }
         if (entry is Track song)
         {
-            await ReplaceQueueAsync([song], song, ++_playIntent);
+            var playlistId = song.PlaylistEntryId > 0 ? ActivePlaylist?.Id : null;
+            await ReplaceQueueAsync([song], song, ++_playIntent, playlistId);
             return;
         }
         await StartCollectionAsync(new(CatalogView.Album, "", null, (Album)entry));

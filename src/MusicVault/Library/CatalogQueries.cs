@@ -208,20 +208,29 @@ internal sealed partial class CatalogStore
     private static (string Match, string Value) PrepareSearch(SqliteConnection db, string text)
     {
         var colon = text.IndexOf(':');
-        var column = colon >= 0 ? text[..colon].Trim().ToUpperInvariant() switch
+        var prefix = colon >= 0 ? text[..colon].Trim().ToUpperInvariant() : null;
+        var column = prefix switch
         {
             "SONG" => "t.title",
             "ARTIST" => "t.artist",
             "ALBUM" => "t.album",
             _ => null
-        } : null;
-        if (column is not null)
+        };
+        var exact = prefix == "EXACT";
+        if (column is not null || exact)
         {
             text = text[(colon + 1)..].Trim();
         }
         if (text.Length == 0)
         {
             return ("", "");
+        }
+        if (exact)
+        {
+            db.CreateCollation("vault_exact", StringComparer.OrdinalIgnoreCase.Compare);
+            return ("""
+                (t.title=$search COLLATE vault_exact OR t.artist=$search COLLATE vault_exact OR t.album=$search COLLATE vault_exact)
+                """, text);
         }
         if (text.All(char.IsAscii))
         {

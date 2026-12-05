@@ -32,10 +32,6 @@ public partial class MainWindow
         menu.Items.Clear();
         if (_vault.CurrentTrack is { } track)
         {
-            if (Mp3Artwork.Supports(track.Path))
-            {
-                AddAction(menu, "Download Album Art", () => DownloadArtworkAsync(track), iconAsset: "picture-48.png");
-            }
             AddSongArtworkActions(menu, track);
         }
     }
@@ -65,6 +61,11 @@ public partial class MainWindow
 
     private void AddSongArtworkActions(ContextMenu menu, Track track)
     {
+        if (Mp3Artwork.Supports(track.Path))
+        {
+            AddAction(menu, "Download Album Art", () => DownloadArtworkAsync(track),
+                enabled: !_artworkRequestActive && _editor is null, iconAsset: "picture-48.png");
+        }
         AddCopyArtworkAction(menu, track);
         AddAction(menu, "Paste Album Art", () => RunArtworkRequestAsync(() => _vault.PasteArtworkAsync(track)),
             enabled: !_artworkRequestActive && ClipboardHasImage());

@@ -433,7 +433,7 @@
                             IsEnabled="{Binding IsReady}"
                             Style="{StaticResource VaultSearch}"
                             Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"
-                            ToolTip="Search all fields, or start with song:, artist:, or album:."
+                            ToolTip="Use song:, artist:, or album: to search one field. Use exact: to match a full song title, artist, or album name."
                             Watermark="Search songs, artists, albums" />
                     </DockPanel>
                     <ScrollViewer
