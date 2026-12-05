@@ -23,9 +23,9 @@ internal sealed partial class CatalogStore(string databasePath)
         DefaultTimeout = 5
     }.ToString();
 
-    internal string ReadOnlyConnectionString => new SqliteConnectionStringBuilder(_connectionString)
+    internal string QueryEditorConnectionString => new SqliteConnectionStringBuilder(_connectionString)
     {
-        Mode = SqliteOpenMode.ReadOnly
+        Mode = SqliteOpenMode.ReadWrite
     }.ToString();
 
     internal Task InitializeAsync(CancellationToken token) => Task.Run(() =>

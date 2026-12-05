@@ -131,7 +131,7 @@ public partial class VaultViewModel : ObservableObject, IDisposable
             ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Apps", "MusicVault");
         _store = new CatalogStore(Path.Combine(data, "catalog.db"));
         await _store.InitializeAsync(_lifetime.Token);
-        DatabaseConnectionString = _store.ReadOnlyConnectionString;
+        DatabaseConnectionString = _store.QueryEditorConnectionString;
         await RefreshFoldersAsync();
         await RefreshPlaylistsAsync();
         await RefreshHomeAsync();
