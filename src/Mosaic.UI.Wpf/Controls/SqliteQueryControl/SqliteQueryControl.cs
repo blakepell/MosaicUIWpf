@@ -10,6 +10,7 @@
 
 using CommunityToolkit.Mvvm.Input;
 using ICSharpCode.AvalonEdit.CodeCompletion;
+using Microsoft.Win32;
 using Mosaic.UI.Wpf.Data.Excel;
 using System.Data;
 using System.Globalization;
@@ -371,6 +372,11 @@ namespace Mosaic.UI.Wpf.Controls
 
         #endregion
 
+        /// <summary>
+        /// Gets or sets a callback that shows a results save dialog and returns whether a file was selected.
+        /// </summary>
+        public Func<SaveFileDialog, bool>? ShowSaveDialog { get; set; }
+
         static SqliteQueryControl()
         {
             DefaultStyleKeyProperty.OverrideMetadata(typeof(SqliteQueryControl), new FrameworkPropertyMetadata(typeof(SqliteQueryControl)));
@@ -668,6 +674,7 @@ namespace Mosaic.UI.Wpf.Controls
             await this.SaveResultsAsync(
                 "Export Results to Excel",
                 "Excel Workbook (*.xlsx)|*.xlsx",
+                ".xlsx",
                 async (dataTable, path) =>
                 {
                     await using var excel = new ExcelWriter(path);
@@ -683,6 +690,7 @@ namespace Mosaic.UI.Wpf.Controls
             await this.SaveResultsAsync(
                 "Save Results as JSON",
                 "JSON Files (*.json)|*.json",
+                ".json",
                 SaveJsonAsync);
         }
 
@@ -694,6 +702,7 @@ namespace Mosaic.UI.Wpf.Controls
             await this.SaveResultsAsync(
                 "Save Results as Markdown",
                 "Markdown Files (*.md)|*.md|Markdown Files (*.markdown)|*.markdown",
+                ".md",
                 SaveMarkdownAsync);
         }
 
@@ -705,6 +714,7 @@ namespace Mosaic.UI.Wpf.Controls
             await this.SaveResultsAsync(
                 "Save Results as CSV",
                 "CSV Files (*.csv)|*.csv",
+                ".csv",
                 SaveCsvAsync);
         }
 
@@ -714,16 +724,25 @@ namespace Mosaic.UI.Wpf.Controls
         /// </summary>
         /// <param name="title">The Save dialog title.</param>
         /// <param name="filter">The Save dialog file type filter.</param>
+        /// <param name="defaultExtension">The default file extension for the export format.</param>
         /// <param name="saveAsync">The format-specific writer.</param>
-        private async Task SaveResultsAsync(string title, string filter, Func<DataTable, string, Task> saveAsync)
+        private async Task SaveResultsAsync(string title, string filter, string defaultExtension, Func<DataTable, string, Task> saveAsync)
         {
-            string? path = WpfUtilities.SaveFileRequest(title, filter);
+            var dialog = new SaveFileDialog
+            {
+                Title = title,
+                Filter = filter,
+                DefaultExt = defaultExtension,
+                InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
+            };
+            bool accepted = this.ShowSaveDialog?.Invoke(dialog) ?? (dialog.ShowDialog() == true);
 
-            if (string.IsNullOrWhiteSpace(path))
+            if (!accepted || string.IsNullOrWhiteSpace(dialog.FileName))
             {
                 return;
             }
 
+            string path = dialog.FileName;
             await this.ExecuteEditorQueryAsync();
 
             if (_dataTable == null || _dataTable.Columns.Count == 0)

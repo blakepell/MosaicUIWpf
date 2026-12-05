@@ -268,6 +268,11 @@ public class ScriptEditorControl : Control
     public Func<string, CancellationToken, Task>? SaveTextAsync { get; set; }
 
     /// <summary>
+    /// Gets or sets a callback that shows the script save dialog and returns whether a file was selected.
+    /// </summary>
+    public Func<SaveFileDialog, bool>? ShowSaveDialog { get; set; }
+
+    /// <summary>
     /// Identifies the Executing routed event.
     /// </summary>
     public static readonly RoutedEvent ExecutingEvent = EventManager.RegisterRoutedEvent(nameof(Executing), RoutingStrategy.Bubble, typeof(RoutedEventHandler), typeof(ScriptEditorControl));
@@ -400,7 +405,8 @@ public class ScriptEditorControl : Control
             if (string.IsNullOrWhiteSpace(path))
             {
                 var dialog = new SaveFileDialog { Filter = "JavaScript (*.js)|*.js|All files (*.*)|*.*", DefaultExt = ".js" };
-                if (dialog.ShowDialog() != true)
+                bool accepted = ShowSaveDialog?.Invoke(dialog) ?? (dialog.ShowDialog() == true);
+                if (!accepted)
                 {
                     return;
                 }

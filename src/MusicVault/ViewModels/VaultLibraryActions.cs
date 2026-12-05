@@ -10,6 +10,7 @@
 
 using System.Diagnostics;
 using System.IO;
+using Microsoft.Data.Sqlite;
 
 namespace MusicVault;
 
@@ -118,6 +119,51 @@ public partial class VaultViewModel
             return;
         }
         Status = $"Exported {exported:N0} playlists to {folder}.";
+    });
+
+    internal Task SavePlaylistsToM3uAsync(Func<string?> chooseFolder) => RunUiAsync(async () =>
+    {
+        var token = _lifetime.Token;
+        var playlists = await _store.PlaylistsAsync(token);
+        if (playlists.Count == 0)
+        {
+            Status = "There are no playlists to save.";
+            return;
+        }
+
+        var folder = _settings.PlaylistExportFolder;
+        if (playlists.Any(playlist => string.IsNullOrWhiteSpace(playlist.FilePath)) && !Directory.Exists(folder))
+        {
+            folder = chooseFolder();
+            if (folder is null)
+            {
+                return;
+            }
+        }
+
+        var saved = 0;
+        string? firstFailure = null;
+        foreach (var playlist in playlists)
+        {
+            try
+            {
+                await _store.SavePlaylistToM3uAsync(playlist, folder, token);
+                saved++;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SqliteException or ArgumentException or NotSupportedException)
+            {
+                firstFailure ??= $"Could not save {playlist.Name}. {ex.Message}";
+                Trace.TraceWarning("Could not save playlist {0} to M3U: {1}", playlist.Name, ex.Message);
+            }
+        }
+
+        if (saved > 0)
+        {
+            await RefreshPlaylistsAsync();
+        }
+        Status = firstFailure is null
+            ? $"Saved {saved:N0} playlists to M3U."
+            : $"Saved {saved:N0} of {playlists.Count:N0} playlists to M3U. {firstFailure}";
     });
 
     internal Task AddToPlaylistAsync(Playlist playlist, LibraryEntry entry) => AddEntriesToPlaylistAsync(playlist, [entry]);

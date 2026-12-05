@@ -12,6 +12,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
+using System.Security;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -51,7 +52,10 @@ public partial class MainWindow : Window
         InitializeComponent();
         _vault = AppServices.GetRequiredService<VaultViewModel>();
         _appSettings = AppServices.GetRequiredService<AppSettings>();
+        ScriptEditor.ShowSaveDialog = dialog => ShowRememberedDialog(dialog, "SaveScript");
+        DatabaseQuery.ShowSaveDialog = dialog => ShowRememberedDialog(dialog, $"SaveDatabaseResults.{dialog.DefaultExt}");
         UpdatePlaylistExportFolderSetting();
+        InitializeFileAssociations();
         _themeManager = AppServices.GetRequiredService<ThemeManager>();
         ThemeSelector.SelectedValue = _themeManager.Theme;
         ThemeSelector.SelectionChanged += ThemeSelectionChanged;
@@ -126,6 +130,10 @@ public partial class MainWindow : Window
         Navigation.SelectedItem = _music;
         _clock.Start();
         await _vault.InitializeAsync(_appSettings, AppServices.GetRequiredService<JsonFileService>().FolderPath);
+        if (App.CommandLineArguments is { Length: > 0 } paths)
+        {
+            await _vault.PlayFilesAsync(paths);
+        }
     }
 
     private void WindowClosed(object? sender, EventArgs e)
@@ -254,9 +262,59 @@ public partial class MainWindow : Window
     private async void AddFolder(object sender, RoutedEventArgs e)
     {
         var picker = new OpenFolderDialog { Title = "Choose a folder to index" };
-        if (picker.ShowDialog(this) == true)
+        if (ShowRememberedDialog(picker, "AddMusicFolder"))
         {
             await _vault.AddFolderAsync(picker.FolderName);
+        }
+    }
+
+    private void InitializeFileAssociations()
+    {
+        AudioFileTypes.ItemsSource = AudioFiles.SupportedExtensions.Order(StringComparer.Ordinal).ToArray();
+        var elevated = FileAssociations.IsElevated();
+        RegisterFileTypesButton.IsEnabled = elevated;
+        FileAssociationsSetting.Description = elevated
+            ? "Select the formats Music Vault offers in Windows Default apps."
+            : "Run Music Vault as administrator to register audio formats.";
+
+        try
+        {
+            foreach (var extension in FileAssociations.ReadRegisteredExtensions())
+            {
+                AudioFileTypes.SelectedItems.Add(extension);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException)
+        {
+            _vault.Status = $"Could not read Windows file associations. {ex.Message}";
+        }
+    }
+
+    private void RegisterFileTypes(object sender, RoutedEventArgs e)
+    {
+        var extensions = AudioFileTypes.SelectedItems.Cast<string>().ToArray();
+        try
+        {
+            FileAssociations.Register(extensions);
+            _vault.Status = extensions.Length == 0
+                ? "Removed Music Vault’s file type registrations. You can change existing defaults in Default apps."
+                : "Registered the selected formats. Choose Music Vault in Default apps to open them from Explorer.";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException)
+        {
+            _vault.Status = $"Could not register Windows file associations. {ex.Message}";
+        }
+    }
+
+    private void OpenDefaultApps(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            using var process = Process.Start(new ProcessStartInfo(FileAssociations.DefaultAppsUri) { UseShellExecute = true });
+        }
+        catch (Win32Exception ex)
+        {
+            _vault.Status = $"Could not open Windows Default apps. {ex.Message}";
         }
     }
 
@@ -276,14 +334,14 @@ public partial class MainWindow : Window
             Filter = "M3U playlists (*.m3u;*.m3u8)|*.m3u;*.m3u8",
             Multiselect = true
         };
-        if (picker.ShowDialog(this) == true)
+        if (ShowRememberedDialog(picker, "ImportPlaylists"))
         {
             await _vault.ImportPlaylistsAsync(picker.FileNames);
         }
     }
 
     private void BrowsePlaylistExportFolder(object sender, RoutedEventArgs e) =>
-        ChoosePlaylistExportFolder("Choose the playlist export folder");
+        ChoosePlaylistExportFolder("Choose the playlists folder");
 
     private void PlaylistOptionsOpened(object sender, RoutedEventArgs e)
     {
@@ -308,6 +366,20 @@ public partial class MainWindow : Window
         }
     }
 
+    private async void SavePlaylistsToM3u(object sender, RoutedEventArgs e)
+    {
+        var item = (MenuItem)sender;
+        item.IsEnabled = false;
+        try
+        {
+            await _vault.SavePlaylistsToM3uAsync(() => ChoosePlaylistExportFolder("Choose a folder for new M3U playlists"));
+        }
+        finally
+        {
+            item.IsEnabled = true;
+        }
+    }
+
     private async void ExportAllPlaylists(object sender, RoutedEventArgs e)
     {
         var folder = _appSettings.PlaylistExportFolder;
@@ -324,7 +396,7 @@ public partial class MainWindow : Window
     private string? ChoosePlaylistExportFolder(string title)
     {
         var picker = new OpenFolderDialog { Title = title };
-        if (Directory.Exists(_appSettings.PlaylistExportFolder))
+        if (CanBrowseFolder(_appSettings.PlaylistExportFolder))
         {
             picker.InitialDirectory = _appSettings.PlaylistExportFolder;
         }
@@ -339,9 +411,52 @@ public partial class MainWindow : Window
         return picker.FolderName;
     }
 
+    private bool ShowRememberedDialog(CommonItemDialog dialog, string settingsKey)
+    {
+        var folders = _appSettings.DialogFolders ??= new();
+        if (folders.TryGetValue(settingsKey, out var previousFolder) && CanBrowseFolder(previousFolder))
+        {
+            dialog.InitialDirectory = previousFolder;
+        }
+
+        if (dialog.ShowDialog(this) != true)
+        {
+            return false;
+        }
+
+        var selectedFolder = dialog is OpenFolderDialog picker
+            ? picker.FolderName
+            : Path.GetDirectoryName(((FileDialog)dialog).FileName);
+        if (!string.IsNullOrEmpty(selectedFolder) && selectedFolder != previousFolder)
+        {
+            folders[settingsKey] = selectedFolder;
+            App.SaveAppSettings();
+        }
+        return true;
+    }
+
+    private static bool CanBrowseFolder(string? folder)
+    {
+        if (string.IsNullOrWhiteSpace(folder) || !Path.IsPathFullyQualified(folder))
+        {
+            return false;
+        }
+
+        try
+        {
+            using var entries = Directory.EnumerateFileSystemEntries(folder).GetEnumerator();
+            entries.MoveNext();
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            return false;
+        }
+    }
+
     private void UpdatePlaylistExportFolderSetting() =>
         PlaylistExportFolderSetting.Description = _appSettings.PlaylistExportFolder
-            ?? "Choose where Music Vault saves exported M3U files.";
+            ?? "Choose where Music Vault saves new and exported M3U files.";
 
     private async void ActivateEntry(object sender, MouseButtonEventArgs e)
     {
@@ -386,6 +501,14 @@ public partial class MainWindow : Window
             e.Handled = true;
             return;
         }
+        if (e.Key == Key.Delete && Keyboard.Modifiers == ModifierKeys.None && !e.IsRepeat
+            && QueueList.IsKeyboardFocusWithin && QueueList.SelectedItem is QueueItem selectedItem
+            && _vault.RemoveFromQueueCommand.CanExecute(selectedItem))
+        {
+            e.Handled = true;
+            await _vault.RemoveFromQueueCommand.ExecuteAsync(selectedItem);
+            return;
+        }
         if (e.Key == Key.Enter && Ancestor<ListBoxItem>(e.OriginalSource)?.DataContext is LibraryEntry or QueueItem
             && Ancestor<ButtonBase>(e.OriginalSource) is null)
         {
@@ -395,6 +518,7 @@ public partial class MainWindow : Window
         }
         if (e.Key == Key.MediaPlayPause || (e.Key == Key.Space && Keyboard.Modifiers == ModifierKeys.None
             && !isToolFocused
+            && !AudioFileTypes.IsKeyboardFocusWithin
             && Ancestor<TextBoxBase>(e.OriginalSource) is null && Ancestor<ButtonBase>(e.OriginalSource) is null
             && Ancestor<SideMenuItemControl>(e.OriginalSource)?.MenuItem is not PlaylistMenuItem
             && Ancestor<Slider>(e.OriginalSource) is null && !e.IsRepeat))

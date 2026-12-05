@@ -9,6 +9,7 @@
  */
 
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Runtime.InteropServices;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -208,6 +209,44 @@ public partial class VaultViewModel
 
     private CatalogQuery FullCollectionQuery() => CurrentQuery() with { Search = "" };
 
+    internal Task PlayFilesAsync(IReadOnlyList<string> paths) => RunUiAsync(async () =>
+    {
+        if (!_ready)
+        {
+            return;
+        }
+
+        var intent = ++_playIntent;
+        var token = _lifetime.Token;
+        var tracks = new List<Track>(paths.Count);
+        string? firstError = null;
+        foreach (var path in paths)
+        {
+            try
+            {
+                tracks.Add(await _store.GetOrAddFileTrackAsync(path, token));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+            {
+                firstError ??= ex.Message;
+            }
+        }
+
+        if (_playIntent != intent)
+        {
+            return;
+        }
+        var items = InsertQueueTracks(tracks, next: true);
+        if (items.Length > 0)
+        {
+            await SelectAsync(items[0]);
+        }
+        if (_playIntent == intent && firstError is not null)
+        {
+            Status = firstError;
+        }
+    });
+
     private async Task StartCollectionAsync(CatalogQuery query, Track? first = null)
     {
         var intent = ++_playIntent;
@@ -249,11 +288,20 @@ public partial class VaultViewModel
     internal Task AddEntriesToQueueAsync(IReadOnlyList<LibraryEntry> entries, bool next) => RunUiAsync(async () =>
     {
         var tracks = await ResolveEntriesAsync(entries);
+        var items = InsertQueueTracks(tracks, next);
+        if (items.Length > 0)
+        {
+            Status = $"{items.Length:N0} {(items.Length == 1 ? "track" : "tracks")} added to the queue.";
+        }
+    });
+
+    private QueueItem[] InsertQueueTracks(IReadOnlyList<Track> tracks, bool next)
+    {
         var insertion = next && CurrentQueueItem is not null ? Queue.IndexOf(CurrentQueueItem) + 1 : Queue.Count;
         var items = tracks.Select(track => new QueueItem(_queueKey++, track)).ToArray();
         if (items.Length == 0)
         {
-            return;
+            return items;
         }
 
         if (items.Length > 30)
@@ -283,8 +331,8 @@ public partial class VaultViewModel
             }
         }
         IsQueueOpen = true;
-        Status = $"{items.Length:N0} {(items.Length == 1 ? "track" : "tracks")} added to the queue.";
-    });
+        return items;
+    }
 
     [RelayCommand(AllowConcurrentExecutions = true)]
     private Task PlayQueueItemAsync(QueueItem? item) => RunUiAsync(async () =>

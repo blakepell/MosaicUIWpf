@@ -8,6 +8,7 @@
  * @license           : MIT - https://opensource.org/license/mit/
  */
 
+using System.Diagnostics;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -16,38 +17,123 @@ namespace MusicVault;
 
 internal sealed partial class CatalogStore
 {
-    internal async Task ExportPlaylistAsync(Playlist playlist, string folder, CancellationToken token)
+    internal Task ExportPlaylistAsync(Playlist playlist, string folder, CancellationToken token) => ReadAsync(db =>
     {
-        var tracks = await TracksAsync(new(CatalogView.Playlist, "", playlist), token).ConfigureAwait(false);
-        var name = PlaylistFileName(playlist.Name);
-        var temporaryPath = Path.Combine(folder, Path.GetRandomFileName() + ".tmp");
-        var lines = tracks.Select(track => track.Path).Prepend("#EXTM3U");
+        var tracks = ReadTracks(db, new(CatalogView.Playlist, "", playlist), 0, -1, token);
+        WritePlaylistFile(folder, tracks, token, stagedPath => MoveToNewPlaylistFile(stagedPath, folder, playlist.Name, token));
+        return 0;
+    }, token);
+
+    internal async Task SavePlaylistToM3uAsync(Playlist playlist, string? folder, CancellationToken token)
+    {
+        string? createdPath = null;
         try
         {
-            await File.WriteAllLinesAsync(temporaryPath, lines, new UTF8Encoding(true), token).ConfigureAwait(false);
-            for (var suffix = 1; ; suffix++)
+            await WriteAsync((db, tx) =>
             {
-                token.ThrowIfCancellationRequested();
-                var fileName = suffix == 1 ? $"{name}.m3u" : $"{name} ({suffix}).m3u";
-                var destination = Path.Combine(folder, fileName);
-                if (Path.Exists(destination))
+                using var current = Sql(db, "SELECT path FROM playlists WHERE id=$id", tx, ("$id", playlist.Id));
+                var value = current.ExecuteScalar() ?? throw new IOException("The playlist no longer exists.");
+                var path = value as string;
+                var tracks = ReadTracks(db, new(CatalogView.Playlist, "", playlist), 0, -1, token, tx);
+                if (!string.IsNullOrWhiteSpace(path))
                 {
-                    continue;
+                    WritePlaylistFile(Path.GetDirectoryName(path)!, tracks, token,
+                        stagedPath => File.Move(stagedPath, path, overwrite: true));
+                    return 0;
                 }
-                try
+
+                if (string.IsNullOrWhiteSpace(folder))
                 {
-                    File.Move(temporaryPath, destination);
-                    return;
+                    throw new IOException("Choose a playlist folder in Settings before saving new M3U files.");
                 }
-                catch (IOException) when (Path.Exists(destination))
+
+                db.CreateCollation("vault_path", StringComparer.OrdinalIgnoreCase.Compare);
+                using var associated = Sql(db, "SELECT 1 FROM playlists WHERE path=$path COLLATE vault_path LIMIT 1", tx,
+                    ("$path", ""));
+                WritePlaylistFile(folder, tracks, token, stagedPath =>
                 {
-                    // Another process took this name after the existence check.
+                    var newPath = MoveToNewPlaylistFile(stagedPath, folder, playlist.Name, token, candidate =>
+                    {
+                        associated.Parameters["$path"].Value = candidate;
+                        return associated.ExecuteScalar() is not null;
+                    });
+                    createdPath = newPath;
+                    using var link = Sql(db, "UPDATE playlists SET filename=$name,path=$path WHERE id=$id", tx,
+                        ("$name", Path.GetFileName(newPath)), ("$path", newPath), ("$id", playlist.Id));
+                    link.ExecuteNonQuery();
+                });
+                return 0;
+            }, token).ConfigureAwait(false);
+        }
+        catch
+        {
+            if (createdPath is not null)
+            {
+                DeletePlaylistFileIfPossible(createdPath);
+            }
+            throw;
+        }
+    }
+
+    private static void WritePlaylistFile(string folder, IReadOnlyList<Track> tracks, CancellationToken token, Action<string> publish)
+    {
+        var temporaryPath = Path.Combine(folder, Path.GetRandomFileName() + ".tmp");
+        var file = new FileStream(temporaryPath, FileMode.CreateNew, FileAccess.Write);
+        try
+        {
+            using (file)
+            using (var writer = new StreamWriter(file, new UTF8Encoding(true)))
+            {
+                writer.WriteLine("#EXTM3U");
+                foreach (var track in tracks)
+                {
+                    token.ThrowIfCancellationRequested();
+                    writer.WriteLine(track.Path);
                 }
             }
+            token.ThrowIfCancellationRequested();
+            publish(temporaryPath);
         }
         finally
         {
-            File.Delete(temporaryPath);
+            DeletePlaylistFileIfPossible(temporaryPath);
+        }
+    }
+
+    private static string MoveToNewPlaylistFile(string stagedPath, string folder, string playlistName, CancellationToken token,
+        Func<string, bool>? isAssociated = null)
+    {
+        var name = PlaylistFileName(playlistName);
+        for (var suffix = 1; ; suffix++)
+        {
+            token.ThrowIfCancellationRequested();
+            var fileName = suffix == 1 ? $"{name}.m3u" : $"{name} ({suffix}).m3u";
+            var destination = Path.Combine(folder, fileName);
+            if (Path.Exists(destination) || isAssociated?.Invoke(destination) == true)
+            {
+                continue;
+            }
+            try
+            {
+                File.Move(stagedPath, destination);
+                return destination;
+            }
+            catch (IOException) when (Path.Exists(destination))
+            {
+                // Another process took this name after the existence check.
+            }
+        }
+    }
+
+    private static void DeletePlaylistFileIfPossible(string path)
+    {
+        try
+        {
+            File.Delete(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Trace.TraceWarning("Could not clean up playlist file {0}: {1}", path, ex.Message);
         }
     }
 

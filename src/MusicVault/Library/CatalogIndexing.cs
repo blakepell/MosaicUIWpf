@@ -128,31 +128,67 @@ internal sealed partial class CatalogStore
 
             await WriteAsync((db, tx) =>
             {
-                using var command = Sql(db, """
-                    UPDATE tracks SET title=$title,artist=$artist,album=$album,album_artist=$albumArtist,
-                        disc=$disc,track_number=$number,duration=$duration,tagged=1
-                    WHERE id=$id AND stamp=$stamp
-                    """, tx, ("$title", ""), ("$artist", ""), ("$album", ""), ("$albumArtist", ""),
-                    ("$disc", 0), ("$number", 0), ("$duration", 0d), ("$id", 0L), ("$stamp", 0L));
+                using var command = PrepareTrackTagUpdate(db, tx);
                 foreach (var (id, stamp, tag) in tags)
                 {
                     token.ThrowIfCancellationRequested();
-                    command.Parameters["$title"].Value = tag.Title;
-                    command.Parameters["$artist"].Value = tag.Artist;
-                    command.Parameters["$album"].Value = tag.Album;
-                    command.Parameters["$albumArtist"].Value = tag.AlbumArtist;
-                    command.Parameters["$disc"].Value = tag.Disc;
-                    command.Parameters["$number"].Value = tag.Number;
-                    command.Parameters["$duration"].Value = tag.Duration;
-                    command.Parameters["$id"].Value = id;
-                    command.Parameters["$stamp"].Value = stamp;
-                    command.ExecuteNonQuery();
+                    UpdateTrackTags(command, id, stamp, tag);
                 }
                 return 0;
             }, token).ConfigureAwait(false);
             total += tags.Length;
             report(total);
         }
+    }
+
+    internal async Task<Track> GetOrAddFileTrackAsync(string path, CancellationToken token)
+    {
+        var (file, tags) = await Task.Run(() =>
+        {
+            var source = new FileInfo(path);
+            if (!AudioFiles.Supports(source.Name))
+            {
+                throw new NotSupportedException($"Music Vault does not support the audio format of “{source.Name}”.");
+            }
+            if (!source.Exists)
+            {
+                throw new FileNotFoundException($"Could not open “{source.FullName}”. Check that the file exists and is accessible.");
+            }
+            return (source, AudioFiles.ReadTags(source.FullName));
+        }, token).ConfigureAwait(false);
+
+        var id = await WriteAsync((db, tx) =>
+        {
+            using var upsert = PrepareTrackUpsert(db, tx, imported: false);
+            var trackId = UpsertTrack(upsert, file);
+            using var update = PrepareTrackTagUpdate(db, tx);
+            UpdateTrackTags(update, trackId, file.LastWriteTimeUtc.Ticks, tags);
+            return trackId;
+        }, token).ConfigureAwait(false);
+
+        return await FindTrackAsync(id, token).ConfigureAwait(false)
+            ?? throw new IOException($"Could not load “{file.FullName}” into the queue.");
+    }
+
+    private static SqliteCommand PrepareTrackTagUpdate(SqliteConnection db, SqliteTransaction tx) => Sql(db, """
+        UPDATE tracks SET title=$title,artist=$artist,album=$album,album_artist=$albumArtist,
+            disc=$disc,track_number=$number,duration=$duration,tagged=1
+        WHERE id=$id AND stamp=$stamp
+        """, tx, ("$title", ""), ("$artist", ""), ("$album", ""), ("$albumArtist", ""),
+        ("$disc", 0), ("$number", 0), ("$duration", 0d), ("$id", 0L), ("$stamp", 0L));
+
+    private static void UpdateTrackTags(SqliteCommand command, long id, long stamp, TrackTags tag)
+    {
+        command.Parameters["$title"].Value = tag.Title;
+        command.Parameters["$artist"].Value = tag.Artist;
+        command.Parameters["$album"].Value = tag.Album;
+        command.Parameters["$albumArtist"].Value = tag.AlbumArtist;
+        command.Parameters["$disc"].Value = tag.Disc;
+        command.Parameters["$number"].Value = tag.Number;
+        command.Parameters["$duration"].Value = tag.Duration;
+        command.Parameters["$id"].Value = id;
+        command.Parameters["$stamp"].Value = stamp;
+        command.ExecuteNonQuery();
     }
 
     internal async Task<PlaylistImport> ImportAsync(string filePath, CancellationToken token)

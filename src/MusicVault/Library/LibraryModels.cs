@@ -48,6 +48,7 @@ public sealed record Album(string Title, string Artist, Track CoverTrack, int Tr
 /// <summary>A playlist and its current track count.</summary>
 public sealed record Playlist(long Id, string Name, string Description, int TrackCount)
 {
+    internal string? FilePath { get; init; }
     internal long? LastPlayed { get; init; }
     internal long PlayCount { get; init; }
     internal string? CoverPath { get; init; }
@@ -84,6 +85,8 @@ internal static class AudioFiles
 {
     private static readonly HashSet<string> Extensions = new(StringComparer.OrdinalIgnoreCase)
         { ".mp3", ".wav", ".flac", ".m4a", ".aac", ".wma", ".aif", ".aiff" };
+
+    internal static IReadOnlyCollection<string> SupportedExtensions => Extensions;
 
     internal static bool Supports(string path) => Extensions.Contains(Path.GetExtension(path));
 

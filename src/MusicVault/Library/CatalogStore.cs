@@ -190,7 +190,7 @@ internal sealed partial class CatalogStore(string databasePath)
     {
         using var command = Sql(db, """
             SELECT p.id,p.name,p.description, (SELECT count(*) FROM playlist_entries WHERE playlist_id=p.id),
-                   p.last_played,p.plays
+                   p.last_played,p.plays,p.path
             FROM playlists p ORDER BY name COLLATE NOCASE,p.id
             """);
         using var reader = command.ExecuteReader();
@@ -201,7 +201,8 @@ internal sealed partial class CatalogStore(string databasePath)
             var playlist = new Playlist(reader.GetInt64(0), reader.GetString(1), reader.GetString(2), reader.GetInt32(3))
             {
                 LastPlayed = reader.IsDBNull(4) ? null : reader.GetInt64(4),
-                PlayCount = reader.GetInt64(5)
+                PlayCount = reader.GetInt64(5),
+                FilePath = reader.IsDBNull(6) ? null : reader.GetString(6)
             };
             var cover = new FileInfo(PlaylistCoverPath(playlist.Id));
             playlists.Add(cover.Exists ? playlist with { CoverPath = cover.FullName, CoverStamp = cover.LastWriteTimeUtc.Ticks } : playlist);
@@ -421,7 +422,7 @@ internal sealed partial class CatalogStore(string databasePath)
             INSERT INTO playlists(name,description,filename,path) VALUES($name,$description,$filename,$path) RETURNING id
             """, tx, ("$name", name), ("$description", description),
             ("$filename", (object?)Path.GetFileName(path) ?? DBNull.Value), ("$path", (object?)path ?? DBNull.Value));
-        return new((long)command.ExecuteScalar()!, name, description, 0);
+        return new((long)command.ExecuteScalar()!, name, description, 0) { FilePath = path };
     }
 
     private static int AppendTracks(SqliteConnection db, SqliteTransaction tx, long playlistId,

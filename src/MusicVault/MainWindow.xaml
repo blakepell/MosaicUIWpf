@@ -375,6 +375,7 @@
                                                     </MenuItem.Icon>
                                                 </MenuItem>
                                                 <Separator />
+                                                <MenuItem Click="SavePlaylistsToM3u" Header="Save Playlists to m3u" />
                                                 <MenuItem Click="ExportAllPlaylists" Header="Export All Playlists" />
                                                 <Separator />
                                                 <MenuItem
@@ -833,12 +834,11 @@
                             AutomationProperties.Name="Music Vault JavaScript editor" />
                     </Grid>
 
-                    <Grid Grid.Row="1" Visibility="{Binding IsSettings, Converter={StaticResource BoolVisibility}}">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition />
-                        </Grid.RowDefinitions>
+                    <ScrollViewer
+                        Grid.Row="1"
+                        HorizontalScrollBarVisibility="Disabled"
+                        VerticalScrollBarVisibility="Auto"
+                        Visibility="{Binding IsSettings, Converter={StaticResource BoolVisibility}}">
                         <StackPanel>
                             <DockPanel>
                                 <mosaic:Shield
@@ -864,12 +864,41 @@
                             <mosaic:SettingsItem
                                 x:Name="PlaylistExportFolderSetting"
                                 IconSource="/MusicVault;component/Assets/folder-documents-48.png"
-                                Title="Playlist export folder">
+                                Title="Playlists folder">
                                 <Button
                                     Padding="12,4"
-                                    AutomationProperties.Name="Choose playlist export folder"
+                                    AutomationProperties.Name="Choose playlists folder"
                                     Click="BrowsePlaylistExportFolder"
                                     Content="Choose folder…" />
+                            </mosaic:SettingsItem>
+                            <mosaic:SettingsItem x:Name="FileAssociationsSetting" Title="Windows file associations">
+                                <StackPanel Orientation="Horizontal">
+                                    <Button
+                                        x:Name="RegisterFileTypesButton"
+                                        Padding="12,4"
+                                        AutomationProperties.Name="Register audio file types"
+                                        Click="RegisterFileTypes"
+                                        Content="Register"
+                                        IsEnabled="False" />
+                                    <Button
+                                        Margin="7,0,0,0"
+                                        Padding="12,4"
+                                        Click="OpenDefaultApps"
+                                        Content="Default apps" />
+                                </StackPanel>
+                                <mosaic:SettingsItem.Footer>
+                                    <mosaic:CheckBoxList
+                                        x:Name="AudioFileTypes"
+                                        AutomationProperties.Name="Audio file types to register"
+                                        ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                        ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                                        <mosaic:CheckBoxList.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <UniformGrid Columns="4" />
+                                            </ItemsPanelTemplate>
+                                        </mosaic:CheckBoxList.ItemsPanel>
+                                    </mosaic:CheckBoxList>
+                                </mosaic:SettingsItem.Footer>
                             </mosaic:SettingsItem>
                             <mosaic:SettingsItem
                                 Description="Choose the color theme for Music Vault."
@@ -933,43 +962,42 @@
                                     Content="Pause indexing"
                                     IsEnabled="{Binding IsIndexing}" />
                             </StackPanel>
+                            <Border
+                                Margin="0,15,0,9"
+                                Padding="12,9"
+                                Background="{DynamicResource {x:Static mosaic:MosaicTheme.ControlBackgroundLightBrush}}"
+                                CornerRadius="7">
+                                <TextBlock
+                                    Foreground="{DynamicResource {x:Static mosaic:MosaicTheme.ControlTextSecondaryForegroundBrush}}"
+                                    Text="{Binding IndexStatus}"
+                                    TextWrapping="Wrap" />
+                            </Border>
+                            <ListBox
+                                AutomationProperties.Name="Indexed folders"
+                                ItemsSource="{Binding Folders}"
+                                ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                Style="{StaticResource VaultList}">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Height="39">
+                                            <Button
+                                                Margin="8,0,0,0"
+                                                VerticalAlignment="Center"
+                                                Padding="12,4"
+                                                Click="RemoveFolder"
+                                                Content="Remove"
+                                                DockPanel.Dock="Right"
+                                                IsEnabled="{Binding DataContext.IsIndexing, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource InvertBool}}" />
+                                            <TextBlock
+                                                Style="{StaticResource EntryLabel}"
+                                                Text="{Binding Path}"
+                                                ToolTip="{Binding Path}" />
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
                         </StackPanel>
-                        <Border
-                            Grid.Row="1"
-                            Margin="0,15,0,9"
-                            Padding="12,9"
-                            Background="{DynamicResource {x:Static mosaic:MosaicTheme.ControlBackgroundLightBrush}}"
-                            CornerRadius="7">
-                            <TextBlock
-                                Foreground="{DynamicResource {x:Static mosaic:MosaicTheme.ControlTextSecondaryForegroundBrush}}"
-                                Text="{Binding IndexStatus}"
-                                TextWrapping="Wrap" />
-                        </Border>
-                        <ListBox
-                            Grid.Row="2"
-                            AutomationProperties.Name="Indexed folders"
-                            ItemsSource="{Binding Folders}"
-                            Style="{StaticResource VaultList}">
-                            <ListBox.ItemTemplate>
-                                <DataTemplate>
-                                    <DockPanel Height="39">
-                                        <Button
-                                            Margin="8,0,0,0"
-                                            VerticalAlignment="Center"
-                                            Padding="12,4"
-                                            Click="RemoveFolder"
-                                            Content="Remove"
-                                            DockPanel.Dock="Right"
-                                            IsEnabled="{Binding DataContext.IsIndexing, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource InvertBool}}" />
-                                        <TextBlock
-                                            Style="{StaticResource EntryLabel}"
-                                            Text="{Binding Path}"
-                                            ToolTip="{Binding Path}" />
-                                    </DockPanel>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-                    </Grid>
+                    </ScrollViewer>
                 </Grid>
 
                 <GridSplitter

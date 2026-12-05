@@ -13,7 +13,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Automation;
 using System.Windows.Media.Imaging;
-using Mosaic.UI.Wpf;
+using Microsoft.Win32;
 using Mosaic.UI.Wpf.Controls;
 
 namespace MusicVault;
@@ -325,12 +325,15 @@ public partial class MainWindow
 
     private async Task SelectPlaylistCoverAsync(Playlist playlist)
     {
-        var path = WpfUtilities.OpenFileRequest("Select Playlist Cover Art",
-            "Image files (*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff)|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff",
-            Environment.GetFolderPath(Environment.SpecialFolder.MyPictures));
-        if (path is not null)
+        var picker = new OpenFileDialog
         {
-            await _vault.SavePlaylistCoverAsync(playlist, path);
+            Title = "Select Playlist Cover Art",
+            Filter = "Image files (*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff)|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff",
+            InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures)
+        };
+        if (ShowRememberedDialog(picker, "SelectPlaylistCover"))
+        {
+            await _vault.SavePlaylistCoverAsync(playlist, picker.FileName);
         }
     }
 

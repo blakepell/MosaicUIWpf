@@ -51,6 +51,11 @@ public sealed class AppSettings : IAppSettings
     public string? PlaylistExportFolder { get; set; }
 
     /// <summary>
+    /// Gets or sets the last confirmed folder for each file or folder picker.
+    /// </summary>
+    public Dictionary<string, string> DialogFolders { get; set; } = new();
+
+    /// <summary>
     /// Gets or sets the order of playlists in the sidebar.
     /// </summary>
     public PlaylistSortOrder PlaylistSort { get; set; }

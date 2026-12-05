@@ -105,7 +105,8 @@ internal sealed partial class CatalogStore
         return new HomeLibrary(total, pinnedTracks, pinnedAlbums, recent);
     }, token);
 
-    private List<Track> ReadTracks(SqliteConnection db, CatalogQuery query, int skip, int limit, CancellationToken token)
+    private List<Track> ReadTracks(SqliteConnection db, CatalogQuery query, int skip, int limit, CancellationToken token,
+        SqliteTransaction? transaction = null)
     {
         var table = "catalog t";
         var filter = "1";
@@ -146,7 +147,7 @@ internal sealed partial class CatalogStore
         using var command = Sql(db, $"""
             SELECT {TrackFields},{positions} FROM {table} WHERE {filter}
             ORDER BY {order} LIMIT $limit OFFSET $skip
-            """, null, parameters.ToArray());
+            """, transaction, parameters.ToArray());
         return ReadTrackRows(command, token);
     }
 
