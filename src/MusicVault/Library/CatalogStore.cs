@@ -189,7 +189,8 @@ internal sealed partial class CatalogStore(string databasePath)
     internal Task<IReadOnlyList<Playlist>> PlaylistsAsync(CancellationToken token) => ReadAsync<IReadOnlyList<Playlist>>(db =>
     {
         using var command = Sql(db, """
-            SELECT p.id,p.name,p.description, (SELECT count(*) FROM playlist_entries WHERE playlist_id=p.id)
+            SELECT p.id,p.name,p.description, (SELECT count(*) FROM playlist_entries WHERE playlist_id=p.id),
+                   p.last_played,p.plays
             FROM playlists p ORDER BY name COLLATE NOCASE,p.id
             """);
         using var reader = command.ExecuteReader();
@@ -197,7 +198,11 @@ internal sealed partial class CatalogStore(string databasePath)
         while (reader.Read())
         {
             token.ThrowIfCancellationRequested();
-            var playlist = new Playlist(reader.GetInt64(0), reader.GetString(1), reader.GetString(2), reader.GetInt32(3));
+            var playlist = new Playlist(reader.GetInt64(0), reader.GetString(1), reader.GetString(2), reader.GetInt32(3))
+            {
+                LastPlayed = reader.IsDBNull(4) ? null : reader.GetInt64(4),
+                PlayCount = reader.GetInt64(5)
+            };
             var cover = new FileInfo(PlaylistCoverPath(playlist.Id));
             playlists.Add(cover.Exists ? playlist with { CoverPath = cover.FullName, CoverStamp = cover.LastWriteTimeUtc.Ticks } : playlist);
         }

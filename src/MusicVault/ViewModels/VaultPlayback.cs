@@ -507,6 +507,10 @@ public partial class VaultViewModel
             if (play && !seeking)
             {
                 await _store.RecordPlayAsync(item.Track, _lifetime.Token, playlistId);
+                if (playlistId.HasValue)
+                {
+                    await RefreshPlaylistsAsync();
+                }
                 await RefreshCurrentTrackAsync(item);
                 await RefreshHomeAsync();
             }

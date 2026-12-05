@@ -170,8 +170,15 @@ public partial class MainWindow : Window
     {
         var menu = Navigation.MenuItems;
         var playlistItems = menu.OfType<PlaylistMenuItem>().ToDictionary(item => ((Playlist)item.Tag!).Id);
+        var sort = _appSettings.PlaylistSort;
+        var playlists = _vault.Playlists.OrderByDescending(playlist => sort switch
+        {
+            PlaylistSortOrder.LastPlayed => playlist.LastPlayed,
+            PlaylistSortOrder.MostPlayed => playlist.PlayCount,
+            _ => 0L
+        }).ThenBy(playlist => playlist.Name, StringComparer.CurrentCultureIgnoreCase);
         var index = _playlistStart;
-        foreach (var playlist in _vault.Playlists)
+        foreach (var playlist in playlists)
         {
             if (playlistItems.TryGetValue(playlist.Id, out var item))
             {
@@ -277,6 +284,29 @@ public partial class MainWindow : Window
 
     private void BrowsePlaylistExportFolder(object sender, RoutedEventArgs e) =>
         ChoosePlaylistExportFolder("Choose the playlist export folder");
+
+    private void PlaylistOptionsOpened(object sender, RoutedEventArgs e)
+    {
+        var menu = (ContextMenu)sender;
+        var selected = Enum.IsDefined(_appSettings.PlaylistSort) ? _appSettings.PlaylistSort : PlaylistSortOrder.Alphabetical;
+        foreach (var item in menu.Items.OfType<MenuItem>())
+        {
+            if (item.Tag is PlaylistSortOrder order)
+            {
+                item.IsChecked = order == selected;
+            }
+        }
+    }
+
+    private void SortPlaylists(object sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem { Tag: PlaylistSortOrder order } && _appSettings.PlaylistSort != order)
+        {
+            _appSettings.PlaylistSort = order;
+            SyncPlaylistMenu();
+            App.SaveAppSettings();
+        }
+    }
 
     private async void ExportAllPlaylists(object sender, RoutedEventArgs e)
     {

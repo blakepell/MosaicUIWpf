@@ -49,9 +49,36 @@ public sealed class AppSettings : IAppSettings
     public bool HideNowPlayingArtwork { get; set; }
     public int RecentlyPlayedLimit { get; set; } = DefaultRecentlyPlayedLimit;
     public string? PlaylistExportFolder { get; set; }
+
+    /// <summary>
+    /// Gets or sets the order of playlists in the sidebar.
+    /// </summary>
+    public PlaylistSortOrder PlaylistSort { get; set; }
+
     public double? NavigationWidth { get; set; }
     public double? QueueWidth { get; set; }
     public WindowPlacement? WindowPlacement { get; set; }
+}
+
+/// <summary>
+/// Determines how Music Vault orders playlists in the sidebar.
+/// </summary>
+public enum PlaylistSortOrder
+{
+    /// <summary>
+    /// Orders playlists by name.
+    /// </summary>
+    Alphabetical,
+
+    /// <summary>
+    /// Orders playlists by when they were last played, most recent first.
+    /// </summary>
+    LastPlayed,
+
+    /// <summary>
+    /// Orders playlists by the number of times they were played, highest first.
+    /// </summary>
+    MostPlayed
 }
 
 /// <summary>The normal window bounds in screen pixels and whether the window was maximized.</summary>

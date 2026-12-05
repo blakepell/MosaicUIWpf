@@ -48,6 +48,8 @@ public sealed record Album(string Title, string Artist, Track CoverTrack, int Tr
 /// <summary>A playlist and its current track count.</summary>
 public sealed record Playlist(long Id, string Name, string Description, int TrackCount)
 {
+    internal long? LastPlayed { get; init; }
+    internal long PlayCount { get; init; }
     internal string? CoverPath { get; init; }
     internal long CoverStamp { get; init; }
 

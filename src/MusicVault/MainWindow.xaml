@@ -357,7 +357,7 @@
                                         Style="{StaticResource TransportButton}"
                                         ToolTip="Playlist options">
                                         <Button.ContextMenu>
-                                            <ContextMenu>
+                                            <ContextMenu Opened="PlaylistOptionsOpened">
                                                 <MenuItem Click="CreatePlaylist" Header="New Playlist…">
                                                     <MenuItem.Icon>
                                                         <Image
@@ -376,6 +376,22 @@
                                                 </MenuItem>
                                                 <Separator />
                                                 <MenuItem Click="ExportAllPlaylists" Header="Export All Playlists" />
+                                                <Separator />
+                                                <MenuItem
+                                                    Click="SortPlaylists"
+                                                    Header="Sort Alphabetically"
+                                                    IsCheckable="True"
+                                                    Tag="{x:Static local:PlaylistSortOrder.Alphabetical}" />
+                                                <MenuItem
+                                                    Click="SortPlaylists"
+                                                    Header="Sort by Last Played"
+                                                    IsCheckable="True"
+                                                    Tag="{x:Static local:PlaylistSortOrder.LastPlayed}" />
+                                                <MenuItem
+                                                    Click="SortPlaylists"
+                                                    Header="Sort by Most Played"
+                                                    IsCheckable="True"
+                                                    Tag="{x:Static local:PlaylistSortOrder.MostPlayed}" />
                                             </ContextMenu>
                                         </Button.ContextMenu>
                                         <i:Interaction.Behaviors>
