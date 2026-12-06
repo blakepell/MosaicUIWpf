@@ -30,9 +30,19 @@
     UseLayoutRounding="True"
     WindowStartupLocation="CenterScreen">
     <Window.Resources>
+        <BitmapImage x:Key="SettingsIcon" UriSource="/MusicVault;component/Assets/settings-48.png" />
+        <BitmapImage x:Key="DatabaseIcon" UriSource="/MusicVault;component/Assets/database-search-48.png" />
+        <BitmapImage x:Key="ScriptingIcon" UriSource="/MusicVault;component/Assets/javascript-48.png" />
         <Style x:Key="PageHeading" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="34" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="FontSize" Value="28" />
             <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style x:Key="PageHeadingIcon" TargetType="Image">
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
         <Style
             x:Key="CatalogButton"
@@ -806,7 +816,10 @@
                             <RowDefinition />
                         </Grid.RowDefinitions>
                         <StackPanel>
-                            <TextBlock Style="{StaticResource PageHeading}" Text="Database" />
+                            <StackPanel Orientation="Horizontal">
+                                <Image Source="{StaticResource DatabaseIcon}" Style="{StaticResource PageHeadingIcon}" />
+                                <TextBlock Style="{StaticResource PageHeading}" Text="Database" />
+                            </StackPanel>
                             <Separator Margin="0,6,0,8" Background="{DynamicResource {x:Static mosaic:MosaicTheme.ControlSeparatorBrush}}" />
                         </StackPanel>
                         <mosaic:SqliteQueryControl
@@ -824,7 +837,10 @@
                             <RowDefinition />
                         </Grid.RowDefinitions>
                         <StackPanel>
-                            <TextBlock Style="{StaticResource PageHeading}" Text="Scripting" />
+                            <StackPanel Orientation="Horizontal">
+                                <Image Source="{StaticResource ScriptingIcon}" Style="{StaticResource PageHeadingIcon}" />
+                                <TextBlock Style="{StaticResource PageHeading}" Text="Scripting" />
+                            </StackPanel>
                             <Separator Margin="0,6,0,8" Background="{DynamicResource {x:Static mosaic:MosaicTheme.ControlSeparatorBrush}}" />
                         </StackPanel>
                         <mosaic:ScriptEditorControl
@@ -849,7 +865,10 @@
                                     ValueBackgroundBrush="#14663A">
                                     <mosaic:VersionTextBlock AssemblySource="EntryAssembly" />
                                 </mosaic:Shield>
-                                <TextBlock Style="{StaticResource PageHeading}" Text="Settings" />
+                                <StackPanel Orientation="Horizontal">
+                                    <Image Source="{StaticResource SettingsIcon}" Style="{StaticResource PageHeadingIcon}" />
+                                    <TextBlock Style="{StaticResource PageHeading}" Text="Settings" />
+                                </StackPanel>
                             </DockPanel>
                             <Separator Margin="0,6,0,8" Background="{DynamicResource {x:Static mosaic:MosaicTheme.ControlSeparatorBrush}}" />
                             <mosaic:SettingsItem
@@ -862,6 +881,16 @@
                                     Content="Open folder" />
                             </mosaic:SettingsItem>
                             <mosaic:SettingsItem
+                                Description="Save a dated ZIP of the application settings and music catalog in the Backup folder."
+                                IconSource="/MusicVault;component/Assets/zip-48.png"
+                                Title="Backup">
+                                <Button
+                                    Padding="12,4"
+                                    Click="BackupAsync"
+                                    Content="Backup"
+                                    IsEnabled="{Binding IsReady}" />
+                            </mosaic:SettingsItem>
+                            <mosaic:SettingsItem
                                 x:Name="PlaylistExportFolderSetting"
                                 IconSource="/MusicVault;component/Assets/folder-documents-48.png"
                                 Title="Playlists folder">
@@ -871,7 +900,10 @@
                                     Click="BrowsePlaylistExportFolder"
                                     Content="Choose folder…" />
                             </mosaic:SettingsItem>
-                            <mosaic:SettingsItem x:Name="FileAssociationsSetting" Title="Windows file associations">
+                            <mosaic:SettingsItem
+                                x:Name="FileAssociationsSetting"
+                                IconSource="/MusicVault;component/Assets/windows-96.png"
+                                Title="Windows file associations">
                                 <StackPanel Orientation="Horizontal">
                                     <Button
                                         x:Name="RegisterFileTypesButton"
@@ -931,6 +963,7 @@
                             </mosaic:SettingsItem>
                             <mosaic:SettingsItem
                                 Description="Maximum number of songs shown on Music. Enter 0 to hide this section."
+                                IconSource="/MusicVault;component/Assets/numeric-counter-96.png"
                                 Title="Recently played limit">
                                 <mosaic:NumericTextBox
                                     Width="100"

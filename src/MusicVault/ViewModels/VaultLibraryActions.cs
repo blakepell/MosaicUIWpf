@@ -10,12 +10,52 @@
 
 using System.Diagnostics;
 using System.IO;
+using System.IO.Compression;
 using Microsoft.Data.Sqlite;
 
 namespace MusicVault;
 
 public partial class VaultViewModel
 {
+    /// <summary>
+    /// Creates a dated archive of the saved settings and a snapshot of the catalog.
+    /// </summary>
+    /// <param name="settingsFolder">The folder that contains AppSettings.json.</param>
+    /// <returns>The file name of the completed archive.</returns>
+    internal Task<string> CreateBackupAsync(string settingsFolder)
+    {
+        var archiveName = FormattableString.Invariant($"{DateTime.Today:yyyy-MM-dd}_Backup.zip");
+        var token = _lifetime.Token;
+        return Task.Run(() =>
+        {
+            const string settingsName = "AppSettings.json";
+            var backupFolder = Path.Combine(settingsFolder, "Backup");
+            var workingFolder = Directory.CreateDirectory(Path.Combine(backupFolder, $".{Guid.NewGuid():N}"));
+            try
+            {
+                const string catalogName = "catalog.db";
+                var catalogSnapshot = Path.Combine(workingFolder.FullName, catalogName);
+                _store.WriteSnapshot(catalogSnapshot);
+                token.ThrowIfCancellationRequested();
+
+                var temporaryArchive = Path.Combine(workingFolder.FullName, archiveName);
+                using (var archive = ZipFile.Open(temporaryArchive, ZipArchiveMode.Create))
+                {
+                    archive.CreateEntryFromFile(Path.Combine(settingsFolder, settingsName), settingsName);
+                    archive.CreateEntryFromFile(catalogSnapshot, catalogName);
+                }
+
+                token.ThrowIfCancellationRequested();
+                File.Move(temporaryArchive, Path.Combine(backupFolder, archiveName), overwrite: true);
+                return archiveName;
+            }
+            finally
+            {
+                workingFolder.Delete(recursive: true);
+            }
+        }, token);
+    }
+
     internal async Task<Playlist?> CreatePlaylistAsync(string name, string description)
     {
         Playlist? playlist = null;

@@ -28,6 +28,23 @@ internal sealed partial class CatalogStore(string databasePath)
         Mode = SqliteOpenMode.ReadWrite
     }.ToString();
 
+    /// <summary>
+    /// Writes a standalone SQLite snapshot of the live catalog, including committed WAL changes.
+    /// </summary>
+    /// <param name="destinationPath">The path to the new snapshot file.</param>
+    internal void WriteSnapshot(string destinationPath)
+    {
+        using var source = new SqliteConnection(QueryEditorConnectionString);
+        using var destination = new SqliteConnection(new SqliteConnectionStringBuilder
+        {
+            DataSource = destinationPath,
+            Pooling = false
+        }.ToString());
+        source.Open();
+        destination.Open();
+        source.BackupDatabase(destination);
+    }
+
     internal Task InitializeAsync(CancellationToken token) => Task.Run(() =>
     {
         Directory.CreateDirectory(Path.GetDirectoryName(databasePath)!);

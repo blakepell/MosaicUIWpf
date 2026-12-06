@@ -19,7 +19,6 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
 using System.Windows.Media.Media3D;
 using System.Windows.Threading;
 using Argus.IO;
@@ -67,14 +66,17 @@ public partial class MainWindow : Window
         DataContext = _vault;
         _vault.PropertyChanged += ModelChanged;
         _music = new SideMenuItem("Music", command: _vault.NavigateHomeCommand) { ImageSource = ImageCache.GetImage("app.png") };
-        _settings = new SideMenuItem("Settings", command: _vault.NavigateSettingsCommand) { ImageSource = ImageCache.GetImage("settings-48.png") };
+        _settings = new SideMenuItem("Settings", command: _vault.NavigateSettingsCommand)
+        {
+            ImageSource = (ImageSource)FindResource("SettingsIcon")
+        };
         _database = new SideMenuItem("Database", command: _vault.NavigateDatabaseCommand)
         {
-            ImageSource = new BitmapImage(new Uri("pack://application:,,,/MusicVault;component/Assets/database-search-48.png"))
+            ImageSource = (ImageSource)FindResource("DatabaseIcon")
         };
         _scripting = new SideMenuItem("Scripting", command: _vault.NavigateScriptingCommand)
         {
-            ImageSource = new BitmapImage(new Uri("pack://application:,,,/MusicVault;component/Assets/javascript-48.png"))
+            ImageSource = (ImageSource)FindResource("ScriptingIcon")
         };
         var optionsEnd = Navigation.MenuItems.Count - 1;
         Navigation.MenuItems.Insert(optionsEnd, _music);
@@ -260,6 +262,33 @@ public partial class MainWindow : Window
         catch (Win32Exception ex)
         {
             _vault.Status = $"Could not open the settings folder. {ex.Message}";
+        }
+    }
+
+    private async void BackupAsync(object sender, RoutedEventArgs e)
+    {
+        var button = (Button)sender;
+        button.SetCurrentValue(IsEnabledProperty, false);
+        var toasts = ToastManager.ForElement(this);
+        toasts?.Show("Backup started", "Creating a backup of your settings and catalog.", ToastSeverity.Info, TimeSpan.FromSeconds(4));
+        try
+        {
+            var settingsFolder = AppServices.GetRequiredService<JsonFileService>().FolderPath;
+            var archiveName = await _vault.CreateBackupAsync(settingsFolder);
+            toasts?.Show("Backup complete", $"Saved {archiveName} in the Backup folder.", ToastSeverity.Success, TimeSpan.FromSeconds(6));
+        }
+        catch (OperationCanceledException)
+        {
+            // The window is closing.
+        }
+        catch (Exception ex)
+        {
+            Trace.TraceError("Music Vault backup failed: {0}", ex);
+            toasts?.Show("Backup failed", ex.Message, ToastSeverity.Error, TimeSpan.FromSeconds(8));
+        }
+        finally
+        {
+            button.SetCurrentValue(IsEnabledProperty, _vault.IsReady);
         }
     }
 
