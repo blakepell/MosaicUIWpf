@@ -155,6 +155,17 @@ internal sealed partial class CatalogStore(string databasePath)
         );
         CREATE INDEX IF NOT EXISTS playlist_order ON playlist_entries(playlist_id, position, id);
         CREATE INDEX IF NOT EXISTS playlist_track ON playlist_entries(playlist_id, track_id);
+        CREATE TABLE IF NOT EXISTS artists (
+            id INTEGER PRIMARY KEY,
+            name TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS albums (
+            id INTEGER PRIMARY KEY,
+            artist_id INTEGER NOT NULL REFERENCES artists(id),
+            title TEXT NOT NULL,
+            release_year INTEGER CHECK (release_year BETWEEN 1 AND 9999)
+        );
+        CREATE INDEX IF NOT EXISTS albums_artist ON albums(artist_id);
         CREATE TABLE IF NOT EXISTS album_pins (
             title TEXT NOT NULL COLLATE NOCASE, artist TEXT NOT NULL COLLATE NOCASE,
             PRIMARY KEY (title, artist)

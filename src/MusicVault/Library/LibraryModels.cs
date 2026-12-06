@@ -65,6 +65,22 @@ public sealed record Album(string Title, string Artist, Track CoverTrack, int Tr
 }
 
 /// <summary>
+/// Represents an artist stored in the catalog.
+/// </summary>
+/// <param name="Id">The artist identifier.</param>
+/// <param name="Name">The artist name.</param>
+internal sealed record Artist(long Id, string Name);
+
+/// <summary>
+/// Represents an album stored in the catalog.
+/// </summary>
+/// <param name="Id">The album identifier.</param>
+/// <param name="ArtistId">The identifier of the album artist.</param>
+/// <param name="Title">The album title.</param>
+/// <param name="ReleaseYear">The release year, or <see langword="null" /> when unknown.</param>
+internal sealed record CatalogAlbum(long Id, long ArtistId, string Title, int? ReleaseYear = null);
+
+/// <summary>
 /// A playlist and its current track count.
 /// </summary>
 public sealed record Playlist(long Id, string Name, string Description, int TrackCount)
