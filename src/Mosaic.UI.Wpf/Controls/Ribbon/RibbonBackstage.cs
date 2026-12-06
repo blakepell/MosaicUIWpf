@@ -47,17 +47,25 @@ namespace Mosaic.UI.Wpf.Controls
     /// </summary>
     public class RibbonBackstageTabItem : HeaderedContentControl
     {
-        /// <summary>Identifies the <see cref="IsSelected"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="IsSelected"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty IsSelectedProperty = Selector.IsSelectedProperty.AddOwner(typeof(RibbonBackstageTabItem),
             new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnIsSelectedChanged));
 
-        /// <summary>Gets or sets a value indicating whether the page is selected.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether the page is selected.
+        /// </summary>
         public bool IsSelected { get => (bool)GetValue(IsSelectedProperty); set => SetValue(IsSelectedProperty, value); }
 
-        /// <summary>Identifies the <see cref="Glyph"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="Glyph"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty GlyphProperty = RibbonItem.GlyphProperty.AddOwner(typeof(RibbonBackstageTabItem));
 
-        /// <summary>Gets or sets the navigation icon glyph.</summary>
+        /// <summary>
+        /// Gets or sets the navigation icon glyph.
+        /// </summary>
         public string? Glyph { get => (string?)GetValue(GlyphProperty); set => SetValue(GlyphProperty, value); }
 
         static RibbonBackstageTabItem()
@@ -111,17 +119,25 @@ namespace Mosaic.UI.Wpf.Controls
     /// </summary>
     public class RibbonBackstageButton : Button
     {
-        /// <summary>Identifies the <see cref="Glyph"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="Glyph"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty GlyphProperty = RibbonItem.GlyphProperty.AddOwner(typeof(RibbonBackstageButton));
 
-        /// <summary>Gets or sets the navigation icon glyph.</summary>
+        /// <summary>
+        /// Gets or sets the navigation icon glyph.
+        /// </summary>
         public string? Glyph { get => (string?)GetValue(GlyphProperty); set => SetValue(GlyphProperty, value); }
 
-        /// <summary>Identifies the <see cref="ClosesBackstage"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="ClosesBackstage"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty ClosesBackstageProperty = DependencyProperty.Register(
             nameof(ClosesBackstage), typeof(bool), typeof(RibbonBackstageButton), new FrameworkPropertyMetadata(true));
 
-        /// <summary>Gets or sets a value indicating whether clicking the button closes the Backstage.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether clicking the button closes the Backstage.
+        /// </summary>
         public bool ClosesBackstage { get => (bool)GetValue(ClosesBackstageProperty); set => SetValue(ClosesBackstageProperty, value); }
 
         static RibbonBackstageButton()
@@ -172,16 +188,22 @@ namespace Mosaic.UI.Wpf.Controls
         private bool _restoreFocusOnClose = true;
         private int _animationVersion;
 
-        /// <summary>Identifies the <see cref="IsOpen"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="IsOpen"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty IsOpenProperty = DependencyProperty.Register(
             nameof(IsOpen), typeof(bool), typeof(RibbonBackstage),
             new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnIsOpenChanged));
 
-        /// <summary>Gets or sets a value indicating whether the Backstage is open.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether the Backstage is open.
+        /// </summary>
         [Category("Common")]
         public bool IsOpen { get => (bool)GetValue(IsOpenProperty); set => SetValue(IsOpenProperty, value); }
 
-        /// <summary>Identifies the <see cref="CanClose"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="CanClose"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty CanCloseProperty = DependencyProperty.Register(
             nameof(CanClose), typeof(bool), typeof(RibbonBackstage), new FrameworkPropertyMetadata(true));
 
@@ -195,14 +217,20 @@ namespace Mosaic.UI.Wpf.Controls
         private static readonly DependencyPropertyKey SelectedContentPropertyKey = DependencyProperty.RegisterReadOnly(
             nameof(SelectedContent), typeof(object), typeof(RibbonBackstage), new FrameworkPropertyMetadata(null));
 
-        /// <summary>Identifies the <see cref="SelectedContent"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="SelectedContent"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty SelectedContentProperty = SelectedContentPropertyKey.DependencyProperty;
 
-        /// <summary>Gets the content of the selected <see cref="RibbonBackstageTabItem"/>.</summary>
+        /// <summary>
+        /// Gets the content of the selected <see cref="RibbonBackstageTabItem"/>.
+        /// </summary>
         [Browsable(false)]
         public object? SelectedContent => GetValue(SelectedContentProperty);
 
-        /// <summary>Identifies the <see cref="IsAnimationEnabled"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="IsAnimationEnabled"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty IsAnimationEnabledProperty = DependencyProperty.Register(
             nameof(IsAnimationEnabled), typeof(bool), typeof(RibbonBackstage), new FrameworkPropertyMetadata(true));
 
@@ -213,37 +241,55 @@ namespace Mosaic.UI.Wpf.Controls
         [Category("Appearance")]
         public bool IsAnimationEnabled { get => (bool)GetValue(IsAnimationEnabledProperty); set => SetValue(IsAnimationEnabledProperty, value); }
 
-        /// <summary>Identifies the <see cref="OpenDuration"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="OpenDuration"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty OpenDurationProperty = DependencyProperty.Register(
             nameof(OpenDuration), typeof(TimeSpan), typeof(RibbonBackstage), new FrameworkPropertyMetadata(TimeSpan.FromMilliseconds(333)),
             RibbonValidation.IsNonNegativeTimeSpan);
 
-        /// <summary>Gets or sets the duration of the entry animation.</summary>
+        /// <summary>
+        /// Gets or sets the duration of the entry animation.
+        /// </summary>
         [Category("Appearance")]
         public TimeSpan OpenDuration { get => (TimeSpan)GetValue(OpenDurationProperty); set => SetValue(OpenDurationProperty, value); }
 
-        /// <summary>Identifies the <see cref="CloseDuration"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="CloseDuration"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty CloseDurationProperty = DependencyProperty.Register(
             nameof(CloseDuration), typeof(TimeSpan), typeof(RibbonBackstage), new FrameworkPropertyMetadata(TimeSpan.FromMilliseconds(167)),
             RibbonValidation.IsNonNegativeTimeSpan);
 
-        /// <summary>Gets or sets the duration of the exit animation.</summary>
+        /// <summary>
+        /// Gets or sets the duration of the exit animation.
+        /// </summary>
         [Category("Appearance")]
         public TimeSpan CloseDuration { get => (TimeSpan)GetValue(CloseDurationProperty); set => SetValue(CloseDurationProperty, value); }
 
-        /// <summary>Identifies the <see cref="Opened"/> routed event.</summary>
+        /// <summary>
+        /// Identifies the <see cref="Opened"/> routed event.
+        /// </summary>
         public static readonly RoutedEvent OpenedEvent = EventManager.RegisterRoutedEvent(nameof(Opened), RoutingStrategy.Bubble, typeof(RoutedEventHandler), typeof(RibbonBackstage));
 
-        /// <summary>Occurs when the Backstage has opened (after its entry animation starts).</summary>
+        /// <summary>
+        /// Occurs when the Backstage has opened (after its entry animation starts).
+        /// </summary>
         public event RoutedEventHandler Opened { add => AddHandler(OpenedEvent, value); remove => RemoveHandler(OpenedEvent, value); }
 
-        /// <summary>Identifies the <see cref="Closed"/> routed event.</summary>
+        /// <summary>
+        /// Identifies the <see cref="Closed"/> routed event.
+        /// </summary>
         public static readonly RoutedEvent ClosedEvent = EventManager.RegisterRoutedEvent(nameof(Closed), RoutingStrategy.Bubble, typeof(RoutedEventHandler), typeof(RibbonBackstage));
 
-        /// <summary>Occurs when the Backstage has closed and focus has been restored.</summary>
+        /// <summary>
+        /// Occurs when the Backstage has closed and focus has been restored.
+        /// </summary>
         public event RoutedEventHandler Closed { add => AddHandler(ClosedEvent, value); remove => RemoveHandler(ClosedEvent, value); }
 
-        /// <summary>Gets the owning Ribbon.</summary>
+        /// <summary>
+        /// Gets the owning Ribbon.
+        /// </summary>
         public Ribbon? OwnerRibbon { get; internal set; }
 
         static RibbonBackstage()

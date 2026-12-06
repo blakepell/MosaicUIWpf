@@ -37,10 +37,14 @@ namespace WindowCue.ViewModels
         private bool _isMonitoring;
         private int _tabActivationVersion;
 
-        /// <summary>The ordered collection of pinned toolbar items.</summary>
+        /// <summary>
+        /// The ordered collection of pinned toolbar items.
+        /// </summary>
         public ObservableCollection<ToolbarItemViewModel> Items { get; } = new();
 
-        /// <summary>Current dock edge used to re-apply docking when the edge changes.</summary>
+        /// <summary>
+        /// Current dock edge used to re-apply docking when the edge changes.
+        /// </summary>
         [ObservableProperty]
         private DockEdge _dockEdge = DockEdge.Left;
 
@@ -51,7 +55,9 @@ namespace WindowCue.ViewModels
         [ObservableProperty]
         private bool _isRestoringPinnedItems;
 
-        /// <summary>Device name of the monitor the toolbar is docked to.</summary>
+        /// <summary>
+        /// Device name of the monitor the toolbar is docked to.
+        /// </summary>
         [ObservableProperty]
         private string? _monitorDeviceName;
 
@@ -78,7 +84,9 @@ namespace WindowCue.ViewModels
             _processMonitorTimer.Start();
         }
 
-        /// <summary>Stops scheduling inspections when the toolbar closes.</summary>
+        /// <summary>
+        /// Stops scheduling inspections when the toolbar closes.
+        /// </summary>
         public void StopMonitoring() => _processMonitorTimer.Stop();
 
         // ── Add ──────────────────────────────────────────────────────────────
@@ -223,7 +231,9 @@ namespace WindowCue.ViewModels
             }
         }
 
-        /// <summary>Applies a plain window snapshot on the dispatcher without native calls.</summary>
+        /// <summary>
+        /// Applies a plain window snapshot on the dispatcher without native calls.
+        /// </summary>
         private static void ApplyWindowMatch(ToolbarItemViewModel item, WindowInfo match)
         {
             item.WindowHandle = match.Handle;
@@ -237,7 +247,9 @@ namespace WindowCue.ViewModels
 
         // ── Process monitor ───────────────────────────────────────────────────
 
-        /// <summary>Applies presence separately from activation success.</summary>
+        /// <summary>
+        /// Applies presence separately from activation success.
+        /// </summary>
         private static void ApplyTabProbe(ToolbarItemViewModel item, BrowserTabInfo? tab, bool complete)
         {
             if (item.TabClosed)
@@ -276,7 +288,9 @@ namespace WindowCue.ViewModels
         /// </summary>
         private async void OnProcessMonitorTick(object? sender, EventArgs e) => await MonitorTargetsAsync();
 
-        /// <summary>Inspects a single snapshot; only result application touches observable state.</summary>
+        /// <summary>
+        /// Inspects a single snapshot; only result application touches observable state.
+        /// </summary>
         internal async Task MonitorTargetsAsync()
         {
             if (_isMonitoring || IsRestoringPinnedItems || FocusItemCommand.IsRunning)
@@ -354,7 +368,9 @@ namespace WindowCue.ViewModels
 
         // ── Remove ────────────────────────────────────────────────────────────
 
-        /// <summary>Removes a pinned item from the toolbar.</summary>
+        /// <summary>
+        /// Removes a pinned item from the toolbar.
+        /// </summary>
         [RelayCommand]
         private void RemoveItem(ToolbarItemViewModel? item)
         {
@@ -366,7 +382,9 @@ namespace WindowCue.ViewModels
 
         // ── Rename ────────────────────────────────────────────────────────────
 
-        /// <summary>Opens the rename dialog and applies the new label.</summary>
+        /// <summary>
+        /// Opens the rename dialog and applies the new label.
+        /// </summary>
         [RelayCommand]
         private void RenameItem(ToolbarItemViewModel? item)
         {
@@ -390,7 +408,9 @@ namespace WindowCue.ViewModels
 
         // ── Properties ───────────────────────────────────────────────────────
 
-        /// <summary>Opens the properties dialog for the item.</summary>
+        /// <summary>
+        /// Opens the properties dialog for the item.
+        /// </summary>
         [RelayCommand]
         private void ShowItemProperties(ToolbarItemViewModel? item)
         {
@@ -488,7 +508,9 @@ namespace WindowCue.ViewModels
 
         // ── Dock ──────────────────────────────────────────────────────────────
 
-        /// <summary>Changes the dock edge and repositions the toolbar window.</summary>
+        /// <summary>
+        /// Changes the dock edge and repositions the toolbar window.
+        /// </summary>
         [RelayCommand]
         private void SetDockEdge(string edgeName)
         {

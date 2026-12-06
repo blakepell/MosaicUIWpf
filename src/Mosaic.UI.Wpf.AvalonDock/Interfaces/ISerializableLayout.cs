@@ -9,16 +9,24 @@ namespace Mosaic.UI.Wpf.AvalonDock.Interfaces
     /// </summary>
     public interface ISerializableDockingManager
     {
-        /// <summary>Gets or sets the layout root.</summary>
+        /// <summary>
+        /// Gets or sets the layout root.
+        /// </summary>
         ISerializableLayoutRoot Layout { get; set; }
 
-        /// <summary>Gets or sets a value indicating whether document source binding is suspended during deserialization.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether document source binding is suspended during deserialization.
+        /// </summary>
         bool SuspendDocumentsSourceBinding { get; set; }
 
-        /// <summary>Gets or sets a value indicating whether anchorable source binding is suspended during deserialization.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether anchorable source binding is suspended during deserialization.
+        /// </summary>
         bool SuspendAnchorablesSourceBinding { get; set; }
 
-        /// <summary>Gets the DTO mapper for converting between layout tree and serialization DTOs.</summary>
+        /// <summary>
+        /// Gets the DTO mapper for converting between layout tree and serialization DTOs.
+        /// </summary>
         ILayoutDtoMapper DtoMapper { get; }
     }
 
@@ -27,11 +35,15 @@ namespace Mosaic.UI.Wpf.AvalonDock.Interfaces
     /// </summary>
     public interface ISerializableLayoutRoot
     {
-        /// <summary>Gets all descendant elements in the layout tree.</summary>
+        /// <summary>
+        /// Gets all descendant elements in the layout tree.
+        /// </summary>
         /// <returns>An enumerable of all descendant layout elements.</returns>
         IEnumerable<ISerializableLayoutElement> Descendents();
 
-        /// <summary>Removes empty containers and collects garbage from the layout tree.</summary>
+        /// <summary>
+        /// Removes empty containers and collects garbage from the layout tree.
+        /// </summary>
         void CollectGarbage();
     }
 
@@ -40,7 +52,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Interfaces
     /// </summary>
     public interface ISerializableLayoutElement
     {
-        /// <summary>Fixes the cached root reference after deserialization.</summary>
+        /// <summary>
+        /// Fixes the cached root reference after deserialization.
+        /// </summary>
         void FixCachedRootOnDeserialize();
     }
 
@@ -49,19 +63,29 @@ namespace Mosaic.UI.Wpf.AvalonDock.Interfaces
     /// </summary>
     public interface ISerializableLayoutContent : ISerializableLayoutElement
     {
-        /// <summary>Gets or sets the unique content identifier used to match items during deserialization.</summary>
+        /// <summary>
+        /// Gets or sets the unique content identifier used to match items during deserialization.
+        /// </summary>
         string? ContentId { get; set; }
 
-        /// <summary>Gets or sets the title.</summary>
+        /// <summary>
+        /// Gets or sets the title.
+        /// </summary>
         string Title { get; set; }
 
-        /// <summary>Gets or sets the content object (typically a ViewModel).</summary>
+        /// <summary>
+        /// Gets or sets the content object (typically a ViewModel).
+        /// </summary>
         object? Content { get; set; }
 
-        /// <summary>Gets or sets the icon source.</summary>
+        /// <summary>
+        /// Gets or sets the icon source.
+        /// </summary>
         object? IconSource { get; set; }
 
-        /// <summary>Closes this content item, removing it from the layout.</summary>
+        /// <summary>
+        /// Closes this content item, removing it from the layout.
+        /// </summary>
         void Close();
     }
 
@@ -70,7 +94,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Interfaces
     /// </summary>
     public interface ISerializableLayoutAnchorable : ISerializableLayoutContent
     {
-        /// <summary>Hides the anchorable.</summary>
+        /// <summary>
+        /// Hides the anchorable.
+        /// </summary>
         /// <param name="cancelable">Whether the hide operation can be cancelled.</param>
         /// <returns>True if the operation was cancelled.</returns>
         bool HideAnchorable(bool cancelable);
@@ -97,10 +123,14 @@ namespace Mosaic.UI.Wpf.AvalonDock.Interfaces
     /// </summary>
     public interface ISerializablePreviousContainer : ISerializableLayoutElement
     {
-        /// <summary>Gets or sets the previous container.</summary>
+        /// <summary>
+        /// Gets or sets the previous container.
+        /// </summary>
         ISerializableLayoutContainer? PreviousContainer { get; set; }
 
-        /// <summary>Gets or sets the previous container's serializable ID.</summary>
+        /// <summary>
+        /// Gets or sets the previous container's serializable ID.
+        /// </summary>
         string? PreviousContainerId { get; set; }
     }
 
@@ -109,7 +139,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Interfaces
     /// </summary>
     public interface ISerializableLayoutPane
     {
-        /// <summary>Gets or sets the serializable ID for this pane.</summary>
+        /// <summary>
+        /// Gets or sets the serializable ID for this pane.
+        /// </summary>
         string? Id { get; set; }
     }
 }

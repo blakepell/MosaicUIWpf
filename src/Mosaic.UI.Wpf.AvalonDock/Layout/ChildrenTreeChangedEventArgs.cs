@@ -8,10 +8,14 @@ namespace Mosaic.UI.Wpf.AvalonDock.Layout
 	/// </summary>
 	public enum ChildrenTreeChange
 	{
-		/// <summary>Direct insert/remove operation has been perfomed to the group</summary>
+		/// <summary>
+		/// Direct insert/remove operation has been perfomed to the group
+		/// </summary>
 		DirectChildrenChanged,
 
-		/// <summary>An element below in the hierarchy as been added/removed</summary>
+		/// <summary>
+		/// An element below in the hierarchy as been added/removed
+		/// </summary>
 		TreeChanged
 	}
 

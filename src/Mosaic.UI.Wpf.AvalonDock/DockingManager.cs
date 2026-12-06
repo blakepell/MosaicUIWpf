@@ -113,21 +113,27 @@ namespace Mosaic.UI.Wpf.AvalonDock
         /// </summary>
         public bool SuspendAnchorablesSourceBinding;
 
-        /// <summary>Gets or sets the serializable layout root.</summary>
+        /// <summary>
+        /// Gets or sets the serializable layout root.
+        /// </summary>
         ISerializableLayoutRoot ISerializableDockingManager.Layout
         {
             get => Layout;
             set => Layout = (LayoutRoot)value;
         }
 
-        /// <summary>Gets or sets a value indicating whether document source binding is suspended during deserialization.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether document source binding is suspended during deserialization.
+        /// </summary>
         bool ISerializableDockingManager.SuspendDocumentsSourceBinding
         {
             get => SuspendDocumentsSourceBinding;
             set => SuspendDocumentsSourceBinding = value;
         }
 
-        /// <summary>Gets or sets a value indicating whether anchorable source binding is suspended during deserialization.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether anchorable source binding is suspended during deserialization.
+        /// </summary>
         bool ISerializableDockingManager.SuspendAnchorablesSourceBinding
         {
             get => SuspendAnchorablesSourceBinding;
@@ -189,77 +195,99 @@ namespace Mosaic.UI.Wpf.AvalonDock
         /// </summary>
         private event EventHandler<ContentEventArgs>? _coreContentDocked;
 
-        /// <summary>Occurs when a document is closing.</summary>
+        /// <summary>
+        /// Occurs when a document is closing.
+        /// </summary>
         event EventHandler<DocumentCancelEventArgs>? IDockingManager.DocumentClosing
         {
             add => _coreDocumentClosing += value;
             remove => _coreDocumentClosing -= value;
         }
 
-        /// <summary>Occurs when a document has closed.</summary>
+        /// <summary>
+        /// Occurs when a document has closed.
+        /// </summary>
         event EventHandler<DocumentEventArgs>? IDockingManager.DocumentClosed
         {
             add => _coreDocumentClosed += value;
             remove => _coreDocumentClosed -= value;
         }
 
-        /// <summary>Occurs when an anchorable is closing.</summary>
+        /// <summary>
+        /// Occurs when an anchorable is closing.
+        /// </summary>
         event EventHandler<AnchorableCancelEventArgs>? IDockingManager.AnchorableClosing
         {
             add => _coreAnchorableClosing += value;
             remove => _coreAnchorableClosing -= value;
         }
 
-        /// <summary>Occurs when an anchorable has closed.</summary>
+        /// <summary>
+        /// Occurs when an anchorable has closed.
+        /// </summary>
         event EventHandler<AnchorableEventArgs>? IDockingManager.AnchorableClosed
         {
             add => _coreAnchorableClosed += value;
             remove => _coreAnchorableClosed -= value;
         }
 
-        /// <summary>Occurs when an anchorable is hiding.</summary>
+        /// <summary>
+        /// Occurs when an anchorable is hiding.
+        /// </summary>
         event EventHandler<AnchorableCancelEventArgs>? IDockingManager.AnchorableHiding
         {
             add => _coreAnchorableHiding += value;
             remove => _coreAnchorableHiding -= value;
         }
 
-        /// <summary>Occurs when an anchorable has been hidden.</summary>
+        /// <summary>
+        /// Occurs when an anchorable has been hidden.
+        /// </summary>
         event EventHandler<AnchorableEventArgs>? IDockingManager.AnchorableHidden
         {
             add => _coreAnchorableHidden += value;
             remove => _coreAnchorableHidden -= value;
         }
 
-        /// <summary>Occurs when content is floating.</summary>
+        /// <summary>
+        /// Occurs when content is floating.
+        /// </summary>
         event EventHandler<ContentCancelEventArgs>? IDockingManager.ContentFloating
         {
             add => _coreContentFloating += value;
             remove => _coreContentFloating -= value;
         }
 
-        /// <summary>Occurs when content has floated.</summary>
+        /// <summary>
+        /// Occurs when content has floated.
+        /// </summary>
         event EventHandler<ContentEventArgs>? IDockingManager.ContentFloated
         {
             add => _coreContentFloated += value;
             remove => _coreContentFloated -= value;
         }
 
-        /// <summary>Occurs when content is docking.</summary>
+        /// <summary>
+        /// Occurs when content is docking.
+        /// </summary>
         event EventHandler<ContentCancelEventArgs>? IDockingManager.ContentDocking
         {
             add => _coreContentDocking += value;
             remove => _coreContentDocking -= value;
         }
 
-        /// <summary>Occurs when content has docked.</summary>
+        /// <summary>
+        /// Occurs when content has docked.
+        /// </summary>
         event EventHandler<ContentEventArgs>? IDockingManager.ContentDocked
         {
             add => _coreContentDocked += value;
             remove => _coreContentDocked -= value;
         }
 
-        /// <summary>Initializes static members of the <see cref="DockingManager"/> class.</summary>
+        /// <summary>
+        /// Initializes static members of the <see cref="DockingManager"/> class.
+        /// </summary>
         static DockingManager()
         {
             DefaultStyleKeyProperty.OverrideMetadata(typeof(DockingManager), new FrameworkPropertyMetadata(typeof(DockingManager)));
@@ -267,13 +295,17 @@ namespace Mosaic.UI.Wpf.AvalonDock
             HwndSource.DefaultAcquireHwndFocusInMenuMode = false;
         }
 
-        /// <summary>Initializes a new instance of the <see cref="DockingManager"/> class.</summary>
+        /// <summary>
+        /// Initializes a new instance of the <see cref="DockingManager"/> class.
+        /// </summary>
         public DockingManager()
             : this(new LayoutDtoMapper())
         {
         }
 
-        /// <summary>Initializes a new instance of the <see cref="DockingManager"/> class.</summary>
+        /// <summary>
+        /// Initializes a new instance of the <see cref="DockingManager"/> class.
+        /// </summary>
         /// <param name="dtoMapper">The mapper used to convert layouts to and from serialization DTOs.</param>
         public DockingManager(ILayoutDtoMapper dtoMapper)
         {
@@ -296,36 +328,54 @@ namespace Mosaic.UI.Wpf.AvalonDock
             Unloaded += DockingManager_Unloaded;
         }
 
-        /// <summary>Event fired when <see cref="DockingManager.Layout"/> property changes.</summary>
+        /// <summary>
+        /// Event fired when <see cref="DockingManager.Layout"/> property changes.
+        /// </summary>
         /// <seealso cref="Layout"/>
         public event EventHandler? LayoutChanged;
 
-        /// <summary>Event fired when <see cref="DockingManager.Layout"/> property is about to be changed.</summary>
+        /// <summary>
+        /// Event fired when <see cref="DockingManager.Layout"/> property is about to be changed.
+        /// </summary>
         /// <seealso cref="Layout"/>
         public event EventHandler? LayoutChanging;
 
-        /// <summary>Event fired when a document is about to be closed.</summary>
+        /// <summary>
+        /// Event fired when a document is about to be closed.
+        /// </summary>
         /// <remarks>Subscribers have the opportunity to cancel the operation.</remarks>
         public event EventHandler<DocumentClosingEventArgs>? DocumentClosing;
 
-        /// <summary>Event fired after a document is closed.</summary>
+        /// <summary>
+        /// Event fired after a document is closed.
+        /// </summary>
         public event EventHandler<DocumentClosedEventArgs>? DocumentClosed;
 
-        /// <summary>Event fired when an anchorable is about to be closed.</summary>
+        /// <summary>
+        /// Event fired when an anchorable is about to be closed.
+        /// </summary>
         /// <remarks>Subscribers have the opportuniy to cancel the operation.</remarks>
         public event EventHandler<AnchorableClosingEventArgs>? AnchorableClosing;
 
-        /// <summary>Event fired after an anchorable is closed</summary>
+        /// <summary>
+        /// Event fired after an anchorable is closed
+        /// </summary>
         public event EventHandler<AnchorableClosedEventArgs>? AnchorableClosed;
 
-        /// <summary>Event fired when an anchorable is about to be hidden.</summary>
+        /// <summary>
+        /// Event fired when an anchorable is about to be hidden.
+        /// </summary>
         /// <remarks>Subscribers have the opportuniy to cancel the operation.</remarks>
         public event EventHandler<AnchorableHidingEventArgs>? AnchorableHiding;
 
-        /// <summary>Event fired after an anchorable is hidden</summary>
+        /// <summary>
+        /// Event fired after an anchorable is hidden
+        /// </summary>
         public event EventHandler<AnchorableHiddenEventArgs>? AnchorableHidden;
 
-        /// <summary>Event is raised when <see cref="ActiveContent"/> changes.</summary>
+        /// <summary>
+        /// Event is raised when <see cref="ActiveContent"/> changes.
+        /// </summary>
         /// <seealso cref="ActiveContent"/>
         public event EventHandler? ActiveContentChanged;
 
@@ -339,25 +389,37 @@ namespace Mosaic.UI.Wpf.AvalonDock
         /// </summary>
         public event EventHandler<LayoutFloatingWindowControlClosedEventArgs>? LayoutFloatingWindowControlClosed;
 
-        /// <summary>Event fired before content is floated (undocked to floating window).</summary>
+        /// <summary>
+        /// Event fired before content is floated (undocked to floating window).
+        /// </summary>
         /// <remarks>Subscribers can cancel the operation by setting <see cref="System.ComponentModel.CancelEventArgs.Cancel"/> to true.</remarks>
         public event EventHandler<ContentFloatingEventArgs>? ContentFloating;
 
-        /// <summary>Event fired after content has been floated.</summary>
+        /// <summary>
+        /// Event fired after content has been floated.
+        /// </summary>
         public event EventHandler<ContentFloatedEventArgs>? ContentFloated;
 
-        /// <summary>Event fired before content is docked (re-docked from floating).</summary>
+        /// <summary>
+        /// Event fired before content is docked (re-docked from floating).
+        /// </summary>
         /// <remarks>Subscribers can cancel the operation by setting <see cref="System.ComponentModel.CancelEventArgs.Cancel"/> to true.</remarks>
         public event EventHandler<ContentDockingEventArgs>? ContentDocking;
 
-        /// <summary>Event fired after content has been docked.</summary>
+        /// <summary>
+        /// Event fired after content has been docked.
+        /// </summary>
         public event EventHandler<ContentDockedEventArgs>? ContentDocked;
 
-        /// <summary><see cref="Layout"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="Layout"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty LayoutProperty = DependencyProperty.Register(nameof(Layout), typeof(LayoutRoot), typeof(DockingManager),
                 new FrameworkPropertyMetadata(null, OnLayoutChanged, CoerceLayoutValue));
 
-        /// <summary>Gets or sets the layout root of the layout tree managed in this framework.</summary>
+        /// <summary>
+        /// Gets or sets the layout root of the layout tree managed in this framework.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets the layout root of the layout tree managed in this framework.")]
         [Category("Layout")]
@@ -367,7 +429,9 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(LayoutProperty, value);
         }
 
-        /// <summary>Coerces the <see cref="Layout"/> value.</summary>
+        /// <summary>
+        /// Coerces the <see cref="Layout"/> value.
+        /// </summary>
         private static object CoerceLayoutValue(DependencyObject d, object? value)
         {
             if (value == null)
@@ -379,10 +443,14 @@ namespace Mosaic.UI.Wpf.AvalonDock
             return value;
         }
 
-        /// <summary>Handles changes to the <see cref="Layout"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="Layout"/> property.
+        /// </summary>
         private static void OnLayoutChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((DockingManager)d).OnLayoutChanged(e.OldValue as LayoutRoot, e.NewValue as LayoutRoot);
 
-        /// <summary>Provides derived classes an opportunity to handle changes to the <see cref="Layout"/> property.</summary>
+        /// <summary>
+        /// Provides derived classes an opportunity to handle changes to the <see cref="Layout"/> property.
+        /// </summary>
         /// <param name="oldLayout">The previous layout.</param>
         /// <param name="newLayout">The new layout.</param>
         protected void OnLayoutChanged(LayoutRoot? oldLayout, LayoutRoot newLayout)
@@ -474,7 +542,9 @@ namespace Mosaic.UI.Wpf.AvalonDock
             CommandManager.InvalidateRequerySuggested();
         }
 
-        /// <summary><see cref="LayoutUpdateStrategy"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="LayoutUpdateStrategy"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty LayoutUpdateStrategyProperty = DependencyProperty.Register(nameof(LayoutUpdateStrategy), typeof(ILayoutUpdateStrategy), typeof(DockingManager),
                 new FrameworkPropertyMetadata((ILayoutUpdateStrategy)null));
 
@@ -492,11 +562,15 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(LayoutUpdateStrategyProperty, value);
         }
 
-        /// <summary><see cref="DocumentPaneTemplate"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="DocumentPaneTemplate"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty DocumentPaneTemplateProperty = DependencyProperty.Register(nameof(DocumentPaneTemplate), typeof(ControlTemplate), typeof(DockingManager),
                 new FrameworkPropertyMetadata(null, OnDocumentPaneTemplateChanged));
 
-        /// <summary>Gets or sets the <see cref="ControlTemplate"/> that can be used to render the <see cref="LayoutDocumentPaneControl"/>.</summary>
+        /// <summary>
+        /// Gets or sets the <see cref="ControlTemplate"/> that can be used to render the <see cref="LayoutDocumentPaneControl"/>.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets the ControlTemplate´that can be used to render the LayoutDocumentPaneControl.")]
         [Category("Document")]
@@ -506,13 +580,17 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(DocumentPaneTemplateProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="DocumentPaneTemplate"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="DocumentPaneTemplate"/> property.
+        /// </summary>
         private static void OnDocumentPaneTemplateChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             ((DockingManager)d).OnDocumentPaneTemplateChanged(e);
         }
 
-        /// <summary>Provides derived classes an opportunity to handle changes to the <see cref="DocumentPaneTemplate"/> property.</summary>
+        /// <summary>
+        /// Provides derived classes an opportunity to handle changes to the <see cref="DocumentPaneTemplate"/> property.
+        /// </summary>
         /// <param name="e">The event data for the property change.</param>
         protected void OnDocumentPaneTemplateChanged(DependencyPropertyChangedEventArgs e)
         {
@@ -524,7 +602,9 @@ namespace Mosaic.UI.Wpf.AvalonDock
         public static readonly DependencyProperty AnchorablePaneTemplateProperty = DependencyProperty.Register(nameof(AnchorablePaneTemplate), typeof(ControlTemplate), typeof(DockingManager),
                 new FrameworkPropertyMetadata(null, OnAnchorablePaneTemplateChanged));
 
-        /// <summary>Gets or sets the <see cref="ControlTemplate"/> used to render <see cref="LayoutAnchorablePaneControl"/>.</summary>
+        /// <summary>
+        /// Gets or sets the <see cref="ControlTemplate"/> used to render <see cref="LayoutAnchorablePaneControl"/>.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets the ControlTemplate used to render LayoutAnchorablePaneControl")]
         [Category("Anchorable")]
@@ -534,20 +614,28 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(AnchorablePaneTemplateProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="AnchorablePaneTemplate"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="AnchorablePaneTemplate"/> property.
+        /// </summary>
         private static void OnAnchorablePaneTemplateChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((DockingManager)d).OnAnchorablePaneTemplateChanged(e);
 
-        /// <summary>Provides derived classes an opportunity to handle changes to the <see cref="AnchorablePaneTemplate"/> property.</summary>
+        /// <summary>
+        /// Provides derived classes an opportunity to handle changes to the <see cref="AnchorablePaneTemplate"/> property.
+        /// </summary>
         /// <param name="e">The event data for the property change.</param>
         protected void OnAnchorablePaneTemplateChanged(DependencyPropertyChangedEventArgs e)
         {
         }
 
-        /// <summary>The <see cref="AnchorSideTemplate"/> dependency property.</summary>
+        /// <summary>
+        /// The <see cref="AnchorSideTemplate"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty AnchorSideTemplateProperty = DependencyProperty.Register(nameof(AnchorSideTemplate), typeof(ControlTemplate), typeof(DockingManager),
                 new FrameworkPropertyMetadata((ControlTemplate)null));
 
-        /// <summary>Gets or sets the <see cref="ControlTemplate"/> used to render <see cref="LayoutAnchorSideControl"/>.</summary>
+        /// <summary>
+        /// Gets or sets the <see cref="ControlTemplate"/> used to render <see cref="LayoutAnchorSideControl"/>.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets the ControlTemplate used to render LayoutAnchorSideControl.")]
         [Category("Anchor")]
@@ -557,11 +645,15 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(AnchorSideTemplateProperty, value);
         }
 
-        /// <summary><see cref="AnchorGroupTemplate"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="AnchorGroupTemplate"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty AnchorGroupTemplateProperty = DependencyProperty.Register(nameof(AnchorGroupTemplate), typeof(ControlTemplate), typeof(DockingManager),
                 new FrameworkPropertyMetadata((ControlTemplate)null));
 
-        /// <summary>Gets or sets the <see cref="ControlTemplate"/> used to render the <see cref="LayoutAnchorGroupControl"/>.</summary>
+        /// <summary>
+        /// Gets or sets the <see cref="ControlTemplate"/> used to render the <see cref="LayoutAnchorGroupControl"/>.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets the ControlTemplate used to render LayoutAnchorGroupControl.")]
         [Category("Anchor")]
@@ -571,11 +663,15 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(AnchorGroupTemplateProperty, value);
         }
 
-        /// <summary><see cref="AnchorTemplate"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="AnchorTemplate"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty AnchorTemplateProperty = DependencyProperty.Register(nameof(AnchorTemplate), typeof(ControlTemplate), typeof(DockingManager),
                 new FrameworkPropertyMetadata((ControlTemplate)null));
 
-        /// <summary>Gets or sets the <see cref="ControlTemplate"/> used to render a <see cref="LayoutAnchorControl"/>.</summary>
+        /// <summary>
+        /// Gets or sets the <see cref="ControlTemplate"/> used to render a <see cref="LayoutAnchorControl"/>.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets the ControlTemplate used to render a LayoutAnchorControl.")]
         [Category("Anchor")]
@@ -585,11 +681,15 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(AnchorTemplateProperty, value);
         }
 
-        /// <summary><see cref="DocumentPaneControlStyle"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="DocumentPaneControlStyle"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty DocumentPaneControlStyleProperty = DependencyProperty.Register(nameof(DocumentPaneControlStyle), typeof(Style), typeof(DockingManager),
                 new FrameworkPropertyMetadata(null, OnDocumentPaneControlStyleChanged));
 
-        /// <summary>Gets or sets the style of a <see cref="LayoutDocumentPaneControl"/>.</summary>
+        /// <summary>
+        /// Gets or sets the style of a <see cref="LayoutDocumentPaneControl"/>.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets the style of a LayoutDocumentPaneControl.")]
         [Category("Document")]
@@ -599,20 +699,28 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(DocumentPaneControlStyleProperty, value);
         }
 
-        /// <summary>Handles changes to the DocumentPaneControlStyle property.</summary>
+        /// <summary>
+        /// Handles changes to the DocumentPaneControlStyle property.
+        /// </summary>
         private static void OnDocumentPaneControlStyleChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((DockingManager)d).OnDocumentPaneControlStyleChanged(e);
 
-        /// <summary>Provides derived classes an opportunity to handle changes to the <see cref="DocumentPaneControlStyle"/> property.</summary>
+        /// <summary>
+        /// Provides derived classes an opportunity to handle changes to the <see cref="DocumentPaneControlStyle"/> property.
+        /// </summary>
         /// <param name="e">The event data for the property change.</param>
         protected void OnDocumentPaneControlStyleChanged(DependencyPropertyChangedEventArgs e)
         {
         }
 
-        /// <summary><see cref="AnchorablePaneControlStyle"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="AnchorablePaneControlStyle"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty AnchorablePaneControlStyleProperty = DependencyProperty.Register(nameof(AnchorablePaneControlStyle), typeof(Style), typeof(DockingManager),
                 new FrameworkPropertyMetadata(null, OnAnchorablePaneControlStyleChanged));
 
-        /// <summary>Gets or sets the <see cref="Style"/> to apply to <see cref="LayoutAnchorablePaneControl"/>.</summary>
+        /// <summary>
+        /// Gets or sets the <see cref="Style"/> to apply to <see cref="LayoutAnchorablePaneControl"/>.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets the Style to apply to LayoutAnchorablePaneControl.")]
         [Category("Anchorable")]
@@ -622,20 +730,28 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(AnchorablePaneControlStyleProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="AnchorablePaneControlStyle"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="AnchorablePaneControlStyle"/> property.
+        /// </summary>
         private static void OnAnchorablePaneControlStyleChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((DockingManager)d).OnAnchorablePaneControlStyleChanged(e);
 
-        /// <summary>Provides derived classes an opportunity to handle changes to the <see cref="AnchorablePaneControlStyle"/> property.</summary>
+        /// <summary>
+        /// Provides derived classes an opportunity to handle changes to the <see cref="AnchorablePaneControlStyle"/> property.
+        /// </summary>
         /// <param name="e">The event data for the property change.</param>
         protected void OnAnchorablePaneControlStyleChanged(DependencyPropertyChangedEventArgs e)
         {
         }
 
-        /// <summary><see cref="DocumentHeaderTemplate"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="DocumentHeaderTemplate"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty DocumentHeaderTemplateProperty = DependencyProperty.Register(nameof(DocumentHeaderTemplate), typeof(DataTemplate), typeof(DockingManager),
                 new FrameworkPropertyMetadata(null, OnDocumentHeaderTemplateChanged, CoerceDocumentHeaderTemplateValue));
 
-        /// <summary>Gets or sets the <see cref="DataTemplate"/> to use for document headers.</summary>
+        /// <summary>
+        /// Gets or sets the <see cref="DataTemplate"/> to use for document headers.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets the DataTemplate to use for document headers.")]
         [Category("Document")]
@@ -645,16 +761,22 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(DocumentHeaderTemplateProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="DocumentHeaderTemplate"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="DocumentHeaderTemplate"/> property.
+        /// </summary>
         private static void OnDocumentHeaderTemplateChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((DockingManager)d).OnDocumentHeaderTemplateChanged(e);
 
-        /// <summary>Provides derived classes an opportunity to handle changes to the <see cref="DocumentHeaderTemplate"/> property.</summary>
+        /// <summary>
+        /// Provides derived classes an opportunity to handle changes to the <see cref="DocumentHeaderTemplate"/> property.
+        /// </summary>
         /// <param name="e">The event data for the property change.</param>
         protected void OnDocumentHeaderTemplateChanged(DependencyPropertyChangedEventArgs e)
         {
         }
 
-        /// <summary>Coerces the <see cref="DocumentHeaderTemplate"/> value.</summary>
+        /// <summary>
+        /// Coerces the <see cref="DocumentHeaderTemplate"/> value.
+        /// </summary>
         private static object CoerceDocumentHeaderTemplateValue(DependencyObject d, object? value)
         {
             if (value != null && d.GetValue(DocumentHeaderTemplateSelectorProperty) != null)
@@ -665,11 +787,15 @@ namespace Mosaic.UI.Wpf.AvalonDock
             return value;
         }
 
-        /// <summary><see cref="DocumentHeaderTemplateSelector"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="DocumentHeaderTemplateSelector"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty DocumentHeaderTemplateSelectorProperty = DependencyProperty.Register(nameof(DocumentHeaderTemplateSelector), typeof(DataTemplateSelector), typeof(DockingManager),
                 new FrameworkPropertyMetadata(null, OnDocumentHeaderTemplateSelectorChanged, CoerceDocumentHeaderTemplateSelectorValue));
 
-        /// <summary>Gets or sets the <see cref="DataTemplateSelector"/> that can be used for selecting a <see cref="DataTemplate"/> for a document header.</summary>
+        /// <summary>
+        /// Gets or sets the <see cref="DataTemplateSelector"/> that can be used for selecting a <see cref="DataTemplate"/> for a document header.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets the DataTemplateSelector that can be used for selecting a DataTemplates for a document header.")]
         [Category("Document")]
@@ -679,10 +805,14 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(DocumentHeaderTemplateSelectorProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="DocumentHeaderTemplateSelector"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="DocumentHeaderTemplateSelector"/> property.
+        /// </summary>
         private static void OnDocumentHeaderTemplateSelectorChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((DockingManager)d).OnDocumentHeaderTemplateSelectorChanged(e);
 
-        /// <summary>Provides derived classes an opportunity to handle changes to the <see cref="DocumentHeaderTemplateSelector"/> property.</summary>
+        /// <summary>
+        /// Provides derived classes an opportunity to handle changes to the <see cref="DocumentHeaderTemplateSelector"/> property.
+        /// </summary>
         /// <param name="e">The event data for the property change.</param>
         protected void OnDocumentHeaderTemplateSelectorChanged(DependencyPropertyChangedEventArgs e)
         {
@@ -697,14 +827,20 @@ namespace Mosaic.UI.Wpf.AvalonDock
             }
         }
 
-        /// <summary>Coerces the <see cref="DocumentHeaderTemplateSelector"/> value.</summary>
+        /// <summary>
+        /// Coerces the <see cref="DocumentHeaderTemplateSelector"/> value.
+        /// </summary>
         private static object CoerceDocumentHeaderTemplateSelectorValue(DependencyObject d, object value) => value;
 
-        /// <summary><see cref="DocumentTitleTemplate"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="DocumentTitleTemplate"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty DocumentTitleTemplateProperty = DependencyProperty.Register(nameof(DocumentTitleTemplate), typeof(DataTemplate), typeof(DockingManager),
                 new FrameworkPropertyMetadata(null, OnDocumentTitleTemplateChanged, CoerceDocumentTitleTemplateValue));
 
-        /// <summary>Gets or sets the <see cref="DataTemplate"/> to use for displaying the title of a document.</summary>
+        /// <summary>
+        /// Gets or sets the <see cref="DataTemplate"/> to use for displaying the title of a document.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets the DataTemplate to use for displaying the title of a document.")]
         [Category("Document")]
@@ -714,16 +850,22 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(DocumentTitleTemplateProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="DocumentTitleTemplate"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="DocumentTitleTemplate"/> property.
+        /// </summary>
         private static void OnDocumentTitleTemplateChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((DockingManager)d).OnDocumentTitleTemplateChanged(e);
 
-        /// <summary>Provides derived classes an opportunity to handle changes to the <see cref="DocumentTitleTemplate"/> property.</summary>
+        /// <summary>
+        /// Provides derived classes an opportunity to handle changes to the <see cref="DocumentTitleTemplate"/> property.
+        /// </summary>
         /// <param name="e">The event data for the property change.</param>
         protected void OnDocumentTitleTemplateChanged(DependencyPropertyChangedEventArgs e)
         {
         }
 
-        /// <summary>Coerces the <see cref="DocumentTitleTemplate"/> value.</summary>
+        /// <summary>
+        /// Coerces the <see cref="DocumentTitleTemplate"/> value.
+        /// </summary>
         private static object CoerceDocumentTitleTemplateValue(DependencyObject d, object? value)
         {
             if (value != null && d.GetValue(DocumentTitleTemplateSelectorProperty) != null)
@@ -734,11 +876,15 @@ namespace Mosaic.UI.Wpf.AvalonDock
             return value;
         }
 
-        /// <summary><see cref="DocumentTitleTemplateSelector"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="DocumentTitleTemplateSelector"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty DocumentTitleTemplateSelectorProperty = DependencyProperty.Register(nameof(DocumentTitleTemplateSelector), typeof(DataTemplateSelector), typeof(DockingManager),
                 new FrameworkPropertyMetadata(null, OnDocumentTitleTemplateSelectorChanged, CoerceDocumentTitleTemplateSelectorValue));
 
-        /// <summary>Gets or sets the <see cref="DataTemplateSelector"/> to use for displaying the <see cref="DataTemplate"/> of a document's title.</summary>
+        /// <summary>
+        /// Gets or sets the <see cref="DataTemplateSelector"/> to use for displaying the <see cref="DataTemplate"/> of a document's title.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets the DataTemplateSelector to use for displaying the DataTemplate of a document's title.")]
         [Category("Document")]
@@ -748,10 +894,14 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(DocumentTitleTemplateSelectorProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="DocumentTitleTemplateSelector"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="DocumentTitleTemplateSelector"/> property.
+        /// </summary>
         private static void OnDocumentTitleTemplateSelectorChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((DockingManager)d).OnDocumentTitleTemplateSelectorChanged(e);
 
-        /// <summary>Provides derived classes an opportunity to handle changes to the <see cref="DocumentTitleTemplateSelector"/> property.</summary>
+        /// <summary>
+        /// Provides derived classes an opportunity to handle changes to the <see cref="DocumentTitleTemplateSelector"/> property.
+        /// </summary>
         /// <param name="e">The event data for the property change.</param>
         protected void OnDocumentTitleTemplateSelectorChanged(DependencyPropertyChangedEventArgs e)
         {
@@ -761,14 +911,20 @@ namespace Mosaic.UI.Wpf.AvalonDock
             }
         }
 
-        /// <summary>Coerces the <see cref="DocumentTitleTemplateSelector"/> value.</summary>
+        /// <summary>
+        /// Coerces the <see cref="DocumentTitleTemplateSelector"/> value.
+        /// </summary>
         private static object CoerceDocumentTitleTemplateSelectorValue(DependencyObject d, object value) => value;
 
-        /// <summary><see cref="AnchorableTitleTemplate"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="AnchorableTitleTemplate"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty AnchorableTitleTemplateProperty = DependencyProperty.Register(nameof(AnchorableTitleTemplate), typeof(DataTemplate), typeof(DockingManager),
                 new FrameworkPropertyMetadata(null, OnAnchorableTitleTemplateChanged, CoerceAnchorableTitleTemplateValue));
 
-        /// <summary>Gets or sets the <see cref="DataTemplate"/> to use for the title of an anchorable.</summary>
+        /// <summary>
+        /// Gets or sets the <see cref="DataTemplate"/> to use for the title of an anchorable.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets the DataTemplate to use for the title of an anchorable.")]
         [Category("Anchorable")]
@@ -778,16 +934,22 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(AnchorableTitleTemplateProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="AnchorableTitleTemplate"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="AnchorableTitleTemplate"/> property.
+        /// </summary>
         private static void OnAnchorableTitleTemplateChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((DockingManager)d).OnAnchorableTitleTemplateChanged(e);
 
-        /// <summary>Provides derived classes an opportunity to handle changes to the <see cref="AnchorableTitleTemplate"/> property.</summary>
+        /// <summary>
+        /// Provides derived classes an opportunity to handle changes to the <see cref="AnchorableTitleTemplate"/> property.
+        /// </summary>
         /// <param name="e">The event data for the property change.</param>
         protected void OnAnchorableTitleTemplateChanged(DependencyPropertyChangedEventArgs e)
         {
         }
 
-        /// <summary>Coerces the <see cref="AnchorableTitleTemplate"/> value.</summary>
+        /// <summary>
+        /// Coerces the <see cref="AnchorableTitleTemplate"/> value.
+        /// </summary>
         private static object? CoerceAnchorableTitleTemplateValue(DependencyObject d, object? value)
         {
             if (value != null && d.GetValue(AnchorableTitleTemplateSelectorProperty) != null)
@@ -798,11 +960,15 @@ namespace Mosaic.UI.Wpf.AvalonDock
             return value;
         }
 
-        /// <summary><see cref="AnchorableTitleTemplateSelector"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="AnchorableTitleTemplateSelector"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty AnchorableTitleTemplateSelectorProperty = DependencyProperty.Register(nameof(AnchorableTitleTemplateSelector), typeof(DataTemplateSelector), typeof(DockingManager),
                 new FrameworkPropertyMetadata(null, OnAnchorableTitleTemplateSelectorChanged));
 
-        /// <summary>Gets or sets the <see cref="DataTemplateSelector"/> to use when selecting a <see cref="DataTemplate"/> for the title of an anchorable.</summary>
+        /// <summary>
+        /// Gets or sets the <see cref="DataTemplateSelector"/> to use when selecting a <see cref="DataTemplate"/> for the title of an anchorable.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets the DataTemplateSelector to use when selecting a DataTemplate for the title of an anchorable.")]
         [Category("Anchorable")]
@@ -812,10 +978,14 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(AnchorableTitleTemplateSelectorProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="AnchorableTitleTemplateSelector"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="AnchorableTitleTemplateSelector"/> property.
+        /// </summary>
         private static void OnAnchorableTitleTemplateSelectorChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((DockingManager)d).OnAnchorableTitleTemplateSelectorChanged(e);
 
-        /// <summary>Provides derived classes an opportunity to handle changes to the <see cref="AnchorableTitleTemplateSelector"/> property.</summary>
+        /// <summary>
+        /// Provides derived classes an opportunity to handle changes to the <see cref="AnchorableTitleTemplateSelector"/> property.
+        /// </summary>
         /// <param name="e">The event data for the property change.</param>
         protected void OnAnchorableTitleTemplateSelectorChanged(DependencyPropertyChangedEventArgs e)
         {
@@ -825,11 +995,15 @@ namespace Mosaic.UI.Wpf.AvalonDock
             }
         }
 
-        /// <summary><see cref="AnchorableHeaderTemplate"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="AnchorableHeaderTemplate"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty AnchorableHeaderTemplateProperty = DependencyProperty.Register(nameof(AnchorableHeaderTemplate), typeof(DataTemplate), typeof(DockingManager),
                 new FrameworkPropertyMetadata(null, OnAnchorableHeaderTemplateChanged, CoerceAnchorableHeaderTemplateValue));
 
-        /// <summary>Gets or sets the <see cref="DataTemplate"/> to use for a header of an anchorable.</summary>
+        /// <summary>
+        /// Gets or sets the <see cref="DataTemplate"/> to use for a header of an anchorable.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets the DataTemplate to use for a header of an anchorable")]
         [Category("Anchorable")]
@@ -839,16 +1013,22 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(AnchorableHeaderTemplateProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="AnchorableHeaderTemplate"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="AnchorableHeaderTemplate"/> property.
+        /// </summary>
         private static void OnAnchorableHeaderTemplateChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((DockingManager)d).OnAnchorableHeaderTemplateChanged(e);
 
-        /// <summary>Provides derived classes an opportunity to handle changes to the <see cref="AnchorableHeaderTemplate"/> property.</summary>
+        /// <summary>
+        /// Provides derived classes an opportunity to handle changes to the <see cref="AnchorableHeaderTemplate"/> property.
+        /// </summary>
         /// <param name="e">The event data for the property change.</param>
         protected void OnAnchorableHeaderTemplateChanged(DependencyPropertyChangedEventArgs e)
         {
         }
 
-        /// <summary>Coerces the <see cref="AnchorableHeaderTemplate"/> value.</summary>
+        /// <summary>
+        /// Coerces the <see cref="AnchorableHeaderTemplate"/> value.
+        /// </summary>
         private static object CoerceAnchorableHeaderTemplateValue(DependencyObject d, object? value)
         {
             if (value != null && d.GetValue(AnchorableHeaderTemplateSelectorProperty) != null)
@@ -859,11 +1039,15 @@ namespace Mosaic.UI.Wpf.AvalonDock
             return value;
         }
 
-        /// <summary><see cref="AnchorableHeaderTemplateSelector"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="AnchorableHeaderTemplateSelector"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty AnchorableHeaderTemplateSelectorProperty = DependencyProperty.Register(nameof(AnchorableHeaderTemplateSelector), typeof(DataTemplateSelector), typeof(DockingManager),
                 new FrameworkPropertyMetadata(null, OnAnchorableHeaderTemplateSelectorChanged));
 
-        /// <summary>Gets or sets the <see cref="DataTemplateSelector"/> to use for selecting the <see cref="DataTemplate"/> for the header of an anchorable.</summary>
+        /// <summary>
+        /// Gets or sets the <see cref="DataTemplateSelector"/> to use for selecting the <see cref="DataTemplate"/> for the header of an anchorable.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets the DataTemplateSelector to use for selecting the DataTemplate for the header of an anchorable.")]
         [Category("Anchorable")]
@@ -873,10 +1057,14 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(AnchorableHeaderTemplateSelectorProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="AnchorableHeaderTemplateSelector"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="AnchorableHeaderTemplateSelector"/> property.
+        /// </summary>
         private static void OnAnchorableHeaderTemplateSelectorChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((DockingManager)d).OnAnchorableHeaderTemplateSelectorChanged(e);
 
-        /// <summary>Provides derived classes an opportunity to handle changes to the <see cref="AnchorableHeaderTemplateSelector"/> property.</summary>
+        /// <summary>
+        /// Provides derived classes an opportunity to handle changes to the <see cref="AnchorableHeaderTemplateSelector"/> property.
+        /// </summary>
         /// <param name="e">The event data for the property change.</param>
         protected void OnAnchorableHeaderTemplateSelectorChanged(DependencyPropertyChangedEventArgs e)
         {
@@ -886,11 +1074,15 @@ namespace Mosaic.UI.Wpf.AvalonDock
             }
         }
 
-        /// <summary><see cref="LayoutRootPanel"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="LayoutRootPanel"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty LayoutRootPanelProperty = DependencyProperty.Register(nameof(LayoutRootPanel), typeof(LayoutPanelControl), typeof(DockingManager),
                 new FrameworkPropertyMetadata(null, OnLayoutRootPanelChanged));
 
-        /// <summary>Gets or sets the layout <see cref="LayoutPanelControl"/> which is attached to the Layout.Root property.</summary>
+        /// <summary>
+        /// Gets or sets the layout <see cref="LayoutPanelControl"/> which is attached to the Layout.Root property.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets the layout LayoutPanelControl which is attached to the Layout.Root property.")]
         [Category("Layout")]
@@ -900,10 +1092,14 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(LayoutRootPanelProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="LayoutRootPanel"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="LayoutRootPanel"/> property.
+        /// </summary>
         private static void OnLayoutRootPanelChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((DockingManager)d).OnLayoutRootPanelChanged(e);
 
-        /// <summary>Provides derived classes an opportunity to handle changes to the <see cref="LayoutRootPanel"/> property.</summary>
+        /// <summary>
+        /// Provides derived classes an opportunity to handle changes to the <see cref="LayoutRootPanel"/> property.
+        /// </summary>
         /// <param name="e">The event data for the property change.</param>
         protected void OnLayoutRootPanelChanged(DependencyPropertyChangedEventArgs e)
         {
@@ -918,11 +1114,15 @@ namespace Mosaic.UI.Wpf.AvalonDock
             }
         }
 
-        /// <summary><see cref="RightSidePanel"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="RightSidePanel"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty RightSidePanelProperty = DependencyProperty.Register(nameof(RightSidePanel), typeof(LayoutAnchorSideControl), typeof(DockingManager),
                 new FrameworkPropertyMetadata(null, OnRightSidePanelChanged));
 
-        /// <summary>Gets or sets the <see cref="LayoutAnchorSideControl"/> that is displayed as right side panel control.</summary>
+        /// <summary>
+        /// Gets or sets the <see cref="LayoutAnchorSideControl"/> that is displayed as right side panel control.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets the LayoutAnchorSideControl that is displayed as right side panel control.")]
         [Category("Side Panel")]
@@ -932,10 +1132,14 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(RightSidePanelProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="RightSidePanel"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="RightSidePanel"/> property.
+        /// </summary>
         private static void OnRightSidePanelChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((DockingManager)d).OnRightSidePanelChanged(e);
 
-        /// <summary>Provides derived classes an opportunity to handle changes to the <see cref="RightSidePanel"/> property.</summary>
+        /// <summary>
+        /// Provides derived classes an opportunity to handle changes to the <see cref="RightSidePanel"/> property.
+        /// </summary>
         /// <param name="e">The event data for the property change.</param>
         protected void OnRightSidePanelChanged(DependencyPropertyChangedEventArgs e)
         {
@@ -950,11 +1154,15 @@ namespace Mosaic.UI.Wpf.AvalonDock
             }
         }
 
-        /// <summary><see cref="LeftSidePanel"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="LeftSidePanel"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty LeftSidePanelProperty = DependencyProperty.Register(nameof(LeftSidePanel), typeof(LayoutAnchorSideControl), typeof(DockingManager),
                 new FrameworkPropertyMetadata(null, OnLeftSidePanelChanged));
 
-        /// <summary>Gets or sets the <see cref="LayoutAnchorSideControl"/> that is displayed as left side panel control.</summary>
+        /// <summary>
+        /// Gets or sets the <see cref="LayoutAnchorSideControl"/> that is displayed as left side panel control.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets the LayoutAnchorSideControl that is displayed as left side panel control.")]
         [Category("Side Panel")]
@@ -964,10 +1172,14 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(LeftSidePanelProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="LeftSidePanel"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="LeftSidePanel"/> property.
+        /// </summary>
         private static void OnLeftSidePanelChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((DockingManager)d).OnLeftSidePanelChanged(e);
 
-        /// <summary>Provides derived classes an opportunity to handle changes to the <see cref="LeftSidePanel"/> property.</summary>
+        /// <summary>
+        /// Provides derived classes an opportunity to handle changes to the <see cref="LeftSidePanel"/> property.
+        /// </summary>
         /// <param name="e">The event data for the property change.</param>
         protected void OnLeftSidePanelChanged(DependencyPropertyChangedEventArgs e)
         {
@@ -982,11 +1194,15 @@ namespace Mosaic.UI.Wpf.AvalonDock
             }
         }
 
-        /// <summary><see cref="TopSidePanel"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="TopSidePanel"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty TopSidePanelProperty = DependencyProperty.Register(nameof(TopSidePanel), typeof(LayoutAnchorSideControl), typeof(DockingManager),
                 new FrameworkPropertyMetadata(null, OnTopSidePanelChanged));
 
-        /// <summary>Gets or sets the <see cref="LayoutAnchorSideControl"/> that is displayed as top side panel control.</summary>
+        /// <summary>
+        /// Gets or sets the <see cref="LayoutAnchorSideControl"/> that is displayed as top side panel control.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets the LayoutAnchorSideControl that is displayed as top side panel control.")]
         [Category("Side Panel")]
@@ -996,10 +1212,14 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(TopSidePanelProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="TopSidePanel"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="TopSidePanel"/> property.
+        /// </summary>
         private static void OnTopSidePanelChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((DockingManager)d).OnTopSidePanelChanged(e);
 
-        /// <summary>Provides derived classes an opportunity to handle changes to the <see cref="TopSidePanel"/> property.</summary>
+        /// <summary>
+        /// Provides derived classes an opportunity to handle changes to the <see cref="TopSidePanel"/> property.
+        /// </summary>
         /// <param name="e">The event data for the property change.</param>
         protected void OnTopSidePanelChanged(DependencyPropertyChangedEventArgs e)
         {
@@ -1014,11 +1234,15 @@ namespace Mosaic.UI.Wpf.AvalonDock
             }
         }
 
-        /// <summary><see cref="BottomSidePanel"/> dependency property. </summary>
+        /// <summary>
+        /// <see cref="BottomSidePanel"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty BottomSidePanelProperty = DependencyProperty.Register(nameof(BottomSidePanel), typeof(LayoutAnchorSideControl), typeof(DockingManager),
                 new FrameworkPropertyMetadata(null, OnBottomSidePanelChanged));
 
-        /// <summary>Gets or sets the <see cref="LayoutAnchorSideControl"/> that is displayed as bottom side panel control.</summary>
+        /// <summary>
+        /// Gets or sets the <see cref="LayoutAnchorSideControl"/> that is displayed as bottom side panel control.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets the LayoutAnchorSideControl that is displayed as bottom side panel control.")]
         [Category("Side Panel")]
@@ -1028,10 +1252,14 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(BottomSidePanelProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="BottomSidePanel"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="BottomSidePanel"/> property.
+        /// </summary>
         private static void OnBottomSidePanelChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((DockingManager)d).OnBottomSidePanelChanged(e);
 
-        /// <summary>Provides derived classes an opportunity to handle changes to the <see cref="BottomSidePanel"/> property.</summary>
+        /// <summary>
+        /// Provides derived classes an opportunity to handle changes to the <see cref="BottomSidePanel"/> property.
+        /// </summary>
         /// <param name="e">The event data for the property change.</param>
         protected void OnBottomSidePanelChanged(DependencyPropertyChangedEventArgs e)
         {
@@ -1046,14 +1274,20 @@ namespace Mosaic.UI.Wpf.AvalonDock
             }
         }
 
-        /// <summary><see cref="AutoHideWindow"/> Read-Only dependency property.</summary>
+        /// <summary>
+        /// <see cref="AutoHideWindow"/> Read-Only dependency property.
+        /// </summary>
         private static readonly DependencyPropertyKey AutoHideWindowPropertyKey = DependencyProperty.RegisterReadOnly(nameof(AutoHideWindow), typeof(LayoutAutoHideWindowControl), typeof(DockingManager),
                 new FrameworkPropertyMetadata(null, OnAutoHideWindowChanged));
 
-        /// <summary><see cref="AutoHideWindow"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="AutoHideWindow"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty AutoHideWindowProperty = AutoHideWindowPropertyKey.DependencyProperty;
 
-        /// <summary>Gets the <see cref="LayoutAutoHideWindowControl"/> that is currently shown as autohide window.</summary>
+        /// <summary>
+        /// Gets the <see cref="LayoutAutoHideWindowControl"/> that is currently shown as autohide window.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets the LayoutAutoHideWindowControl that is currently shown as autohide window.")]
         [Category("AutoHideWindow")]
@@ -1066,10 +1300,14 @@ namespace Mosaic.UI.Wpf.AvalonDock
         /// <param name="value">The new value for the property.</param>
         protected void SetAutoHideWindow(LayoutAutoHideWindowControl value) => SetValue(AutoHideWindowPropertyKey, value);
 
-        /// <summary>Handles changes to the <see cref="AutoHideWindow"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="AutoHideWindow"/> property.
+        /// </summary>
         private static void OnAutoHideWindowChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((DockingManager)d).OnAutoHideWindowChanged(e);
 
-        /// <summary>Provides derived classes an opportunity to handle changes to the <see cref="AutoHideWindow"/> property.</summary>
+        /// <summary>
+        /// Provides derived classes an opportunity to handle changes to the <see cref="AutoHideWindow"/> property.
+        /// </summary>
         /// <param name="e">The event data for the property change.</param>
         protected void OnAutoHideWindowChanged(DependencyPropertyChangedEventArgs e)
         {
@@ -1112,17 +1350,23 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(AutoHideDelayProperty, value);
         }
 
-        /// <summary>Gets all <see cref="LayoutFloatingWindowControl"/> instances managed by this framework.</summary>
+        /// <summary>
+        /// Gets all <see cref="LayoutFloatingWindowControl"/> instances managed by this framework.
+        /// </summary>
         [Bindable(false)]
         [Description("Enumerates all LayoutFloatingWindowControls managed by this framework.")]
         [Category("FloatingWindow")]
         public IEnumerable<LayoutFloatingWindowControl> FloatingWindows => _fwList;
 
-        /// <summary><see cref="LayoutItemTemplate"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="LayoutItemTemplate"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty LayoutItemTemplateProperty = DependencyProperty.Register(nameof(LayoutItemTemplate), typeof(DataTemplate), typeof(DockingManager),
                 new FrameworkPropertyMetadata(null, OnLayoutItemTemplateChanged));
 
-        /// <summary>Gets or sets the <see cref="DataTemplate"/> used to render anchorable and document content.</summary>
+        /// <summary>
+        /// Gets or sets the <see cref="DataTemplate"/> used to render anchorable and document content.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets the DataTemplate used to render anchorable and document content.")]
         [Category("Layout")]
@@ -1132,20 +1376,28 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(LayoutItemTemplateProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="LayoutItemTemplate"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="LayoutItemTemplate"/> property.
+        /// </summary>
         private static void OnLayoutItemTemplateChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((DockingManager)d).OnLayoutItemTemplateChanged(e);
 
-        /// <summary>Provides derived classes an opportunity to handle changes to the <see cref="LayoutItemTemplate"/> property.</summary>
+        /// <summary>
+        /// Provides derived classes an opportunity to handle changes to the <see cref="LayoutItemTemplate"/> property.
+        /// </summary>
         /// <param name="e">The event data for the property change.</param>
         protected void OnLayoutItemTemplateChanged(DependencyPropertyChangedEventArgs e)
         {
         }
 
-        /// <summary><see cref="LayoutItemTemplateSelector"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="LayoutItemTemplateSelector"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty LayoutItemTemplateSelectorProperty = DependencyProperty.Register(nameof(LayoutItemTemplateSelector), typeof(DataTemplateSelector), typeof(DockingManager),
                 new FrameworkPropertyMetadata(null, OnLayoutItemTemplateSelectorChanged));
 
-        /// <summary>Gets or sets the <see cref="DataTemplateSelector"/> to select a <see cref="DataTemplate"/> of an anchorable.</summary>
+        /// <summary>
+        /// Gets or sets the <see cref="DataTemplateSelector"/> to select a <see cref="DataTemplate"/> of an anchorable.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets the DataTemplateSelector to select a DataTemplate of an anchorable.")]
         [Category("Layout")]
@@ -1155,20 +1407,28 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(LayoutItemTemplateSelectorProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="LayoutItemTemplateSelector"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="LayoutItemTemplateSelector"/> property.
+        /// </summary>
         private static void OnLayoutItemTemplateSelectorChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((DockingManager)d).OnLayoutItemTemplateSelectorChanged(e);
 
-        /// <summary>Provides derived classes an opportunity to handle changes to the <see cref="LayoutItemTemplateSelector"/> property.</summary>
+        /// <summary>
+        /// Provides derived classes an opportunity to handle changes to the <see cref="LayoutItemTemplateSelector"/> property.
+        /// </summary>
         /// <param name="e">The event data for the property change.</param>
         protected void OnLayoutItemTemplateSelectorChanged(DependencyPropertyChangedEventArgs e)
         {
         }
 
-        /// <summary><see cref="DocumentsSource"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="DocumentsSource"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty DocumentsSourceProperty = DependencyProperty.Register(nameof(DocumentsSource), typeof(IEnumerable), typeof(DockingManager),
                 new FrameworkPropertyMetadata(null, OnDocumentsSourceChanged));
 
-        /// <summary>Gets or sets the source collection of <see cref="LayoutDocument"/> objects.</summary>
+        /// <summary>
+        /// Gets or sets the source collection of <see cref="LayoutDocument"/> objects.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets the source collection of LayoutDocument objects.")]
         [Category("Document")]
@@ -1178,10 +1438,14 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(DocumentsSourceProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="DocumentsSource"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="DocumentsSource"/> property.
+        /// </summary>
         private static void OnDocumentsSourceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((DockingManager)d).OnDocumentsSourceChanged(e);
 
-        /// <summary>Provides derived classes an opportunity to handle changes to the <see cref="DocumentsSource"/> property.</summary>
+        /// <summary>
+        /// Provides derived classes an opportunity to handle changes to the <see cref="DocumentsSource"/> property.
+        /// </summary>
         /// <param name="e">The event data for the property change.</param>
         protected void OnDocumentsSourceChanged(DependencyPropertyChangedEventArgs e)
         {
@@ -1189,11 +1453,15 @@ namespace Mosaic.UI.Wpf.AvalonDock
             AttachDocumentsSource(Layout, e.NewValue as IEnumerable);
         }
 
-        /// <summary><see cref="DocumentContextMenu"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="DocumentContextMenu"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty DocumentContextMenuProperty = DependencyProperty.Register(nameof(DocumentContextMenu), typeof(ContextMenu), typeof(DockingManager),
                 new FrameworkPropertyMetadata(null, OnContextMenuPropertyChanged));
 
-        /// <summary>Gets or sets the <see cref="ContextMenu"/> to show for a document.</summary>
+        /// <summary>
+        /// Gets or sets the <see cref="ContextMenu"/> to show for a document.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets the ContextMenu to show for a document.")]
         [Category("Document")]
@@ -1203,11 +1471,15 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(DocumentContextMenuProperty, value);
         }
 
-        /// <summary><see cref="AnchorablesSource"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="AnchorablesSource"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty AnchorablesSourceProperty = DependencyProperty.Register(nameof(AnchorablesSource), typeof(IEnumerable), typeof(DockingManager),
                 new FrameworkPropertyMetadata(null, OnAnchorablesSourceChanged));
 
-        /// <summary>Gets or sets the source collection for all <see cref="LayoutAnchorable"/> objects managed in this framework.</summary>
+        /// <summary>
+        /// Gets or sets the source collection for all <see cref="LayoutAnchorable"/> objects managed in this framework.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets the source collection for all LayoutAnchorable objects managed in this framework.")]
         [Category("Anchorable")]
@@ -1217,10 +1489,14 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(AnchorablesSourceProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="AnchorablesSource"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="AnchorablesSource"/> property.
+        /// </summary>
         private static void OnAnchorablesSourceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((DockingManager)d).OnAnchorablesSourceChanged(e);
 
-        /// <summary>Provides derived classes an opportunity to handle changes to the <see cref="AnchorablesSource"/> property.</summary>
+        /// <summary>
+        /// Provides derived classes an opportunity to handle changes to the <see cref="AnchorablesSource"/> property.
+        /// </summary>
         /// <param name="e">The event data for the property change.</param>
         protected void OnAnchorablesSourceChanged(DependencyPropertyChangedEventArgs e)
         {
@@ -1228,11 +1504,15 @@ namespace Mosaic.UI.Wpf.AvalonDock
             AttachAnchorablesSource(Layout, e.NewValue as IEnumerable);
         }
 
-        /// <summary><see cref="ActiveContent"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="ActiveContent"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty ActiveContentProperty = DependencyProperty.Register(nameof(ActiveContent), typeof(object), typeof(DockingManager),
                 new FrameworkPropertyMetadata(null, OnActiveContentChanged));
 
-        /// <summary>Gets or sets the content that is currently active (document,anchoreable, or null).</summary>
+        /// <summary>
+        /// Gets or sets the content that is currently active (document,anchoreable, or null).
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets the content that is currently active (document,anchoreable, or null).")]
         [Category("Other")]
@@ -1242,22 +1522,30 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(ActiveContentProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="ActiveContent"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="ActiveContent"/> property.
+        /// </summary>
         private static void OnActiveContentChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             ((DockingManager)d).InternalSetActiveContent(e.NewValue);
             ((DockingManager)d).OnActiveContentChanged(e);
         }
 
-        /// <summary>Provides derived classes an opportunity to handle changes to the <see cref="ActiveContent"/> property.</summary>
+        /// <summary>
+        /// Provides derived classes an opportunity to handle changes to the <see cref="ActiveContent"/> property.
+        /// </summary>
         /// <param name="e">The event data for the property change.</param>
         protected void OnActiveContentChanged(DependencyPropertyChangedEventArgs e) => ActiveContentChanged?.Invoke(this, EventArgs.Empty);
 
-        /// <summary><see cref="AnchorableContextMenu"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="AnchorableContextMenu"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty AnchorableContextMenuProperty = DependencyProperty.Register(nameof(AnchorableContextMenu), typeof(ContextMenu), typeof(DockingManager),
                 new FrameworkPropertyMetadata(null, OnContextMenuPropertyChanged));
 
-        /// <summary>Gets or sets the <see cref="ContextMenu"/> to show on an anchorable.</summary>
+        /// <summary>
+        /// Gets or sets the <see cref="ContextMenu"/> to show on an anchorable.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets the ContextMenu to show on an anchorable.")]
         [Category("Anchorable")]
@@ -1267,11 +1555,15 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(AnchorableContextMenuProperty, value);
         }
 
-        /// <summary><see cref="AllowAnchorDoubleClickDock"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="AllowAnchorDoubleClickDock"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty AllowAnchorDoubleClickDockProperty = DependencyProperty.Register(nameof(AllowAnchorDoubleClickDock), typeof(bool), typeof(DockingManager),
                 new FrameworkPropertyMetadata(false));
 
-        /// <summary>Gets or sets a value indicating whether double-clicking an auto-hide anchor tab toggles the docked (pinned) state.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether double-clicking an auto-hide anchor tab toggles the docked (pinned) state.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets a value indicating whether double-clicking an auto-hide anchor tab toggles the docked (pinned) state.")]
         [Category("Anchor")]
@@ -1281,11 +1573,15 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(AllowAnchorDoubleClickDockProperty, value);
         }
 
-        /// <summary><see cref="AllowAnchorRightClickContextMenu"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="AllowAnchorRightClickContextMenu"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty AllowAnchorRightClickContextMenuProperty = DependencyProperty.Register(nameof(AllowAnchorRightClickContextMenu), typeof(bool), typeof(DockingManager),
                 new FrameworkPropertyMetadata(false));
 
-        /// <summary>Gets or sets a value indicating whether right-clicking an auto-hide anchor tab shows the anchorable context menu.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether right-clicking an auto-hide anchor tab shows the anchorable context menu.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets a value indicating whether right-clicking an auto-hide anchor tab shows the anchorable context menu.")]
         [Category("Anchor")]
@@ -1295,11 +1591,15 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(AllowAnchorRightClickContextMenuProperty, value);
         }
 
-        /// <summary><see cref="Theme"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="Theme"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty ThemeProperty = DependencyProperty.Register(nameof(Theme), typeof(Theme), typeof(DockingManager),
                 new FrameworkPropertyMetadata(null, OnThemeChanged));
 
-        /// <summary>Gets or sets the <see cref="Theme"/> to be used for the controls in this framework.</summary>
+        /// <summary>
+        /// Gets or sets the <see cref="Theme"/> to be used for the controls in this framework.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets the Theme to be used for the controls in this framework.")]
         [Category("Other")]
@@ -1309,10 +1609,14 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(ThemeProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="Theme"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="Theme"/> property.
+        /// </summary>
         private static void OnThemeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((DockingManager)d).OnThemeChanged(e);
 
-        /// <summary>Provides derived classes an opportunity to handle changes to the <see cref="Theme"/> property.</summary>
+        /// <summary>
+        /// Provides derived classes an opportunity to handle changes to the <see cref="Theme"/> property.
+        /// </summary>
         /// <param name="e">The event data for the property change.</param>
         protected virtual void OnThemeChanged(DependencyPropertyChangedEventArgs e)
         {
@@ -1368,11 +1672,15 @@ namespace Mosaic.UI.Wpf.AvalonDock
             _overlayWindow?.UpdateThemeResources();
         }
 
-        /// <summary><see cref="GridSplitterWidth"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="GridSplitterWidth"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty GridSplitterWidthProperty = DependencyProperty.Register(nameof(GridSplitterWidth), typeof(double), typeof(DockingManager),
                 new FrameworkPropertyMetadata(6.0));
 
-        /// <summary>Gets or sets the width of a grid splitter.</summary>
+        /// <summary>
+        /// Gets or sets the width of a grid splitter.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets the width of a grid splitter")]
         [Category("Other")]
@@ -1382,11 +1690,15 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(GridSplitterWidthProperty, value);
         }
 
-        /// <summary><see cref="GridSplitterHeight"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="GridSplitterHeight"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty GridSplitterHeightProperty = DependencyProperty.Register(nameof(GridSplitterHeight), typeof(double), typeof(DockingManager),
                 new FrameworkPropertyMetadata(6.0));
 
-        /// <summary>Gets or sets the height of a grid splitter.</summary>
+        /// <summary>
+        /// Gets or sets the height of a grid splitter.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets the height of a grid splitter")]
         [Category("Other")]
@@ -1428,11 +1740,15 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(GridSplitterHorizontalStyleProperty, value);
         }
 
-        /// <summary><see cref="DocumentPaneMenuItemHeaderTemplate"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="DocumentPaneMenuItemHeaderTemplate"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty DocumentPaneMenuItemHeaderTemplateProperty = DependencyProperty.Register(nameof(DocumentPaneMenuItemHeaderTemplate), typeof(DataTemplate), typeof(DockingManager),
                 new FrameworkPropertyMetadata(null, OnDocumentPaneMenuItemHeaderTemplateChanged, CoerceDocumentPaneMenuItemHeaderTemplateValue));
 
-        /// <summary>Gets or sets the <see cref="DataTemplate"/> for the header to display menu dropdown items on a document pane.</summary>
+        /// <summary>
+        /// Gets or sets the <see cref="DataTemplate"/> for the header to display menu dropdown items on a document pane.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets the DataTemplate for the header to display menu dropdown items on a document pane.")]
         [Category("Other")]
@@ -1442,16 +1758,22 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(DocumentPaneMenuItemHeaderTemplateProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="DocumentPaneMenuItemHeaderTemplate"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="DocumentPaneMenuItemHeaderTemplate"/> property.
+        /// </summary>
         private static void OnDocumentPaneMenuItemHeaderTemplateChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((DockingManager)d).OnDocumentPaneMenuItemHeaderTemplateChanged(e);
 
-        /// <summary>Provides derived classes an opportunity to handle changes to the <see cref="DocumentPaneMenuItemHeaderTemplate"/> property.</summary>
+        /// <summary>
+        /// Provides derived classes an opportunity to handle changes to the <see cref="DocumentPaneMenuItemHeaderTemplate"/> property.
+        /// </summary>
         /// <param name="e">The event data for the property change.</param>
         protected void OnDocumentPaneMenuItemHeaderTemplateChanged(DependencyPropertyChangedEventArgs e)
         {
         }
 
-        /// <summary>Coerces the <see cref="DocumentPaneMenuItemHeaderTemplate"/> value.</summary>
+        /// <summary>
+        /// Coerces the <see cref="DocumentPaneMenuItemHeaderTemplate"/> value.
+        /// </summary>
         private static object CoerceDocumentPaneMenuItemHeaderTemplateValue(DependencyObject d, object? value)
         {
             if (value != null && d.GetValue(DocumentPaneMenuItemHeaderTemplateSelectorProperty) != null)
@@ -1462,11 +1784,15 @@ namespace Mosaic.UI.Wpf.AvalonDock
             return value ?? d.GetValue(DocumentHeaderTemplateProperty);
         }
 
-        /// <summary><see cref="DocumentPaneMenuItemHeaderTemplateSelector"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="DocumentPaneMenuItemHeaderTemplateSelector"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty DocumentPaneMenuItemHeaderTemplateSelectorProperty = DependencyProperty.Register(nameof(DocumentPaneMenuItemHeaderTemplateSelector), typeof(DataTemplateSelector), typeof(DockingManager),
                 new FrameworkPropertyMetadata(null, OnDocumentPaneMenuItemHeaderTemplateSelectorChanged, CoerceDocumentPaneMenuItemHeaderTemplateSelectorValue));
 
-        /// <summary>Gets or sets the <see cref="DataTemplateSelector"/> to select a <see cref="DataTemplate"/> for the menu items shown when user selects the <see cref="LayoutDocumentPaneControl"/> context menu switch.</summary>
+        /// <summary>
+        /// Gets or sets the <see cref="DataTemplateSelector"/> to select a <see cref="DataTemplate"/> for the menu items shown when user selects the <see cref="LayoutDocumentPaneControl"/> context menu switch.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets the DataTemplateSelector to select a DataTemplate for the menu items shown when user selects the LayoutDocumentPaneControl context menu switch.")]
         [Category("Document")]
@@ -1476,10 +1802,14 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(DocumentPaneMenuItemHeaderTemplateSelectorProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="DocumentPaneMenuItemHeaderTemplateSelector"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="DocumentPaneMenuItemHeaderTemplateSelector"/> property.
+        /// </summary>
         private static void OnDocumentPaneMenuItemHeaderTemplateSelectorChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((DockingManager)d).OnDocumentPaneMenuItemHeaderTemplateSelectorChanged(e);
 
-        /// <summary>Provides derived classes an opportunity to handle changes to the <see cref="DocumentPaneMenuItemHeaderTemplateSelector"/> property.</summary>
+        /// <summary>
+        /// Provides derived classes an opportunity to handle changes to the <see cref="DocumentPaneMenuItemHeaderTemplateSelector"/> property.
+        /// </summary>
         /// <param name="e">The event data for the property change.</param>
         protected void OnDocumentPaneMenuItemHeaderTemplateSelectorChanged(DependencyPropertyChangedEventArgs e)
         {
@@ -1489,14 +1819,20 @@ namespace Mosaic.UI.Wpf.AvalonDock
             }
         }
 
-        /// <summary>Coerces the <see cref="DocumentPaneMenuItemHeaderTemplateSelector"/> value.</summary>
+        /// <summary>
+        /// Coerces the <see cref="DocumentPaneMenuItemHeaderTemplateSelector"/> value.
+        /// </summary>
         private static object CoerceDocumentPaneMenuItemHeaderTemplateSelectorValue(DependencyObject d, object value) => value;
 
-        /// <summary><see cref="IconContentTemplate"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="IconContentTemplate"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty IconContentTemplateProperty = DependencyProperty.Register(nameof(IconContentTemplate), typeof(DataTemplate), typeof(DockingManager),
                 new FrameworkPropertyMetadata((DataTemplate)null));
 
-        /// <summary>Gets or sets the <see cref="DataTemplate"/> to use on the icon extracted from the layout model.</summary>
+        /// <summary>
+        /// Gets or sets the <see cref="DataTemplate"/> to use on the icon extracted from the layout model.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets the DataTemplate to use on the icon extracted from the layout model.")]
         [Category("Other")]
@@ -1506,11 +1842,15 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(IconContentTemplateProperty, value);
         }
 
-        /// <summary><see cref="IconContentTemplateSelector"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="IconContentTemplateSelector"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty IconContentTemplateSelectorProperty = DependencyProperty.Register(nameof(IconContentTemplateSelector), typeof(DataTemplateSelector), typeof(DockingManager),
                 new FrameworkPropertyMetadata((DataTemplateSelector)null));
 
-        /// <summary>Gets or sets the <see cref="DataTemplateSelector"/> to select a <see cref="DataTemplate"/> for a content icon.</summary>
+        /// <summary>
+        /// Gets or sets the <see cref="DataTemplateSelector"/> to select a <see cref="DataTemplate"/> for a content icon.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets the DataTemplateSelector to select a DataTemplate for a content icon.")]
         [Category("Other")]
@@ -1520,11 +1860,15 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(IconContentTemplateSelectorProperty, value);
         }
 
-        /// <summary><see cref="LayoutItemContainerStyle"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="LayoutItemContainerStyle"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty LayoutItemContainerStyleProperty = DependencyProperty.Register(nameof(LayoutItemContainerStyle), typeof(Style), typeof(DockingManager),
                 new FrameworkPropertyMetadata(null, OnLayoutItemContainerStyleChanged));
 
-        /// <summary>Gets or sets the <see cref="Style"/> to apply to a <see cref="LayoutDocumentItem"/> object.</summary>
+        /// <summary>
+        /// Gets or sets the <see cref="Style"/> to apply to a <see cref="LayoutDocumentItem"/> object.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets the Style to apply to a LayoutDocumentItem object.")]
         [Category("Layout")]
@@ -1534,18 +1878,26 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(LayoutItemContainerStyleProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="LayoutItemContainerStyle"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="LayoutItemContainerStyle"/> property.
+        /// </summary>
         private static void OnLayoutItemContainerStyleChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((DockingManager)d).OnLayoutItemContainerStyleChanged(e);
 
-        /// <summary>Provides derived classes an opportunity to handle changes to the <see cref="LayoutItemContainerStyle"/> property.</summary>
+        /// <summary>
+        /// Provides derived classes an opportunity to handle changes to the <see cref="LayoutItemContainerStyle"/> property.
+        /// </summary>
         /// <param name="e">The event data for the property change.</param>
         protected void OnLayoutItemContainerStyleChanged(DependencyPropertyChangedEventArgs e) => ApplyStyleToLayoutItems();
 
-        /// <summary><see cref="LayoutItemContainerStyleSelector"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="LayoutItemContainerStyleSelector"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty LayoutItemContainerStyleSelectorProperty = DependencyProperty.Register(nameof(LayoutItemContainerStyleSelector), typeof(StyleSelector), typeof(DockingManager),
                 new FrameworkPropertyMetadata(null, OnLayoutItemContainerStyleSelectorChanged));
 
-        /// <summary>Gets or sets the <see cref="StyleSelector"/> to select the <see cref="Style"/> for a <see cref="LayoutDocumentItem"/>.</summary>
+        /// <summary>
+        /// Gets or sets the <see cref="StyleSelector"/> to select the <see cref="Style"/> for a <see cref="LayoutDocumentItem"/>.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets the StyleSelector to select the Style for a LayoutDocumentItem.")]
         [Category("Layout")]
@@ -1555,18 +1907,26 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(LayoutItemContainerStyleSelectorProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="LayoutItemContainerStyleSelector"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="LayoutItemContainerStyleSelector"/> property.
+        /// </summary>
         private static void OnLayoutItemContainerStyleSelectorChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((DockingManager)d).OnLayoutItemContainerStyleSelectorChanged(e);
 
-        /// <summary>Provides derived classes an opportunity to handle changes to the <see cref="LayoutItemContainerStyleSelector"/> property.</summary>
+        /// <summary>
+        /// Provides derived classes an opportunity to handle changes to the <see cref="LayoutItemContainerStyleSelector"/> property.
+        /// </summary>
         /// <param name="e">The event data for the property change.</param>
         protected void OnLayoutItemContainerStyleSelectorChanged(DependencyPropertyChangedEventArgs e) => ApplyStyleToLayoutItems();
 
-        /// <summary><see cref="ShowSystemMenu"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="ShowSystemMenu"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty ShowSystemMenuProperty = DependencyProperty.Register(nameof(ShowSystemMenu), typeof(bool), typeof(DockingManager),
                 new FrameworkPropertyMetadata(true));
 
-        /// <summary>Gets or sets a value indicating whether floating windows should show the system menu when a custom context menu is not defined.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether floating windows should show the system menu when a custom context menu is not defined.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets a value indicating whether floating windows should show the system menu when a custom context menu is not defined.")]
         [Category("FloatingWindow")]
@@ -1576,11 +1936,15 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(ShowSystemMenuProperty, value);
         }
 
-        /// <summary><see cref="AllowMixedOrientation"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="AllowMixedOrientation"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty AllowMixedOrientationProperty = DependencyProperty.Register(nameof(AllowMixedOrientation), typeof(bool), typeof(DockingManager),
                 new FrameworkPropertyMetadata(false));
 
-        /// <summary>Gets or sets a value indicating whether the DockingManager should allow mixed orientation for document panes.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether the DockingManager should allow mixed orientation for document panes.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets a value indicating whether the DockingManager should allow mixed orientation for document panes.")]
         [Category("Other")]
@@ -1590,13 +1954,17 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(AllowMixedOrientationProperty, value);
         }
 
-        /// <summary>Gets or sets a value indicating whether the <see cref="LayoutDocumentPaneControl"/> virtualizes its tabbed child controls.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether the <see cref="LayoutDocumentPaneControl"/> virtualizes its tabbed child controls.
+        /// </summary>
         [Bindable(false)]
         [Description("Gets or sets a value indicating whether the LayoutDocumentPaneControl is virtualizing its tabbed item child controls or not.")]
         [Category("Document")]
         public bool IsVirtualizingDocument { get; set; }
 
-        /// <summary>Gets or sets a value indicating whether the <see cref="LayoutAnchorablePaneControl"/> virtualizes its tabbed child controls.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether the <see cref="LayoutAnchorablePaneControl"/> virtualizes its tabbed child controls.
+        /// </summary>
         [Bindable(false)]
         [Description("Gets or sets a value indicating whether the LayoutAnchorablePaneControl is virtualizing its tabbed item child controls or not.")]
         [Category("Anchorable")]
@@ -1615,15 +1983,21 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(AutoWindowSizeWhenOpenedProperty, value);
         }
 
-        /// <summary><see cref="AutoWindowSizeWhenOpened"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="AutoWindowSizeWhenOpened"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty AutoWindowSizeWhenOpenedProperty =
             DependencyProperty.Register(nameof(AutoWindowSizeWhenOpened), typeof(bool), typeof(DockingManager), new PropertyMetadata(false));
 
-        /// <summary><see cref="AllowMovingFloatingWindowWithKeyboard"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="AllowMovingFloatingWindowWithKeyboard"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty AllowMovingFloatingWindowWithKeyboardProperty =
             DependencyProperty.Register(nameof(AllowMovingFloatingWindowWithKeyboard), typeof(bool), typeof(DockingManager), new PropertyMetadata(false));
 
-        /// <summary>Gets or sets a value indicating whether floating windows can be moved by using the arrow keys when focused.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether floating windows can be moved by using the arrow keys when focused.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets a value indicating whether floating windows can be moved using arrow keys when focused.")]
         [Category("FloatingWindow")]
@@ -1633,11 +2007,15 @@ namespace Mosaic.UI.Wpf.AvalonDock
             set => SetValue(AllowMovingFloatingWindowWithKeyboardProperty, value);
         }
 
-        /// <summary><see cref="ShowNavigator"/> dependency property.</summary>
+        /// <summary>
+        /// <see cref="ShowNavigator"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty ShowNavigatorProperty = DependencyProperty.Register(nameof(ShowNavigator), typeof(bool), typeof(DockingManager),
                 new FrameworkPropertyMetadata(true));
 
-        /// <summary>Gets or sets a value indicating whether the navigator window is shown when the user presses Control+Tab.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether the navigator window is shown when the user presses Control+Tab.
+        /// </summary>
         [Bindable(true)]
         [Description("Gets or sets a value indicating whether the navigator window should be shown when the user presses Control + Tab.")]
         [Category("FloatingWindow")]
@@ -1655,10 +2033,14 @@ namespace Mosaic.UI.Wpf.AvalonDock
         /// <inheritdoc/>
         protected override IEnumerator LogicalChildren => _logicalChildren.Select(ch => ch.GetValueOrDefault<object>()).GetEnumerator();
 
-        /// <summary>Gets the logical children enumerator for external access.</summary>
+        /// <summary>
+        /// Gets the logical children enumerator for external access.
+        /// </summary>
         public IEnumerator LogicalChildrenPublic => LogicalChildren;
 
-        /// <summary>Adds an element to the logical children collection maintained by the docking manager.</summary>
+        /// <summary>
+        /// Adds an element to the logical children collection maintained by the docking manager.
+        /// </summary>
         /// <param name="element">The element to add.</param>
         internal void InternalAddLogicalChild(object element)
         {
@@ -1675,7 +2057,9 @@ namespace Mosaic.UI.Wpf.AvalonDock
             AddLogicalChild(element);
         }
 
-        /// <summary>Removes an element from the logical children collection maintained by the docking manager.</summary>
+        /// <summary>
+        /// Removes an element from the logical children collection maintained by the docking manager.
+        /// </summary>
         /// <param name="element">The element to remove.</param>
         internal void InternalRemoveLogicalChild(object element)
         {
@@ -1855,7 +2239,9 @@ namespace Mosaic.UI.Wpf.AvalonDock
             }
         }
 
-        /// <summary>Return the LayoutItem wrapper for the content passed as argument.</summary>
+        /// <summary>
+        /// Return the LayoutItem wrapper for the content passed as argument.
+        /// </summary>
         /// <param name="content">LayoutContent to search</param>
         /// <returns>Either a <see cref="LayoutAnchorableItem"/> or <see cref="LayoutDocumentItem"/> which contains the <see cref="LayoutContent"/> passed as argument.</returns>
         public LayoutItem GetLayoutItemFromModel(LayoutContent content)
@@ -1863,7 +2249,9 @@ namespace Mosaic.UI.Wpf.AvalonDock
             return _layoutItems.FirstOrDefault(item => item.LayoutElement == content);
         }
 
-        /// <summary>Creates a floating window control for the specified layout content.</summary>
+        /// <summary>
+        /// Creates a floating window control for the specified layout content.
+        /// </summary>
         /// <param name="contentModel">The layout content to host in the floating window.</param>
         /// <param name="isContentImmutable">if set to <c>true</c>, the content cannot be changed while floating.</param>
         /// <returns>The created floating window control, or <see langword="null"/> if no floating window can be created.</returns>
@@ -2045,18 +2433,24 @@ namespace Mosaic.UI.Wpf.AvalonDock
             return null;
         }
 
-        /// <summary>Method is invoked to pop put an Anchorable that was in AutoHide mode.</summary>
+        /// <summary>
+        /// Method is invoked to pop put an Anchorable that was in AutoHide mode.
+        /// </summary>
         /// <param name="anchor"><see cref="LayoutAnchorControl"/> to pop out of the side panel.</param>
         internal void ShowAutoHideWindow(LayoutAnchorControl anchor)
         {
             _autoHideWindowManager.ShowAutoHideWindow(anchor);
         }
 
-        /// <summary>Hides the auto-hide window for the specified anchor.</summary>
+        /// <summary>
+        /// Hides the auto-hide window for the specified anchor.
+        /// </summary>
         /// <param name="anchor">The anchor whose auto-hide window should be hidden.</param>
         internal void HideAutoHideWindow(LayoutAnchorControl anchor) => _autoHideWindowManager.HideAutoWindow(anchor);
 
-        /// <summary>Gets the framework element that hosts auto-hide content.</summary>
+        /// <summary>
+        /// Gets the framework element that hosts auto-hide content.
+        /// </summary>
         /// <returns>The element that hosts auto-hide content.</returns>
         internal FrameworkElement GetAutoHideAreaElement() => _autohideArea;
 
@@ -2184,7 +2578,9 @@ namespace Mosaic.UI.Wpf.AvalonDock
             }
         }
 
-        /// <summary>Enumerates floating windows in z-order.</summary>
+        /// <summary>
+        /// Enumerates floating windows in z-order.
+        /// </summary>
         /// <returns>The floating windows ordered by z-order.</returns>
         internal IEnumerable<LayoutFloatingWindowControl> GetFloatingWindowsByZOrder()
         {
@@ -2203,7 +2599,9 @@ namespace Mosaic.UI.Wpf.AvalonDock
             }
         }
 
-        /// <summary>Builds the ordered list of overlay window hosts for drag-and-drop operations.</summary>
+        /// <summary>
+        /// Builds the ordered list of overlay window hosts for drag-and-drop operations.
+        /// </summary>
         /// <param name="overlayWindowHosts">The collection to populate with overlay window hosts.</param>
         /// <param name="dragFloatingWindow">The floating window currently being dragged.</param>
         internal void GetOverlayWindowHostsByZOrder(ref List<IOverlayWindowHost> overlayWindowHosts, LayoutFloatingWindowControl dragFloatingWindow)
@@ -2249,7 +2647,9 @@ namespace Mosaic.UI.Wpf.AvalonDock
             overlayWindowHosts.AddRange(bottomFloatingWindows);
         }
 
-        /// <summary>Removes a floating window from the manager.</summary>
+        /// <summary>
+        /// Removes a floating window from the manager.
+        /// </summary>
         /// <param name="floatingWindow">The floating window to remove.</param>
         internal void RemoveFloatingWindow(LayoutFloatingWindowControl floatingWindow)
         {
@@ -2258,7 +2658,9 @@ namespace Mosaic.UI.Wpf.AvalonDock
             LayoutFloatingWindowControlClosed?.Invoke(this, new LayoutFloatingWindowControlClosedEventArgs(floatingWindow));
         }
 
-        /// <summary>Closes all documents except the selected content.</summary>
+        /// <summary>
+        /// Closes all documents except the selected content.
+        /// </summary>
         /// <param name="contentSelected">The document to keep open.</param>
         internal void ExecuteCloseAllButThisCommand(LayoutContent contentSelected)
         {
@@ -2268,7 +2670,9 @@ namespace Mosaic.UI.Wpf.AvalonDock
             }
         }
 
-        /// <summary>Closes all docked and floating documents.</summary>
+        /// <summary>
+        /// Closes all docked and floating documents.
+        /// </summary>
         /// <param name="contentSelected">The content that initiated the command.</param>
         internal void ExecuteCloseAllCommand(LayoutContent contentSelected)
         {
@@ -2278,7 +2682,9 @@ namespace Mosaic.UI.Wpf.AvalonDock
             }
         }
 
-        /// <summary>Closes the specified anchorable.</summary>
+        /// <summary>
+        /// Closes the specified anchorable.
+        /// </summary>
         /// <param name="anchorable">The anchorable to close.</param>
         internal void ExecuteCloseCommand(LayoutAnchorable anchorable)
         {
@@ -2309,7 +2715,9 @@ namespace Mosaic.UI.Wpf.AvalonDock
             }
         }
 
-        /// <summary>Closes the specified document.</summary>
+        /// <summary>
+        /// Closes the specified document.
+        /// </summary>
         /// <param name="document">The document to close.</param>
         internal void ExecuteCloseCommand(LayoutDocument document)
         {
@@ -2382,7 +2790,9 @@ namespace Mosaic.UI.Wpf.AvalonDock
             return null;
         }
 
-        /// <summary>Hides the specified anchorable.</summary>
+        /// <summary>
+        /// Hides the specified anchorable.
+        /// </summary>
         /// <param name="anchorable">The anchorable to hide.</param>
         internal void ExecuteHideCommand(LayoutAnchorable anchorable)
         {
@@ -2424,7 +2834,9 @@ namespace Mosaic.UI.Wpf.AvalonDock
             }
         }
 
-        /// <summary>Toggles auto-hide for the specified anchorable.</summary>
+        /// <summary>
+        /// Toggles auto-hide for the specified anchorable.
+        /// </summary>
         /// <param name="_anchorable">The anchorable whose auto-hide state should be toggled.</param>
         internal virtual void ExecuteAutoHideCommand(LayoutAnchorable _anchorable) => _anchorable.ToggleAutoHide();
 
@@ -2456,7 +2868,9 @@ namespace Mosaic.UI.Wpf.AvalonDock
             _coreContentFloated?.Invoke(this, new ContentEventArgs(contentToFloat));
         }
 
-        /// <summary>Docks the specified anchorable.</summary>
+        /// <summary>
+        /// Docks the specified anchorable.
+        /// </summary>
         /// <param name="anchorable">The anchorable to dock.</param>
         internal void ExecuteDockCommand(LayoutAnchorable anchorable)
         {
@@ -2479,7 +2893,9 @@ namespace Mosaic.UI.Wpf.AvalonDock
             _coreContentDocked?.Invoke(this, new ContentEventArgs(anchorable));
         }
 
-        /// <summary>Docks the specified content as a document.</summary>
+        /// <summary>
+        /// Docks the specified content as a document.
+        /// </summary>
         /// <param name="content">The content to dock as a document.</param>
         internal void ExecuteDockAsDocumentCommand(LayoutContent content)
         {
@@ -2502,7 +2918,9 @@ namespace Mosaic.UI.Wpf.AvalonDock
             _coreContentDocked?.Invoke(this, new ContentEventArgs(content));
         }
 
-        /// <summary>Activates the specified layout content.</summary>
+        /// <summary>
+        /// Activates the specified layout content.
+        /// </summary>
         /// <param name="content">The content to activate.</param>
         internal void ExecuteContentActivateCommand(LayoutContent content) => content.IsActive = true;
 
@@ -2538,7 +2956,9 @@ namespace Mosaic.UI.Wpf.AvalonDock
             base.OnPreviewKeyDown(e);
         }
 
-        /// <summary>Updates a context menu so it uses the docking manager resources.</summary>
+        /// <summary>
+        /// Updates a context menu so it uses the docking manager resources.
+        /// </summary>
         /// <param name="d">The dependency object that owns the context menu.</param>
         /// <param name="e">The event data for the property change.</param>
         private static void OnContextMenuPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -2644,7 +3064,9 @@ namespace Mosaic.UI.Wpf.AvalonDock
             FocusElementManager.SetupFocusManagement(this);
         }
 
-        /// <summary>Method executes when the <see cref="DockingManager"/> control has changed its height and/or width.</summary>
+        /// <summary>
+        /// Method executes when the <see cref="DockingManager"/> control has changed its height and/or width.
+        /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The size change event data.</param>
         private void OnSizeChanged(object sender, SizeChangedEventArgs e)
@@ -3375,7 +3797,9 @@ namespace Mosaic.UI.Wpf.AvalonDock
             layout.ElementRemoved -= Layout_ElementRemoved;
         }
 
-        /// <summary>Attaches <see cref="LayoutDocumentItem"/> and <see cref="LayoutAnchorableItem"/> instances to the content elements in the current <see cref="LayoutRoot"/>.</summary>
+        /// <summary>
+        /// Attaches <see cref="LayoutDocumentItem"/> and <see cref="LayoutAnchorableItem"/> instances to the content elements in the current <see cref="LayoutRoot"/>.
+        /// </summary>
         private void AttachLayoutItems()
         {
             if (Layout == null)

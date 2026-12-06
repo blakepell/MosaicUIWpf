@@ -88,7 +88,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
             UpdateThemeResources();
         }
 
-        /// <summary><see cref="Documents"/> read-only dependency property.</summary>
+        /// <summary>
+        /// <see cref="Documents"/> read-only dependency property.
+        /// </summary>
         private static readonly DependencyPropertyKey DocumentsPropertyKey = DependencyProperty.RegisterReadOnly(nameof(Documents), typeof(IEnumerable<LayoutDocumentItem>), typeof(NavigatorWindow),
                 new FrameworkPropertyMetadata(null));
 
@@ -105,7 +107,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
         [Category("Document")]
         public LayoutDocumentItem[] Documents => (LayoutDocumentItem[])GetValue(DocumentsProperty);
 
-        /// <summary><see cref="Anchorables"/> read-only dependency property.</summary>
+        /// <summary>
+        /// <see cref="Anchorables"/> read-only dependency property.
+        /// </summary>
         private static readonly DependencyPropertyKey AnchorablesPropertyKey = DependencyProperty.RegisterReadOnly(nameof(Anchorables), typeof(IEnumerable<LayoutAnchorableItem>), typeof(NavigatorWindow),
                 new FrameworkPropertyMetadata((IEnumerable<LayoutAnchorableItem>)null));
 
@@ -176,7 +180,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
             set => SetValue(SelectedDocumentProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="SelectedDocument"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="SelectedDocument"/> property.
+        /// </summary>
         private static void OnSelectedDocumentChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((NavigatorWindow)d).OnSelectedDocumentChanged(e);
 
         /// <summary>
@@ -217,7 +223,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
             set => SetValue(SelectedAnchorableProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="SelectedAnchorable"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="SelectedAnchorable"/> property.
+        /// </summary>
         private static void OnSelectedAnchorableChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((NavigatorWindow)d).OnSelectedAnchorableChanged(e);
 
         /// <summary>

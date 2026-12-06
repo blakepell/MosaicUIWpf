@@ -13,7 +13,9 @@ using System.IO;
 
 namespace MusicVault;
 
-/// <summary>Writes audio tags to a staged copy before replacing the original file.</summary>
+/// <summary>
+/// Writes audio tags to a staged copy before replacing the original file.
+/// </summary>
 internal static class AudioTagFile
 {
     internal static Task<long> WriteTrackTagsAsync(string path, TrackTags values, Func<Action, Task> commit,
@@ -208,10 +210,14 @@ internal static class AudioTagFile
     }
 }
 
-/// <summary>Captures the original catalog metadata and the edited file tags.</summary>
+/// <summary>
+/// Captures the original catalog metadata and the edited file tags.
+/// </summary>
 internal sealed record TrackTagChange(TrackFileTags Before, TrackFileTags After, TrackTags OriginalMetadata);
 
-/// <summary>Captures the editable fields as stored in the audio file.</summary>
+/// <summary>
+/// Captures the editable fields as stored in the audio file.
+/// </summary>
 internal sealed record TrackFileTags(string? Title, string[] Artists, string? Album, string[] AlbumArtists,
     uint Disc, uint TrackNumber)
 {

@@ -19,7 +19,9 @@ using Mosaic.UI.Wpf.Controls;
 
 namespace MusicVault;
 
-/// <summary>Shows searchable artwork matches with previews and an explicit save action.</summary>
+/// <summary>
+/// Shows searchable artwork matches with previews and an explicit save action.
+/// </summary>
 public partial class ArtworkPicker : UserControl
 {
     public ArtworkPicker() => InitializeComponent();

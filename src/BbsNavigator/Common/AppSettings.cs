@@ -108,7 +108,9 @@ namespace BbsNavigator.Common
         [ObservableProperty]
         private double _fontSize = 15.0;
 
-        /// <summary>Gets or sets the maximum number of terminal scrollback lines retained.</summary>
+        /// <summary>
+        /// Gets or sets the maximum number of terminal scrollback lines retained.
+        /// </summary>
         [property: Category("Terminal")]
         [property: DisplayName("Scrollback Lines")]
         [property: Description("How many lines that have scrolled off the screen remain available for review and search.")]

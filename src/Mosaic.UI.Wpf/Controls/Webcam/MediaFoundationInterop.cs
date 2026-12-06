@@ -24,25 +24,39 @@ namespace Mosaic.UI.Wpf.Controls
     /// </remarks>
     internal static partial class MediaFoundationInterop
     {
-        /// <summary>MF_VERSION (MF_SDK_VERSION 0x0002 &lt;&lt; 16 | MF_API_VERSION 0x0070).</summary>
+        /// <summary>
+        /// MF_VERSION (MF_SDK_VERSION 0x0002 &lt;&lt; 16 | MF_API_VERSION 0x0070).
+        /// </summary>
         public const uint MfVersion = 0x00020070;
 
-        /// <summary>MFSTARTUP_LITE: capture does not need the network/socket stack.</summary>
+        /// <summary>
+        /// MFSTARTUP_LITE: capture does not need the network/socket stack.
+        /// </summary>
         public const uint MfStartupLite = 0x1;
 
-        /// <summary>MF_SOURCE_READER_FIRST_VIDEO_STREAM.</summary>
+        /// <summary>
+        /// MF_SOURCE_READER_FIRST_VIDEO_STREAM.
+        /// </summary>
         public const uint FirstVideoStream = 0xFFFFFFFC;
 
-        /// <summary>MF_SOURCE_READER_ALL_STREAMS.</summary>
+        /// <summary>
+        /// MF_SOURCE_READER_ALL_STREAMS.
+        /// </summary>
         public const uint AllStreams = 0xFFFFFFFE;
 
-        /// <summary>MF_SOURCE_READERF_ERROR.</summary>
+        /// <summary>
+        /// MF_SOURCE_READERF_ERROR.
+        /// </summary>
         public const uint ReaderFlagError = 0x1;
 
-        /// <summary>MF_SOURCE_READERF_ENDOFSTREAM.</summary>
+        /// <summary>
+        /// MF_SOURCE_READERF_ENDOFSTREAM.
+        /// </summary>
         public const uint ReaderFlagEndOfStream = 0x2;
 
-        /// <summary>MF_SOURCE_READERF_CURRENTMEDIATYPECHANGED.</summary>
+        /// <summary>
+        /// MF_SOURCE_READERF_CURRENTMEDIATYPECHANGED.
+        /// </summary>
         public const uint ReaderFlagCurrentMediaTypeChanged = 0x20;
 
         public const int S_OK = 0;
@@ -80,7 +94,9 @@ namespace Mosaic.UI.Wpf.Controls
 
         public static readonly Guid MFMediaType_Video = new("73646976-0000-0010-8000-00aa00389b71");
 
-        /// <summary>MFVideoFormat_RGB32 (D3DFMT_X8R8G8B8): B,G,R,X bytes in memory, i.e. WPF <c>Bgr32</c>.</summary>
+        /// <summary>
+        /// MFVideoFormat_RGB32 (D3DFMT_X8R8G8B8): B,G,R,X bytes in memory, i.e. WPF <c>Bgr32</c>.
+        /// </summary>
         public static readonly Guid MFVideoFormat_RGB32 = new("00000016-0000-0010-8000-00aa00389b71");
         public static readonly Guid MFVideoFormat_NV12 = new("3231564e-0000-0010-8000-00aa00389b71");
         public static readonly Guid MFVideoFormat_YUY2 = new("32595559-0000-0010-8000-00aa00389b71");
@@ -250,7 +266,9 @@ namespace Mosaic.UI.Wpf.Controls
     /// </summary>
     internal static unsafe class MfMediaSource
     {
-        /// <summary>IMFMediaSource::Shutdown (slot 12).  Safe to call more than once.</summary>
+        /// <summary>
+        /// IMFMediaSource::Shutdown (slot 12).  Safe to call more than once.
+        /// </summary>
         public static int Shutdown(nint source)
         {
             return ((delegate* unmanaged[Stdcall]<nint, int>)ComUnknown.Slot(source, 12))(source);

@@ -19,7 +19,9 @@ using WindowCue.Models;
 using WindowCue.Services;
 using WindowCue.ViewModels;
 
-/// <summary>Dependency-free Windows regression checks for stalled native work and target closure.</summary>
+/// <summary>
+/// Dependency-free Windows regression checks for stalled native work and target closure.
+/// </summary>
 internal static class Program
 {
     [System.Runtime.InteropServices.DllImport("user32.dll")]

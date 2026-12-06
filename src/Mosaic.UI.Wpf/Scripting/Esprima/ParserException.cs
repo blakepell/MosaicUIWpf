@@ -7,9 +7,13 @@ namespace Esprima
         public ParseError? Error { get; }
 
         public string? Description => Error?.Description;
+
         public string? SourceText => Error?.Source;
+
         public int Index => Error?.Index ?? -1;
+
         public int LineNumber => Error?.LineNumber ?? 0;
+
         public int Column => Error?.Column ?? 0;
 
         public ParserException() : this(null, null, null)

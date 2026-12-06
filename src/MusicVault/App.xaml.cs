@@ -16,7 +16,9 @@ using Mosaic.UI.Wpf.Interfaces;
 
 namespace MusicVault;
 
-/// <summary>Hosts Music Vault and its Mosaic resources.</summary>
+/// <summary>
+/// Hosts Music Vault and its Mosaic resources.
+/// </summary>
 public partial class App : MosaicApp<AppSettings, VaultViewModel>
 {
     private void App_OnStartup(object sender, StartupEventArgs e)
@@ -29,7 +31,9 @@ public partial class App : MosaicApp<AppSettings, VaultViewModel>
     private void App_OnExit(object sender, ExitEventArgs e) => base.OnExit(e);
 }
 
-/// <summary>Stores Music Vault's workstation preferences.</summary>
+/// <summary>
+/// Stores Music Vault's workstation preferences.
+/// </summary>
 public sealed class AppSettings : IAppSettings
 {
     internal const int DefaultRecentlyPlayedLimit = 18;
@@ -43,9 +47,13 @@ public sealed class AppSettings : IAppSettings
     // Earlier builds saved a fixed "Theme" value before Music Vault offered a theme choice.
     [JsonPropertyName("PreferredTheme")]
     public MosaicThemeMode Theme { get; set; } = MosaicThemeMode.Black;
+
     public double Volume { get; set; } = 0.7;
+
     public bool Shuffle { get; set; }
+
     public RepeatMode Repeat { get; set; }
+
     public bool HideNowPlayingArtwork { get; set; }
 
     /// <summary>
@@ -54,6 +62,7 @@ public sealed class AppSettings : IAppSettings
     public bool AuditScriptTrackChanges { get; set; }
 
     public int RecentlyPlayedLimit { get; set; } = DefaultRecentlyPlayedLimit;
+
     public string? PlaylistExportFolder { get; set; }
 
     /// <summary>
@@ -67,7 +76,9 @@ public sealed class AppSettings : IAppSettings
     public PlaylistSortOrder PlaylistSort { get; set; }
 
     public double? NavigationWidth { get; set; }
+
     public double? QueueWidth { get; set; }
+
     public WindowPlacement? WindowPlacement { get; set; }
 }
 
@@ -92,5 +103,7 @@ public enum PlaylistSortOrder
     MostPlayed
 }
 
-/// <summary>The normal window bounds in screen pixels and whether the window was maximized.</summary>
+/// <summary>
+/// The normal window bounds in screen pixels and whether the window was maximized.
+/// </summary>
 public sealed record WindowPlacement(int Left, int Top, int Right, int Bottom, bool IsMaximized);

@@ -64,7 +64,9 @@ namespace Mosaic.UI.Wpf.Controls
             set => SetValue(SeparatorBrushProperty, value);
         }
 
-        /// <summary>Identifies the <see cref="Key"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="Key"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty KeyProperty = RibbonItem.KeyProperty.AddOwner(typeof(RibbonGroup));
 
         /// <summary>
@@ -74,17 +76,25 @@ namespace Mosaic.UI.Wpf.Controls
         [Category("Ribbon")]
         public string? Key { get => (string?)GetValue(KeyProperty); set => SetValue(KeyProperty, value); }
 
-        /// <summary>Identifies the <see cref="LargeImage"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="LargeImage"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty LargeImageProperty = RibbonItem.LargeImageProperty.AddOwner(typeof(RibbonGroup));
 
-        /// <summary>Gets or sets the image shown on the collapsed group button.</summary>
+        /// <summary>
+        /// Gets or sets the image shown on the collapsed group button.
+        /// </summary>
         [Category("Ribbon")]
         public ImageSource? LargeImage { get => (ImageSource?)GetValue(LargeImageProperty); set => SetValue(LargeImageProperty, value); }
 
-        /// <summary>Identifies the <see cref="Glyph"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="Glyph"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty GlyphProperty = RibbonItem.GlyphProperty.AddOwner(typeof(RibbonGroup));
 
-        /// <summary>Gets or sets a font glyph shown on the collapsed group button when no image is assigned.</summary>
+        /// <summary>
+        /// Gets or sets a font glyph shown on the collapsed group button when no image is assigned.
+        /// </summary>
         [Category("Ribbon")]
         public string? Glyph { get => (string?)GetValue(GlyphProperty); set => SetValue(GlyphProperty, value); }
 
@@ -210,10 +220,14 @@ namespace Mosaic.UI.Wpf.Controls
         private static readonly DependencyPropertyKey HasLauncherPropertyKey = DependencyProperty.RegisterReadOnly(
             nameof(HasLauncher), typeof(bool), typeof(RibbonGroup), new FrameworkPropertyMetadata(false));
 
-        /// <summary>Identifies the <see cref="HasLauncher"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="HasLauncher"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty HasLauncherProperty = HasLauncherPropertyKey.DependencyProperty;
 
-        /// <summary>Gets a value indicating whether the dialog launcher is shown.</summary>
+        /// <summary>
+        /// Gets a value indicating whether the dialog launcher is shown.
+        /// </summary>
         [Browsable(false)]
         public bool HasLauncher => (bool)GetValue(HasLauncherProperty);
 
@@ -236,10 +250,14 @@ namespace Mosaic.UI.Wpf.Controls
         private static readonly DependencyPropertyKey HasOverflowItemsPropertyKey = DependencyProperty.RegisterReadOnly(
             nameof(HasOverflowItems), typeof(bool), typeof(RibbonGroup), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsMeasure));
 
-        /// <summary>Identifies the <see cref="HasOverflowItems"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="HasOverflowItems"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty HasOverflowItemsProperty = HasOverflowItemsPropertyKey.DependencyProperty;
 
-        /// <summary>Gets a value indicating whether Simplified mode moved commands to this group's overflow drop-down.</summary>
+        /// <summary>
+        /// Gets a value indicating whether Simplified mode moved commands to this group's overflow drop-down.
+        /// </summary>
         [Browsable(false)]
         public bool HasOverflowItems => (bool)GetValue(HasOverflowItemsProperty);
 
@@ -478,7 +496,9 @@ namespace Mosaic.UI.Wpf.Controls
         private static readonly DependencyPropertyKey IsInlineEmptyPropertyKey = DependencyProperty.RegisterReadOnly(
             nameof(IsInlineEmpty), typeof(bool), typeof(RibbonGroup), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsMeasure));
 
-        /// <summary>Identifies the <see cref="IsInlineEmpty"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="IsInlineEmpty"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty IsInlineEmptyProperty = IsInlineEmptyPropertyKey.DependencyProperty;
 
         /// <summary>

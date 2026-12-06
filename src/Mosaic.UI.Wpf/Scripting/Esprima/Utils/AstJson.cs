@@ -26,7 +26,9 @@ namespace Esprima.Utils
             public static readonly Options Default = new();
 
             public bool IncludingLineColumn { get; private set; }
+
             public bool IncludingRange { get; private set; }
+
             public LocationMembersPlacement LocationMembersPlacement { get; private set; }
 
             public Options() { }

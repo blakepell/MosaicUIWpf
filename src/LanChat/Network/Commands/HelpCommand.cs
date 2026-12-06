@@ -1,10 +1,14 @@
 namespace LanChat.Network.Commands;
 
-/// <summary>Lists the registered slash commands.</summary>
+/// <summary>
+/// Lists the registered slash commands.
+/// </summary>
 public class HelpCommand : ISlashCommand
 {
     public string Name => "help";
+
     public string Usage => "/help";
+
     public string Description => "Lists the available commands.";
 
     public Task<string?> ExecuteAsync(ChatServer server, ChatUser user, string args, CancellationToken ct)

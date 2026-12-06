@@ -24,13 +24,19 @@ namespace Mosaic.UI.Wpf.Controls
     /// </summary>
     public class RibbonGroupVariant
     {
-        /// <summary>Gets or sets the <see cref="RibbonGroup.Key"/> (or header text) of the target group.</summary>
+        /// <summary>
+        /// Gets or sets the <see cref="RibbonGroup.Key"/> (or header text) of the target group.
+        /// </summary>
         public string? GroupKey { get; set; }
 
-        /// <summary>Gets or sets the variant to reduce the group to.</summary>
+        /// <summary>
+        /// Gets or sets the variant to reduce the group to.
+        /// </summary>
         public VariantSize Variant { get; set; } = VariantSize.Medium;
 
-        /// <summary>Gets or sets the name of the atomic transition set this rule belongs to.</summary>
+        /// <summary>
+        /// Gets or sets the name of the atomic transition set this rule belongs to.
+        /// </summary>
         public string? SetName { get; set; }
     }
 
@@ -40,10 +46,14 @@ namespace Mosaic.UI.Wpf.Controls
     /// </summary>
     public class RibbonControlVariant
     {
-        /// <summary>Gets or sets the <see cref="RibbonItem.KeyProperty"/> of the target command.</summary>
+        /// <summary>
+        /// Gets or sets the <see cref="RibbonItem.KeyProperty"/> of the target command.
+        /// </summary>
         public string? ItemKey { get; set; }
 
-        /// <summary>Gets or sets the variant to reduce the command to.</summary>
+        /// <summary>
+        /// Gets or sets the variant to reduce the command to.
+        /// </summary>
         public VariantSize Variant { get; set; } = VariantSize.Small;
     }
 
@@ -54,32 +64,48 @@ namespace Mosaic.UI.Wpf.Controls
     /// </summary>
     public class RibbonContextualTabGroup : Freezable
     {
-        /// <summary>Identifies the <see cref="Key"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="Key"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty KeyProperty = DependencyProperty.Register(
             nameof(Key), typeof(string), typeof(RibbonContextualTabGroup), new PropertyMetadata(null));
 
-        /// <summary>Gets or sets the identity tabs reference.</summary>
+        /// <summary>
+        /// Gets or sets the identity tabs reference.
+        /// </summary>
         public string? Key { get => (string?)GetValue(KeyProperty); set => SetValue(KeyProperty, value); }
 
-        /// <summary>Identifies the <see cref="Header"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="Header"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty HeaderProperty = DependencyProperty.Register(
             nameof(Header), typeof(string), typeof(RibbonContextualTabGroup), new PropertyMetadata(null));
 
-        /// <summary>Gets or sets the context name exposed to automation and tooltips (for example "Picture Tools").</summary>
+        /// <summary>
+        /// Gets or sets the context name exposed to automation and tooltips (for example "Picture Tools").
+        /// </summary>
         public string? Header { get => (string?)GetValue(HeaderProperty); set => SetValue(HeaderProperty, value); }
 
-        /// <summary>Identifies the <see cref="Brush"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="Brush"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty BrushProperty = DependencyProperty.Register(
             nameof(Brush), typeof(Brush), typeof(RibbonContextualTabGroup), new PropertyMetadata(null));
 
-        /// <summary>Gets or sets the accent used for the group's tab headers. When unset the theme accent is used.</summary>
+        /// <summary>
+        /// Gets or sets the accent used for the group's tab headers. When unset the theme accent is used.
+        /// </summary>
         public Brush? Brush { get => (Brush?)GetValue(BrushProperty); set => SetValue(BrushProperty, value); }
 
-        /// <summary>Identifies the <see cref="IsActive"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="IsActive"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty IsActiveProperty = DependencyProperty.Register(
             nameof(IsActive), typeof(bool), typeof(RibbonContextualTabGroup), new PropertyMetadata(false));
 
-        /// <summary>Gets or sets a value indicating whether the context is active and its tabs are shown.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether the context is active and its tabs are shown.
+        /// </summary>
         public bool IsActive { get => (bool)GetValue(IsActiveProperty); set => SetValue(IsActiveProperty, value); }
 
         /// <inheritdoc />
@@ -104,15 +130,21 @@ namespace Mosaic.UI.Wpf.Controls
         private readonly ObservableCollection<FrameworkElement> _overflowItems = new();
         private readonly Dictionary<UIElement, FrameworkElement> _presentations = new();
 
-        /// <summary>Identifies the <see cref="IsSelected"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="IsSelected"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty IsSelectedProperty = Selector.IsSelectedProperty.AddOwner(typeof(RibbonTabItem),
             new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault | FrameworkPropertyMetadataOptions.Journal, OnIsSelectedChanged));
 
-        /// <summary>Gets or sets a value indicating whether the tab is selected.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether the tab is selected.
+        /// </summary>
         [Category("Appearance")]
         public bool IsSelected { get => (bool)GetValue(IsSelectedProperty); set => SetValue(IsSelectedProperty, value); }
 
-        /// <summary>Identifies the <see cref="Key"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="Key"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty KeyProperty = RibbonItem.KeyProperty.AddOwner(typeof(RibbonTabItem));
 
         /// <summary>
@@ -122,68 +154,100 @@ namespace Mosaic.UI.Wpf.Controls
         [Category("Ribbon")]
         public string? Key { get => (string?)GetValue(KeyProperty); set => SetValue(KeyProperty, value); }
 
-        /// <summary>Identifies the <see cref="ContextualTabGroupKey"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="ContextualTabGroupKey"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty ContextualTabGroupKeyProperty = DependencyProperty.Register(
             nameof(ContextualTabGroupKey), typeof(string), typeof(RibbonTabItem), new FrameworkPropertyMetadata(null, OnHeaderStateChanged));
 
-        /// <summary>Gets or sets the <see cref="RibbonContextualTabGroup.Key"/> this tab belongs to; <c>null</c> for ordinary tabs.</summary>
+        /// <summary>
+        /// Gets or sets the <see cref="RibbonContextualTabGroup.Key"/> this tab belongs to; <c>null</c> for ordinary tabs.
+        /// </summary>
         [Category("Ribbon")]
         public string? ContextualTabGroupKey { get => (string?)GetValue(ContextualTabGroupKeyProperty); set => SetValue(ContextualTabGroupKeyProperty, value); }
 
-        /// <summary>Gets the ordered Classic group transitions. Empty means right-to-left default reduction.</summary>
+        /// <summary>
+        /// Gets the ordered Classic group transitions. Empty means right-to-left default reduction.
+        /// </summary>
         public Collection<RibbonGroupVariant> GroupVariants { get; } = new();
 
-        /// <summary>Gets the ordered Simplified command transitions applied before the default reduction.</summary>
+        /// <summary>
+        /// Gets the ordered Simplified command transitions applied before the default reduction.
+        /// </summary>
         public Collection<RibbonControlVariant> ControlVariants { get; } = new();
 
-        /// <summary>Gets the generated presentations of commands in the tab overflow menu (Simplified mode).</summary>
+        /// <summary>
+        /// Gets the generated presentations of commands in the tab overflow menu (Simplified mode).
+        /// </summary>
         public ReadOnlyObservableCollection<FrameworkElement> OverflowItems { get; }
 
         private static readonly DependencyPropertyKey HasOverflowItemsPropertyKey = DependencyProperty.RegisterReadOnly(
             nameof(HasOverflowItems), typeof(bool), typeof(RibbonTabItem), new FrameworkPropertyMetadata(false));
 
-        /// <summary>Identifies the <see cref="HasOverflowItems"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="HasOverflowItems"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty HasOverflowItemsProperty = HasOverflowItemsPropertyKey.DependencyProperty;
 
-        /// <summary>Gets a value indicating whether any command is in the tab overflow menu.</summary>
+        /// <summary>
+        /// Gets a value indicating whether any command is in the tab overflow menu.
+        /// </summary>
         [Browsable(false)]
         public bool HasOverflowItems => (bool)GetValue(HasOverflowItemsProperty);
 
-        /// <summary>Identifies the <see cref="IsOverflowOpen"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="IsOverflowOpen"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty IsOverflowOpenProperty = DependencyProperty.Register(
             nameof(IsOverflowOpen), typeof(bool), typeof(RibbonTabItem), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
-        /// <summary>Gets or sets a value indicating whether the tab overflow menu is open.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether the tab overflow menu is open.
+        /// </summary>
         [Browsable(false)]
         public bool IsOverflowOpen { get => (bool)GetValue(IsOverflowOpenProperty); set => SetValue(IsOverflowOpenProperty, value); }
 
         private static readonly DependencyPropertyKey CanScrollLeftPropertyKey = DependencyProperty.RegisterReadOnly(
             nameof(CanScrollLeft), typeof(bool), typeof(RibbonTabItem), new FrameworkPropertyMetadata(false));
 
-        /// <summary>Identifies the <see cref="CanScrollLeft"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="CanScrollLeft"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty CanScrollLeftProperty = CanScrollLeftPropertyKey.DependencyProperty;
 
-        /// <summary>Gets a value indicating whether groups are scrolled out of view to the left.</summary>
+        /// <summary>
+        /// Gets a value indicating whether groups are scrolled out of view to the left.
+        /// </summary>
         [Browsable(false)]
         public bool CanScrollLeft => (bool)GetValue(CanScrollLeftProperty);
 
         private static readonly DependencyPropertyKey CanScrollRightPropertyKey = DependencyProperty.RegisterReadOnly(
             nameof(CanScrollRight), typeof(bool), typeof(RibbonTabItem), new FrameworkPropertyMetadata(false));
 
-        /// <summary>Identifies the <see cref="CanScrollRight"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="CanScrollRight"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty CanScrollRightProperty = CanScrollRightPropertyKey.DependencyProperty;
 
-        /// <summary>Gets a value indicating whether groups extend beyond the right edge.</summary>
+        /// <summary>
+        /// Gets a value indicating whether groups extend beyond the right edge.
+        /// </summary>
         [Browsable(false)]
         public bool CanScrollRight => (bool)GetValue(CanScrollRightProperty);
 
-        /// <summary>Gets the owning Ribbon.</summary>
+        /// <summary>
+        /// Gets the owning Ribbon.
+        /// </summary>
         public Ribbon? Ribbon => ItemsControlFromItemContainer(this) as Ribbon;
 
-        /// <summary>Gets the identity used by <see cref="Ribbon.FindTab"/> and persistence: <see cref="Key"/> or the header text.</summary>
+        /// <summary>
+        /// Gets the identity used by <see cref="Ribbon.FindTab"/> and persistence: <see cref="Key"/> or the header text.
+        /// </summary>
         internal string? LayoutKey => Key ?? Header as string;
 
-        /// <summary>Gets the generated header presented in the tab strip.</summary>
+        /// <summary>
+        /// Gets the generated header presented in the tab strip.
+        /// </summary>
         internal RibbonTabHeader? TabHeader { get; set; }
 
         internal RibbonGroupsPanel? GroupsPanel { get; set; }
@@ -419,13 +483,19 @@ namespace Mosaic.UI.Wpf.Controls
     {
         private const string PartIndicator = "PART_Indicator";
 
-        /// <summary>Duration of the indicator travel between tabs.</summary>
+        /// <summary>
+        /// Duration of the indicator travel between tabs.
+        /// </summary>
         private static readonly Duration IndicatorTravelDuration = new(TimeSpan.FromMilliseconds(360));
 
-        /// <summary>Duration of the indicator growing in place when there is no previous tab to travel from.</summary>
+        /// <summary>
+        /// Duration of the indicator growing in place when there is no previous tab to travel from.
+        /// </summary>
         private static readonly Duration IndicatorGrowDuration = new(TimeSpan.FromMilliseconds(220));
 
-        /// <summary>Duration of the expand-and-snap-back animation.</summary>
+        /// <summary>
+        /// Duration of the expand-and-snap-back animation.
+        /// </summary>
         private static readonly Duration IndicatorExpandDuration = new(TimeSpan.FromMilliseconds(380));
 
         private static readonly DependencyProperty IndicatorProgressProperty = DependencyProperty.Register(
@@ -439,45 +509,67 @@ namespace Mosaic.UI.Wpf.Controls
         private bool _isTravel;
         private bool _isExpand;
 
-        /// <summary>Identifies the <see cref="IsSelected"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="IsSelected"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty IsSelectedProperty = DependencyProperty.Register(
             nameof(IsSelected), typeof(bool), typeof(RibbonTabHeader), new FrameworkPropertyMetadata(false, OnIsSelectedChanged));
 
-        /// <summary>Gets a value indicating whether the header's tab is selected.</summary>
+        /// <summary>
+        /// Gets a value indicating whether the header's tab is selected.
+        /// </summary>
         public bool IsSelected { get => (bool)GetValue(IsSelectedProperty); set => SetValue(IsSelectedProperty, value); }
 
-        /// <summary>Identifies the <see cref="ContextualBrush"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="ContextualBrush"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty ContextualBrushProperty = DependencyProperty.Register(
             nameof(ContextualBrush), typeof(Brush), typeof(RibbonTabHeader),
             new FrameworkPropertyMetadata(null, (d, e) => d.SetValue(HasContextualBrushPropertyKey, e.NewValue != null)));
 
-        /// <summary>Gets the accent of the header's contextual tab group, or <c>null</c> for ordinary tabs.</summary>
+        /// <summary>
+        /// Gets the accent of the header's contextual tab group, or <c>null</c> for ordinary tabs.
+        /// </summary>
         public Brush? ContextualBrush { get => (Brush?)GetValue(ContextualBrushProperty); internal set => SetValue(ContextualBrushProperty, value); }
 
         private static readonly DependencyPropertyKey HasContextualBrushPropertyKey = DependencyProperty.RegisterReadOnly(
             nameof(HasContextualBrush), typeof(bool), typeof(RibbonTabHeader), new FrameworkPropertyMetadata(false));
 
-        /// <summary>Identifies the <see cref="HasContextualBrush"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="HasContextualBrush"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty HasContextualBrushProperty = HasContextualBrushPropertyKey.DependencyProperty;
 
-        /// <summary>Gets a value indicating whether a contextual accent is assigned (otherwise the theme accent is used).</summary>
+        /// <summary>
+        /// Gets a value indicating whether a contextual accent is assigned (otherwise the theme accent is used).
+        /// </summary>
         public bool HasContextualBrush => (bool)GetValue(HasContextualBrushProperty);
 
-        /// <summary>Identifies the <see cref="IsContextual"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="IsContextual"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty IsContextualProperty = DependencyProperty.Register(
             nameof(IsContextual), typeof(bool), typeof(RibbonTabHeader), new FrameworkPropertyMetadata(false));
 
-        /// <summary>Gets a value indicating whether the header belongs to a contextual tab.</summary>
+        /// <summary>
+        /// Gets a value indicating whether the header belongs to a contextual tab.
+        /// </summary>
         public bool IsContextual { get => (bool)GetValue(IsContextualProperty); internal set => SetValue(IsContextualProperty, value); }
 
-        /// <summary>Identifies the <see cref="IsFirstContextual"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="IsFirstContextual"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty IsFirstContextualProperty = DependencyProperty.Register(
             nameof(IsFirstContextual), typeof(bool), typeof(RibbonTabHeader), new FrameworkPropertyMetadata(false));
 
-        /// <summary>Gets a value indicating whether this is the first header of a contextual group (draws a divider).</summary>
+        /// <summary>
+        /// Gets a value indicating whether this is the first header of a contextual group (draws a divider).
+        /// </summary>
         public bool IsFirstContextual { get => (bool)GetValue(IsFirstContextualProperty); internal set => SetValue(IsFirstContextualProperty, value); }
 
-        /// <summary>Gets the tab this header represents.</summary>
+        /// <summary>
+        /// Gets the tab this header represents.
+        /// </summary>
         public RibbonTabItem Tab { get; }
 
         static RibbonTabHeader()

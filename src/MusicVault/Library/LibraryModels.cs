@@ -12,16 +12,22 @@ using System.IO;
 
 namespace MusicVault;
 
-/// <summary>A song or album that can be played, pinned, or added to a playlist.</summary>
+/// <summary>
+/// A song or album that can be played, pinned, or added to a playlist.
+/// </summary>
 public abstract record LibraryEntry(string Title, string Artist)
 {
     public abstract string Subtitle { get; }
+
     public abstract Track Cover { get; }
+
     public abstract bool Pinned { get; }
     public sealed override string ToString() => $"{Title} · {Subtitle}";
 }
 
-/// <summary>A catalog track, optionally presented as a numbered playlist entry.</summary>
+/// <summary>
+/// A catalog track, optionally presented as a numbered playlist entry.
+/// </summary>
 public sealed record Track(
     long Id, string Path, long Stamp, string Title, string Artist, string Album, string AlbumArtist,
     int Disc, int TrackNumber, double Duration, bool IsFavorite, bool IsPinned,
@@ -35,37 +41,55 @@ public sealed record Track(
     public bool HasAlbumArt { get; init; }
 
     public string DurationText => Duration > 0 ? AudioTime.Format(Duration) : "—";
+
     public bool HasPosition => Position > 0;
+
     public override string Subtitle => string.IsNullOrEmpty(Artist) ? "Unknown artist" : Artist;
+
     public override Track Cover => this;
+
     public override bool Pinned => IsPinned;
 }
 
-/// <summary>An album grouped by its album title and album artist.</summary>
+/// <summary>
+/// An album grouped by its album title and album artist.
+/// </summary>
 public sealed record Album(string Title, string Artist, Track CoverTrack, int TrackCount, bool IsPinned)
     : LibraryEntry(Title, Artist)
 {
     public override string Subtitle => string.IsNullOrEmpty(Artist) ? "Unknown artist" : Artist;
+
     public override Track Cover => CoverTrack;
+
     public override bool Pinned => IsPinned;
 }
 
-/// <summary>A playlist and its current track count.</summary>
+/// <summary>
+/// A playlist and its current track count.
+/// </summary>
 public sealed record Playlist(long Id, string Name, string Description, int TrackCount)
 {
     internal string? FilePath { get; init; }
+
     internal long? LastPlayed { get; init; }
+
     internal long PlayCount { get; init; }
+
     internal string? CoverPath { get; init; }
+
     internal long CoverStamp { get; init; }
 
     public override string ToString() => Name;
 }
 
-/// <summary>A configured source folder for the catalog.</summary>
+/// <summary>
+/// A configured source folder for the catalog.
+/// </summary>
 public sealed record MusicFolder(long Id, string Path);
 
-/// <summary>Determines what happens when the current track or queue ends.</summary>
+/// <summary>
+/// Determines what happens when the current track or queue ends.
+/// </summary>
 public enum RepeatMode { Off, All, One }
 
 internal enum CatalogView { Songs, Albums, Favorites, Playlist, Album, AllTracks }

@@ -99,7 +99,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
             private set => SetValue(IsContentImmutableProperty, value);
         }
 
-        /// <summary><see cref="IsDragging"/> Read-Only dependency property.</summary>
+        /// <summary>
+        /// <see cref="IsDragging"/> Read-Only dependency property.
+        /// </summary>
         private static readonly DependencyPropertyKey IsDraggingPropertyKey = DependencyProperty.RegisterReadOnly(nameof(IsDragging), typeof(bool), typeof(LayoutFloatingWindowControl),
                 new FrameworkPropertyMetadata(false, OnIsDraggingChanged));
 
@@ -122,7 +124,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
         /// <param name="value">The value.</param>
         protected void SetIsDragging(bool value) => SetValue(IsDraggingPropertyKey, value);
 
-        /// <summary>Handles changes to the <see cref="IsDragging"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="IsDragging"/> property.
+        /// </summary>
         private static void OnIsDraggingChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((LayoutFloatingWindowControl)d).OnIsDraggingChanged(e);
 
         /// <summary>
@@ -1002,7 +1006,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
                 set => SetValue(ContentProperty, value);
             }
 
-            /// <summary>Handles changes to the <see cref="Content"/> property.</summary>
+            /// <summary>
+            /// Handles changes to the <see cref="Content"/> property.
+            /// </summary>
             private static void OnContentChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((FloatingWindowContentHost)d).OnContentChanged((UIElement)e.OldValue, (UIElement)e.NewValue);
 
             /// <summary>
@@ -1043,7 +1049,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
                 set => SetValue(SizeToContentProperty, value);
             }
 
-            /// <summary>Handles changes to the <see cref="SizeToContent"/> property.</summary>
+            /// <summary>
+            /// Handles changes to the <see cref="SizeToContent"/> property.
+            /// </summary>
             private static void OnSizeToContentChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((FloatingWindowContentHost)d).OnSizeToContentChanged((SizeToContent)e.OldValue, (SizeToContent)e.NewValue);
 
             /// <summary>

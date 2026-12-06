@@ -8,7 +8,9 @@ public class NameCommand : ISlashCommand
     private const int MaxLength = 32;
 
     public string Name => "name";
+
     public string Usage => "/name <new name>";
+
     public string Description => "Changes your name on this server (your local setting is unchanged).";
 
     public async Task<string?> ExecuteAsync(ChatServer server, ChatUser user, string args, CancellationToken ct)

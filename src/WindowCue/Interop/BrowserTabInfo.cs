@@ -17,7 +17,9 @@ namespace WindowCue.Interop
     /// </summary>
     public class BrowserTabInfo
     {
-        /// <summary>Gets or sets the tab page title.</summary>
+        /// <summary>
+        /// Gets or sets the tab page title.
+        /// </summary>
         public string Title { get; set; } = string.Empty;
 
         /// <summary>
@@ -33,7 +35,9 @@ namespace WindowCue.Interop
         /// </summary>
         public IntPtr WindowHandle { get; set; }
 
-        /// <summary>Gets or sets the owning process ID of the browser window.</summary>
+        /// <summary>
+        /// Gets or sets the owning process ID of the browser window.
+        /// </summary>
         public int ProcessId { get; set; }
 
         /// <summary>
@@ -42,10 +46,14 @@ namespace WindowCue.Interop
         /// </summary>
         public string BrowserProcessName { get; set; } = "msedge";
 
-        /// <summary>Gets or sets the full path to the browser executable, if accessible.</summary>
+        /// <summary>
+        /// Gets or sets the full path to the browser executable, if accessible.
+        /// </summary>
         public string? ExecutablePath { get; set; }
 
-        /// <summary>Gets or sets the icon representing this tab (browser app icon).</summary>
+        /// <summary>
+        /// Gets or sets the icon representing this tab (browser app icon).
+        /// </summary>
         public ImageSource? Icon { get; set; }
 
         /// <summary>
@@ -54,10 +62,14 @@ namespace WindowCue.Interop
         /// </summary>
         public bool IsActiveTab { get; set; }
 
-        /// <summary>Gets or sets the session-only UI Automation identity of the tab strip item.</summary>
+        /// <summary>
+        /// Gets or sets the session-only UI Automation identity of the tab strip item.
+        /// </summary>
         public int[]? RuntimeId { get; set; }
 
-        /// <summary>Browser UI process creation time; protects against reused process/runtime IDs.</summary>
+        /// <summary>
+        /// Browser UI process creation time; protects against reused process/runtime IDs.
+        /// </summary>
         public long ProcessStartTimeUtcTicks { get; set; }
 
     }

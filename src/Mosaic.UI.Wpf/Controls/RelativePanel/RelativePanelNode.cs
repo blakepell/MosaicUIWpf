@@ -82,20 +82,30 @@
         // with the right side of the MeasureRect. Anchoring is determined by
         // specific combinations of dependencies.
         public bool IsLeftAnchored => (IsAlignLeftWithPanel || IsAlignLeftWith || (IsRightOf && !IsAlignHorizontalCenterWith));
+
         public bool IsTopAnchored => (IsAlignTopWithPanel || IsAlignTopWith || (IsBelow && !IsAlignVerticalCenterWith));
+
         public bool IsRightAnchored => (IsAlignRightWithPanel || IsAlignRightWith || (IsLeftOf && !IsAlignHorizontalCenterWith));
+
         public bool IsBottomAnchored => (IsAlignBottomWithPanel || IsAlignBottomWith || (IsAbove && !IsAlignVerticalCenterWith));
+
         public bool IsHorizontalCenterAnchored => ((IsAlignHorizontalCenterWithPanel && !IsAlignLeftWithPanel && !IsAlignRightWithPanel && !IsAlignLeftWith && !IsAlignRightWith && !IsLeftOf && !IsRightOf)
              || (IsAlignHorizontalCenterWith && !IsAlignLeftWithPanel && !IsAlignRightWithPanel && !IsAlignLeftWith && !IsAlignRightWith));
+
         public bool IsVerticalCenterAnchored => ((IsAlignVerticalCenterWithPanel && !IsAlignTopWithPanel && !IsAlignBottomWithPanel && !IsAlignTopWith && !IsAlignBottomWith && !IsAbove && !IsBelow)
              || (IsAlignVerticalCenterWith && !IsAlignTopWithPanel && !IsAlignBottomWithPanel && !IsAlignTopWith && !IsAlignBottomWith));
 
         // RPState flag checks.
         public bool IsUnresolved => _mState == RelativePanelState.Unresolved;
+
         public bool IsPending => (_mState & RelativePanelState.Pending) == RelativePanelState.Pending;
+
         public bool IsMeasured => (_mState & RelativePanelState.Measured) == RelativePanelState.Measured;
+
         public bool IsArrangedHorizontally => (_mState & RelativePanelState.ArrangedHorizontally) == RelativePanelState.ArrangedHorizontally;
+
         public bool IsArrangedVertically => (_mState & RelativePanelState.ArrangedVertically) == RelativePanelState.ArrangedVertically;
+
         public bool IsArranged => (_mState & RelativePanelState.Arranged) == RelativePanelState.Arranged;
 
         public void SetPending(bool value)
@@ -148,20 +158,35 @@
 
         // RPEdge flag checks.
         public bool IsLeftOf => (MConstraints & RelativePanelConstraints.LeftOf) == RelativePanelConstraints.LeftOf;
+
         public bool IsAbove => (MConstraints & RelativePanelConstraints.Above) == RelativePanelConstraints.Above;
+
         public bool IsRightOf => (MConstraints & RelativePanelConstraints.RightOf) == RelativePanelConstraints.RightOf;
+
         public bool IsBelow => (MConstraints & RelativePanelConstraints.Below) == RelativePanelConstraints.Below;
+
         public bool IsAlignHorizontalCenterWith => (MConstraints & RelativePanelConstraints.AlignHorizontalCenterWith) == RelativePanelConstraints.AlignHorizontalCenterWith;
+
         public bool IsAlignVerticalCenterWith => (MConstraints & RelativePanelConstraints.AlignVerticalCenterWith) == RelativePanelConstraints.AlignVerticalCenterWith;
+
         public bool IsAlignLeftWith => (MConstraints & RelativePanelConstraints.AlignLeftWith) == RelativePanelConstraints.AlignLeftWith;
+
         public bool IsAlignTopWith => (MConstraints & RelativePanelConstraints.AlignTopWith) == RelativePanelConstraints.AlignTopWith;
+
         public bool IsAlignRightWith => (MConstraints & RelativePanelConstraints.AlignRightWith) == RelativePanelConstraints.AlignRightWith;
+
         public bool IsAlignBottomWith => (MConstraints & RelativePanelConstraints.AlignBottomWith) == RelativePanelConstraints.AlignBottomWith;
+
         public bool IsAlignLeftWithPanel => (MConstraints & RelativePanelConstraints.AlignLeftWithPanel) == RelativePanelConstraints.AlignLeftWithPanel;
+
         public bool IsAlignTopWithPanel => (MConstraints & RelativePanelConstraints.AlignTopWithPanel) == RelativePanelConstraints.AlignTopWithPanel;
+
         public bool IsAlignRightWithPanel => (MConstraints & RelativePanelConstraints.AlignRightWithPanel) == RelativePanelConstraints.AlignRightWithPanel;
+
         public bool IsAlignBottomWithPanel => (MConstraints & RelativePanelConstraints.AlignBottomWithPanel) == RelativePanelConstraints.AlignBottomWithPanel;
+
         public bool IsAlignHorizontalCenterWithPanel => (MConstraints & RelativePanelConstraints.AlignHorizontalCenterWithPanel) == RelativePanelConstraints.AlignHorizontalCenterWithPanel;
+
         public bool IsAlignVerticalCenterWithPanel => (MConstraints & RelativePanelConstraints.AlignVerticalCenterWithPanel) == RelativePanelConstraints.AlignVerticalCenterWithPanel;
 
         public void SetLeftOfConstraint(RelativePanelNode? neighbor)

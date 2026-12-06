@@ -7,13 +7,19 @@ namespace LanChat.Network.Commands;
 /// </summary>
 public interface ISlashCommand
 {
-    /// <summary>The command name without the leading slash (e.g. "name").</summary>
+    /// <summary>
+    /// The command name without the leading slash (e.g. "name").
+    /// </summary>
     string Name { get; }
 
-    /// <summary>Short usage text shown by /help (e.g. "/name &lt;new name&gt;").</summary>
+    /// <summary>
+    /// Short usage text shown by /help (e.g. "/name &lt;new name&gt;").
+    /// </summary>
     string Usage { get; }
 
-    /// <summary>One line description shown by /help.</summary>
+    /// <summary>
+    /// One line description shown by /help.
+    /// </summary>
     string Description { get; }
 
     /// <summary>

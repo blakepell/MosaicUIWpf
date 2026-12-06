@@ -24,10 +24,15 @@ namespace Esprima.Ast
         }
 
         public Identifier? Id { get; }
+
         public Node Body { get; } // : BlockStatement | Expression;
+
         public bool Generator { get; }
+
         public bool Expression { get; }
+
         public bool Strict { get; }
+
         public bool Async { get; }
 
         public ref readonly NodeList<Expression> Params => ref _params;

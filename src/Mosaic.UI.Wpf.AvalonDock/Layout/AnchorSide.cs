@@ -6,16 +6,24 @@ namespace Mosaic.UI.Wpf.AvalonDock.Layout
 	/// </summary>
 	public enum AnchorSide
 	{
-		/// <summary>The object is anchored to the left side.</summary>
+		/// <summary>
+		/// The object is anchored to the left side.
+		/// </summary>
 		Left,
 
-		/// <summary>The object is anchored to the top side.</summary>
+		/// <summary>
+		/// The object is anchored to the top side.
+		/// </summary>
 		Top,
 
-		/// <summary>The object is anchored to the right side.</summary>
+		/// <summary>
+		/// The object is anchored to the right side.
+		/// </summary>
 		Right,
 
-		/// <summary>The object is anchored to the bottom side.</summary>
+		/// <summary>
+		/// The object is anchored to the bottom side.
+		/// </summary>
 		Bottom
 	}
 }

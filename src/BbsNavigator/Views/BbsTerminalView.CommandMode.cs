@@ -30,7 +30,9 @@ public partial class BbsTerminalView
     /// </remarks>
     private bool IsCommandModeActive => Profile.ShowCommandBox && SessionCommandBox.IsEnabled && !_disposed;
 
-    /// <summary>Toggles whether the command box is shown and receives the session's typing.</summary>
+    /// <summary>
+    /// Toggles whether the command box is shown and receives the session's typing.
+    /// </summary>
     public void ToggleCommandMode()
     {
         Profile.ShowCommandBox = !Profile.ShowCommandBox;

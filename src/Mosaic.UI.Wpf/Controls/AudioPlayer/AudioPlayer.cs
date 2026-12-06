@@ -58,21 +58,31 @@ namespace Mosaic.UI.Wpf.Controls
         private ButtonBase? _nextButton;
         private Slider? _positionSlider;
 
-        /// <summary>True while the user is dragging the seek slider's thumb.</summary>
+        /// <summary>
+        /// True while the user is dragging the seek slider's thumb.
+        /// </summary>
         private bool _isUserDragging;
 
-        /// <summary>True while the slider value is being updated from code (timer/seek) so the
-        /// <c>ValueChanged</c> handler does not treat it as a user seek.</summary>
+        /// <summary>
+        /// True while the slider value is being updated from code (timer/seek) so the
+        /// <c>ValueChanged</c> handler does not treat it as a user seek.
+        /// </summary>
         private bool _suppressSliderValueChanged;
 
-        /// <summary>True while <see cref="Position"/> is being updated internally so the property
-        /// changed callback does not issue a redundant seek.</summary>
+        /// <summary>
+        /// True while <see cref="Position"/> is being updated internally so the property
+        /// changed callback does not issue a redundant seek.
+        /// </summary>
         private bool _suppressPositionSeek;
 
-        /// <summary>True once media has been opened and a duration is known.</summary>
+        /// <summary>
+        /// True once media has been opened and a duration is known.
+        /// </summary>
         private bool _hasMedia;
 
-        /// <summary>A seek requested before the media finished opening, applied once <see cref="MediaOpened"/> fires.</summary>
+        /// <summary>
+        /// A seek requested before the media finished opening, applied once <see cref="MediaOpened"/> fires.
+        /// </summary>
         private TimeSpan? _pendingSeek;
 
         #endregion

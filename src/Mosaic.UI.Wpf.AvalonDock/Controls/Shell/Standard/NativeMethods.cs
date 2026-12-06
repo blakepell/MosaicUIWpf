@@ -3105,7 +3105,8 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls.Shell.Standard
     /// </summary>
     internal enum DeviceCap
     {
-        /// <summary>Number of bits per pixel
+        /// <summary>
+        /// Number of bits per pixel
         /// </summary>
         BITSPIXEL = 12,
 
@@ -3345,23 +3346,35 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls.Shell.Standard
     [Flags]
     internal enum WTNCA : uint
     {
-        /// <summary>Prevents the window caption from being drawn.</summary>
+        /// <summary>
+        /// Prevents the window caption from being drawn.
+        /// </summary>
         NODRAWCAPTION = 0x00000001,
 
-        /// <summary>Prevents the system icon from being drawn.</summary>
+        /// <summary>
+        /// Prevents the system icon from being drawn.
+        /// </summary>
         NODRAWICON = 0x00000002,
 
-        /// <summary>Prevents the system icon menu from appearing.</summary>
+        /// <summary>
+        /// Prevents the system icon menu from appearing.
+        /// </summary>
         NOSYSMENU = 0x00000004,
 
-        /// <summary>Prevents mirroring of the question mark, even in right-to-left (RTL) layout.</summary>
+        /// <summary>
+        /// Prevents mirroring of the question mark, even in right-to-left (RTL) layout.
+        /// </summary>
         NOMIRRORHELP = 0x00000008,
 
-        /// <summary> A mask that contains all the valid bits.</summary>
+        /// <summary>
+        /// A mask that contains all the valid bits.
+        /// </summary>
         VALIDBITS = NODRAWCAPTION | NODRAWICON | NOMIRRORHELP | NOSYSMENU,
     }
 
-    /// <summary>SetWindowPos options</summary>
+    /// <summary>
+    /// SetWindowPos options
+    /// </summary>
     [Flags]
     internal enum SWP
     {
@@ -3622,7 +3635,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls.Shell.Standard
         /// </summary>
         SEPARATOR = 0xF00F,
 
-        /// <summary>SCF_ISSECURE</summary>
+        /// <summary>
+        /// SCF_ISSECURE
+        /// </summary>
         F_ISSECURE = 0x00000001,
 
         /// <summary>
@@ -3636,7 +3651,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls.Shell.Standard
         ZOOM = MAXIMIZE,
     }
 
-    /// <summary>GDI+ Status codes</summary>
+    /// <summary>
+    /// GDI+ Status codes
+    /// </summary>
     internal enum Status
     {
         /// <summary>
@@ -3776,7 +3793,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls.Shell.Standard
         ALLOWED_HIGHER = 3,
     }
 
-    /// <summary>Shell_NotifyIcon flags.  NIF_*</summary>
+    /// <summary>
+    /// Shell_NotifyIcon flags.  NIF_*
+    /// </summary>
     [Flags]
     internal enum NIF : uint
     {
@@ -4728,10 +4747,14 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls.Shell.Standard
     [StructLayout(LayoutKind.Sequential, Pack = 4)]
     internal class SHARDAPPIDINFOIDLIST
     {
-        /// <summary>The idlist for the shell item that should be added to the recent docs folder.</summary>
+        /// <summary>
+        /// The idlist for the shell item that should be added to the recent docs folder.
+        /// </summary>
         private IntPtr pidl;
 
-        /// <summary>The id of the application that should be associated with this recent doc.</summary>
+        /// <summary>
+        /// The id of the application that should be associated with this recent doc.
+        /// </summary>
         [MarshalAs(UnmanagedType.LPWStr)]
         private string pszAppID;
     }
@@ -4983,7 +5006,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls.Shell.Standard
         }
     }
 
-    /// <summary>Defines options that are used to set window visual style attributes.</summary>
+    /// <summary>
+    /// Defines options that are used to set window visual style attributes.
+    /// </summary>
     [StructLayout(LayoutKind.Explicit)]
     internal struct WTA_OPTIONS
     {
@@ -5018,16 +5043,24 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls.Shell.Standard
     [StructLayout(LayoutKind.Sequential)]
     internal struct MARGINS
     {
-        /// <summary>Width of left border that retains its size.</summary>
+        /// <summary>
+        /// Width of left border that retains its size.
+        /// </summary>
         public int cxLeftWidth;
 
-        /// <summary>Width of right border that retains its size.</summary>
+        /// <summary>
+        /// Width of right border that retains its size.
+        /// </summary>
         public int cxRightWidth;
 
-        /// <summary>Height of top border that retains its size.</summary>
+        /// <summary>
+        /// Height of top border that retains its size.
+        /// </summary>
         public int cyTopHeight;
 
-        /// <summary>Height of bottom border that retains its size.</summary>
+        /// <summary>
+        /// Height of bottom border that retains its size.
+        /// </summary>
         public int cyBottomHeight;
     }
 
@@ -6558,7 +6591,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls.Shell.Standard
         [return: MarshalAs(UnmanagedType.Bool)]
         public static extern bool ShowWindow(IntPtr hwnd, SW nCmdShow);
 
-        /// <summary>Overload of SystemParametersInfo for getting and setting HIGHCONTRAST.</summary>
+        /// <summary>
+        /// Overload of SystemParametersInfo for getting and setting HIGHCONTRAST.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
         [DllImport("user32.dll", EntryPoint = "SystemParametersInfoW", SetLastError = true, CharSet = CharSet.Unicode)]
         [return: MarshalAs(UnmanagedType.Bool)]

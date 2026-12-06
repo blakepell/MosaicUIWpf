@@ -28,10 +28,14 @@ namespace Mosaic.UI.Wpf.Controls
         public static readonly DependencyProperty KeyTipProperty = DependencyProperty.RegisterAttached(
             "KeyTip", typeof(string), typeof(RibbonKeyTipService), new FrameworkPropertyMetadata(null));
 
-        /// <summary>Gets the assigned key tip.</summary>
+        /// <summary>
+        /// Gets the assigned key tip.
+        /// </summary>
         public static string? GetKeyTip(DependencyObject element) => (string?)element.GetValue(KeyTipProperty);
 
-        /// <summary>Sets the key tip.</summary>
+        /// <summary>
+        /// Sets the key tip.
+        /// </summary>
         public static void SetKeyTip(DependencyObject element, string? value) => element.SetValue(KeyTipProperty, value);
 
         /// <summary>
@@ -633,10 +637,14 @@ namespace Mosaic.UI.Wpf.Controls
             KeyTip = keyTip;
         }
 
-        /// <summary>Gets the activated element.</summary>
+        /// <summary>
+        /// Gets the activated element.
+        /// </summary>
         public UIElement Target { get; }
 
-        /// <summary>Gets the key tip that was typed.</summary>
+        /// <summary>
+        /// Gets the key tip that was typed.
+        /// </summary>
         public string KeyTip { get; }
     }
 

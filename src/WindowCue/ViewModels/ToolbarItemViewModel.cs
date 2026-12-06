@@ -23,37 +23,51 @@ namespace WindowCue.ViewModels
     /// </summary>
     public partial class ToolbarItemViewModel : ObservableObject
     {
-        /// <summary>User-editable display label shown beneath the icon.</summary>
+        /// <summary>
+        /// User-editable display label shown beneath the icon.
+        /// </summary>
         [ObservableProperty]
         [property: PropertyGrid(Category = "Appearance", DisplayName = "Label")]
         private string _label = string.Empty;
 
-        /// <summary>Icon extracted from the target window or its executable.</summary>
+        /// <summary>
+        /// Icon extracted from the target window or its executable.
+        /// </summary>
         [ObservableProperty]
         [property: PropertyGrid(Ignore = true)]
         private ImageSource? _icon;
 
-        /// <summary>Process ID of the pinned window's owning process.</summary>
+        /// <summary>
+        /// Process ID of the pinned window's owning process.
+        /// </summary>
         [ObservableProperty]
         [PropertyGrid(Category = "Process", DisplayName = "Process ID", IsReadOnly = true)]
         public partial int ProcessId { get; set; }
 
-        /// <summary>Last known window handle. May become stale if the window is closed and re-opened.</summary>
+        /// <summary>
+        /// Last known window handle. May become stale if the window is closed and re-opened.
+        /// </summary>
         [ObservableProperty]
         [property: PropertyGrid(Ignore = true)]
         private IntPtr _windowHandle;
 
-        /// <summary>Last known title of the target window.</summary>
+        /// <summary>
+        /// Last known title of the target window.
+        /// </summary>
         [ObservableProperty]
         [property: PropertyGrid(Category = "Window", DisplayName = "Window Title", IsReadOnly = true)]
         private string _windowTitle = string.Empty;
 
-        /// <summary>Process name (without extension) of the owning process.</summary>
+        /// <summary>
+        /// Process name (without extension) of the owning process.
+        /// </summary>
         [ObservableProperty]
         [property: PropertyGrid(Category = "Process", DisplayName = "Process Name", IsReadOnly = true)]
         private string _processName = string.Empty;
 
-        /// <summary>Full path to the executable, if accessible.</summary>
+        /// <summary>
+        /// Full path to the executable, if accessible.
+        /// </summary>
         [ObservableProperty]
         [property: PropertyGrid(Category = "Process", DisplayName = "Executable Path", IsReadOnly = true)]
         private string? _executablePath;
@@ -66,7 +80,9 @@ namespace WindowCue.ViewModels
         [property: PropertyGrid(Category = "Status", DisplayName = "Available", IsReadOnly = true)]
         private bool _isAvailable = true;
 
-        /// <summary>Human-readable explanation shown in the tooltip when the item is unavailable.</summary>
+        /// <summary>
+        /// Human-readable explanation shown in the tooltip when the item is unavailable.
+        /// </summary>
         [ObservableProperty]
         [property: PropertyGrid(Category = "Status", DisplayName = "Unavailable Reason", IsReadOnly = true)]
         private string? _unavailableReason;
@@ -105,22 +121,30 @@ namespace WindowCue.ViewModels
         [property: PropertyGrid(Category = "Browser Tab", DisplayName = "Browser", IsReadOnly = true)]
         private string _browserProcessName = string.Empty;
 
-        /// <summary>Session-only tab strip identity; independent of the page renderer process.</summary>
+        /// <summary>
+        /// Session-only tab strip identity; independent of the page renderer process.
+        /// </summary>
         [PropertyGrid(Ignore = true)]
         public int[]? TabRuntimeId { get; set; }
 
-        /// <summary>Creation time of the browser UI process, independent of page renderer lifetime.</summary>
+        /// <summary>
+        /// Creation time of the browser UI process, independent of page renderer lifetime.
+        /// </summary>
         [PropertyGrid(Ignore = true)]
         public long TabProcessStartTimeUtcTicks { get; set; }
 
-        /// <summary>True after confirmed closure; this pin must never bind to a replacement tab.</summary>
+        /// <summary>
+        /// True after confirmed closure; this pin must never bind to a replacement tab.
+        /// </summary>
         [PropertyGrid(Ignore = true)]
         public bool TabClosed { get; set; }
 
 
         // ── Factory methods ───────────────────────────────────────────────────
 
-        /// <summary>Creates a ViewModel from a live <see cref="WindowInfo"/> snapshot.</summary>
+        /// <summary>
+        /// Creates a ViewModel from a live <see cref="WindowInfo"/> snapshot.
+        /// </summary>
         public static ToolbarItemViewModel FromWindowInfo(WindowInfo info, string? overrideLabel = null)
         {
             string label = overrideLabel
@@ -146,7 +170,9 @@ namespace WindowCue.ViewModels
             };
         }
 
-        /// <summary>Creates a ViewModel from a live <see cref="BrowserTabInfo"/> snapshot.</summary>
+        /// <summary>
+        /// Creates a ViewModel from a live <see cref="BrowserTabInfo"/> snapshot.
+        /// </summary>
         public static ToolbarItemViewModel FromBrowserTab(BrowserTabInfo tab, string? overrideLabel = null)
         {
             string label = overrideLabel ?? tab.Title;

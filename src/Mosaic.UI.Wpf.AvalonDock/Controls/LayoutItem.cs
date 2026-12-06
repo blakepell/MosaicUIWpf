@@ -97,7 +97,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
             set => SetValue(TitleProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="Title"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="Title"/> property.
+        /// </summary>
         private static void OnTitleChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((LayoutItem)d).OnTitleChanged(e);
 
         /// <summary>
@@ -130,7 +132,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
             set => SetValue(IconSourceProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="IconSource"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="IconSource"/> property.
+        /// </summary>
         private static void OnIconSourceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((LayoutItem)d).OnIconSourceChanged(e);
 
         /// <summary>
@@ -163,7 +167,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
             set => SetValue(ContentIdProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="ContentId"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="ContentId"/> property.
+        /// </summary>
         private static void OnContentIdChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((LayoutItem)d).OnContentIdChanged(e);
 
         /// <summary>
@@ -196,7 +202,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
             set => SetValue(IsSelectedProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="IsSelected"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="IsSelected"/> property.
+        /// </summary>
         private static void OnIsSelectedChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((LayoutItem)d).OnIsSelectedChanged(e);
 
         /// <summary>
@@ -237,7 +245,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
             set => SetValue(IsActiveProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="IsActive"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="IsActive"/> property.
+        /// </summary>
         private static void OnIsActiveChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((LayoutItem)d).OnIsActiveChanged(e);
 
         /// <summary>
@@ -278,7 +288,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
             set => SetValue(CanCloseProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="CanClose"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="CanClose"/> property.
+        /// </summary>
         private static void OnCanCloseChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((LayoutItem)d).OnCanCloseChanged(e);
 
         /// <summary>
@@ -311,7 +323,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
             set => SetValue(CanFloatProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="CanFloat"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="CanFloat"/> property.
+        /// </summary>
         private static void OnCanFloatChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((LayoutItem)d).OnCanFloatChanged(e);
 
         /// <summary>
@@ -344,7 +358,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
             set => SetValue(CloseCommandProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="CloseCommand"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="CloseCommand"/> property.
+        /// </summary>
         private static void OnCloseCommandChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((LayoutItem)d).OnCloseCommandChanged(e);
 
         /// <summary>
@@ -355,7 +371,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
         {
         }
 
-        /// <summary>Coerces the <see cref="CloseCommand"/>  value.</summary>
+        /// <summary>
+        /// Coerces the <see cref="CloseCommand"/>  value.
+        /// </summary>
         private static object CoerceCloseCommandValue(DependencyObject d, object value) => value;
 
         private bool CanExecuteCloseCommand(object parameter) => LayoutElement is { CanClose: true };
@@ -385,7 +403,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
             set => SetValue(FloatCommandProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="FloatCommand"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="FloatCommand"/> property.
+        /// </summary>
         private static void OnFloatCommandChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((LayoutItem)d).OnFloatCommandChanged(e);
 
         /// <summary>
@@ -396,12 +416,16 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
         {
         }
 
-        /// <summary>Coerces the <see cref="FloatCommand"/> value.</summary>
+        /// <summary>
+        /// Coerces the <see cref="FloatCommand"/> value.
+        /// </summary>
         private static object CoerceFloatCommandValue(DependencyObject d, object value) => value;
 
         private bool CanExecuteFloatCommand(object anchorable) => LayoutElement is { CanFloat: true } && LayoutElement.FindParent<LayoutFloatingWindow>() == null;
 
-        /// <summary>Executes to float the content of this LayoutItem in a separate <see cref="LayoutFloatingWindowControl"/>.</summary>
+        /// <summary>
+        /// Executes to float the content of this LayoutItem in a separate <see cref="LayoutFloatingWindowControl"/>.
+        /// </summary>
         /// <param name="parameter">The command parameter.</param>
         private void ExecuteFloatCommand(object parameter) => LayoutElement.Root.Manager.ExecuteFloatCommand(LayoutElement);
 
@@ -423,7 +447,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
             set => SetValue(DockAsDocumentCommandProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="DockAsDocumentCommand"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="DockAsDocumentCommand"/> property.
+        /// </summary>
         private static void OnDockAsDocumentCommandChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((LayoutItem)d).OnDockAsDocumentCommandChanged(e);
 
         /// <summary>
@@ -434,7 +460,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
         {
         }
 
-        /// <summary>Coerces the <see cref="DockAsDocumentCommand"/> value.</summary>
+        /// <summary>
+        /// Coerces the <see cref="DockAsDocumentCommand"/> value.
+        /// </summary>
         private static object CoerceDockAsDocumentCommandValue(DependencyObject d, object value) => value;
 
         /// <summary>
@@ -465,7 +493,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
             set => SetValue(CloseAllButThisCommandProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="CloseAllButThisCommand"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="CloseAllButThisCommand"/> property.
+        /// </summary>
         private static void OnCloseAllButThisCommandChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((LayoutItem)d).OnCloseAllButThisCommandChanged(e);
 
         /// <summary>
@@ -476,7 +506,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
         {
         }
 
-        /// <summary>Coerces the <see cref="CloseAllButThisCommand"/> value.</summary>
+        /// <summary>
+        /// Coerces the <see cref="CloseAllButThisCommand"/> value.
+        /// </summary>
         private static object CoerceCloseAllButThisCommandValue(DependencyObject d, object value) => value;
 
         private bool CanExecuteCloseAllButThisCommand(object parameter)
@@ -510,7 +542,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
             set => SetValue(CloseAllCommandProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="CloseAllCommand"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="CloseAllCommand"/> property.
+        /// </summary>
         private static void OnCloseAllCommandChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((LayoutItem)d).OnCloseAllCommandChanged(e);
 
         /// <summary>
@@ -521,7 +555,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
         {
         }
 
-        /// <summary>Coerces the <see cref="CloseAllCommand"/> value.</summary>
+        /// <summary>
+        /// Coerces the <see cref="CloseAllCommand"/> value.
+        /// </summary>
         private static object CoerceCloseAllCommandValue(DependencyObject d, object value) => value;
 
         private bool CanExecuteCloseAllCommand(object parameter)
@@ -555,7 +591,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
             set => SetValue(ActivateCommandProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="ActivateCommand"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="ActivateCommand"/> property.
+        /// </summary>
         private static void OnActivateCommandChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((LayoutItem)d).OnActivateCommandChanged(e);
 
         /// <summary>
@@ -566,7 +604,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
         {
         }
 
-        /// <summary>Coerces the <see cref="ActivateCommand"/> value.</summary>
+        /// <summary>
+        /// Coerces the <see cref="ActivateCommand"/> value.
+        /// </summary>
         private static object CoerceActivateCommandValue(DependencyObject d, object value) => value;
 
         private bool CanExecuteActivateCommand(object parameter) => LayoutElement != null;
@@ -591,7 +631,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
             set => SetValue(NewVerticalTabGroupCommandProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="NewVerticalTabGroupCommand"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="NewVerticalTabGroupCommand"/> property.
+        /// </summary>
         private static void OnNewVerticalTabGroupCommandChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((LayoutItem)d).OnNewVerticalTabGroupCommandChanged(e);
 
         /// <summary>
@@ -661,7 +703,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
             set => SetValue(NewHorizontalTabGroupCommandProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="NewHorizontalTabGroupCommand"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="NewHorizontalTabGroupCommand"/> property.
+        /// </summary>
         private static void OnNewHorizontalTabGroupCommandChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((LayoutItem)d).OnNewHorizontalTabGroupCommandChanged(e);
 
         /// <summary>
@@ -731,7 +775,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
             set => SetValue(MoveToNextTabGroupCommandProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="MoveToNextTabGroupCommand"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="MoveToNextTabGroupCommand"/> property.
+        /// </summary>
         private static void OnMoveToNextTabGroupCommandChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((LayoutItem)d).OnMoveToNextTabGroupCommandChanged(e);
 
         /// <summary>
@@ -787,7 +833,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
             set => SetValue(MoveToPreviousTabGroupCommandProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="MoveToPreviousTabGroupCommand"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="MoveToPreviousTabGroupCommand"/> property.
+        /// </summary>
         private static void OnMoveToPreviousTabGroupCommandChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((LayoutItem)d).OnMoveToPreviousTabGroupCommandChanged(e);
 
         /// <summary>

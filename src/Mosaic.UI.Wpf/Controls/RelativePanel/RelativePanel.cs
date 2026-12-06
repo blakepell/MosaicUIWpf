@@ -47,7 +47,8 @@
         /// <summary>
         /// When overridden in a derived class, measures the size in layout required for
         /// child elements and determines a size for the System.Windows.FrameworkElement-derived
-        /// class.</summary>
+        /// class.
+        /// </summary>
         /// <param name="availableSize">
         /// The available size that this element can give to child elements. Infinity can
         /// be specified as a value to indicate that the element will size to whatever content

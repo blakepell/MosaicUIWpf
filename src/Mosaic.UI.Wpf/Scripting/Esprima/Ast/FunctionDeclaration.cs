@@ -27,9 +27,13 @@ namespace Esprima.Ast
         public Identifier? Id { get; }
 
         public Node Body { get; }
+
         public bool Generator { get; }
+
         public bool Expression { get; }
+
         public bool Async { get; }
+
         public bool Strict { get; }
 
         public ref readonly NodeList<Expression> Params => ref _parameters;

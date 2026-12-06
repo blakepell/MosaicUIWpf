@@ -6,6 +6,7 @@ namespace Esprima
     public class ErrorHandler : IErrorHandler
     {
         public string? Source { get; set; }
+
         public bool Tolerant { get; set; }
 
         public virtual void RecordError(ParserException error)

@@ -27,13 +27,19 @@ namespace Mosaic.UI.Wpf.Controls.VT52Terminal
             _lines = new TerminalCell[Math.Max(1, _capacity)][];
         }
 
-        /// <summary>Number of lines currently stored.</summary>
+        /// <summary>
+        /// Number of lines currently stored.
+        /// </summary>
         public int Count => _count;
 
-        /// <summary>Maximum number of lines that can be stored.</summary>
+        /// <summary>
+        /// Maximum number of lines that can be stored.
+        /// </summary>
         public int Capacity => _capacity;
 
-        /// <summary>Gets the line at the supplied logical index (0 = oldest).</summary>
+        /// <summary>
+        /// Gets the line at the supplied logical index (0 = oldest).
+        /// </summary>
         public TerminalCell[] this[int index] => _lines[(_head + index) % _lines.Length]!;
 
         /// <summary>
@@ -60,7 +66,9 @@ namespace Mosaic.UI.Wpf.Controls.VT52Terminal
             return evicted;
         }
 
-        /// <summary>Removes all stored lines.</summary>
+        /// <summary>
+        /// Removes all stored lines.
+        /// </summary>
         public void Clear()
         {
             Array.Clear(_lines, 0, _lines.Length);

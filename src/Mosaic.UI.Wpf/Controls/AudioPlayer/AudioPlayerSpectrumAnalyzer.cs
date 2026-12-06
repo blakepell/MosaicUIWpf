@@ -34,22 +34,34 @@ namespace Mosaic.UI.Wpf.Controls
     {
         #region Constants
 
-        /// <summary>The number of samples fed into each FFT. Must be a power of two.</summary>
+        /// <summary>
+        /// The number of samples fed into each FFT. Must be a power of two.
+        /// </summary>
         private const int FftSize = 1024;
 
-        /// <summary>The lowest signal level (in decibels relative to full scale) mapped to the bottom of a bar.</summary>
+        /// <summary>
+        /// The lowest signal level (in decibels relative to full scale) mapped to the bottom of a bar.
+        /// </summary>
         private const double DecibelFloor = -70.0;
 
-        /// <summary>The interval between visual updates, expressed in milliseconds (~30 fps).</summary>
+        /// <summary>
+        /// The interval between visual updates, expressed in milliseconds (~30 fps).
+        /// </summary>
         private const double FrameIntervalMilliseconds = 33.0;
 
-        /// <summary>How quickly a bar rises toward a higher target value (0 = frozen, 1 = instant).</summary>
+        /// <summary>
+        /// How quickly a bar rises toward a higher target value (0 = frozen, 1 = instant).
+        /// </summary>
         private const double AttackRate = 0.65;
 
-        /// <summary>How quickly a bar falls toward a lower target value (0 = frozen, 1 = instant).</summary>
+        /// <summary>
+        /// How quickly a bar falls toward a lower target value (0 = frozen, 1 = instant).
+        /// </summary>
         private const double DecayRate = 0.18;
 
-        /// <summary>How far a peak-hold marker drops each frame once it is no longer being pushed up.</summary>
+        /// <summary>
+        /// How far a peak-hold marker drops each frame once it is no longer being pushed up.
+        /// </summary>
         private const double PeakFallPerFrame = 0.012;
 
         #endregion
@@ -73,16 +85,24 @@ namespace Mosaic.UI.Wpf.Controls
         private readonly double[] _fftIm = new double[FftSize];
         private double _windowSum;
 
-        /// <summary>Per-band smoothed magnitudes in the range 0..1, used to draw the bars.</summary>
+        /// <summary>
+        /// Per-band smoothed magnitudes in the range 0..1, used to draw the bars.
+        /// </summary>
         private double[] _bandValues = [];
 
-        /// <summary>Per-band peak-hold markers in the range 0..1.</summary>
+        /// <summary>
+        /// Per-band peak-hold markers in the range 0..1.
+        /// </summary>
         private double[] _peakValues = [];
 
-        /// <summary>The first FFT bin (inclusive) contributing to each band.</summary>
+        /// <summary>
+        /// The first FFT bin (inclusive) contributing to each band.
+        /// </summary>
         private int[] _bandBinStart = [];
 
-        /// <summary>The last FFT bin (exclusive) contributing to each band.</summary>
+        /// <summary>
+        /// The last FFT bin (exclusive) contributing to each band.
+        /// </summary>
         private int[] _bandBinEnd = [];
 
         private CancellationTokenSource? _lifecycleCancellation;

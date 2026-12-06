@@ -25,10 +25,14 @@ namespace Mosaic.UI.Wpf.AvalonDock.Serialization
             Content = previousContent;
         }
 
-        /// <summary>Gets the model of the layout item being deserialized.</summary>
+        /// <summary>
+        /// Gets the model of the layout item being deserialized.
+        /// </summary>
         public ISerializableLayoutContent Model { get; }
 
-        /// <summary>Gets or sets the content to assign to the deserialized item.</summary>
+        /// <summary>
+        /// Gets or sets the content to assign to the deserialized item.
+        /// </summary>
         public object? Content { get; set; }
     }
 
@@ -57,7 +61,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Serialization
         /// </summary>
         public event EventHandler<LayoutSerializationCallbackEventArgs>? LayoutSerializationCallback;
 
-        /// <summary>Gets the docking manager whose layout is being serialized.</summary>
+        /// <summary>
+        /// Gets the docking manager whose layout is being serialized.
+        /// </summary>
         public IDockingManager Manager { get; }
 
         /// <inheritdoc/>
@@ -99,12 +105,16 @@ namespace Mosaic.UI.Wpf.AvalonDock.Serialization
             Deserialize(stream);
         }
 
-        /// <summary>Writes the layout DTO to the stream in the concrete format (XML, JSON, etc.).</summary>
+        /// <summary>
+        /// Writes the layout DTO to the stream in the concrete format (XML, JSON, etc.).
+        /// </summary>
         /// <param name="stream">The stream to write to.</param>
         /// <param name="dto">The layout root DTO to serialize.</param>
         protected abstract void SerializeCore(Stream stream, LayoutRootDto dto);
 
-        /// <summary>Reads a layout DTO from the stream in the concrete format.</summary>
+        /// <summary>
+        /// Reads a layout DTO from the stream in the concrete format.
+        /// </summary>
         /// <param name="stream">The stream to read from.</param>
         /// <returns>The deserialized layout root DTO.</returns>
         protected abstract LayoutRootDto DeserializeCore(Stream stream);

@@ -26,52 +26,84 @@ namespace Mosaic.UI.Wpf.AvalonDock.Serialization.Dto
     [JsonDerivedType(typeof(LayoutAnchorableDto), "LayoutAnchorable")]
     public abstract class LayoutContentDto : LayoutElementDto
     {
-        /// <summary>Gets or sets the title.</summary>
+        /// <summary>
+        /// Gets or sets the title.
+        /// </summary>
         public string? Title { get; set; }
 
-        /// <summary>Gets or sets the content identifier.</summary>
+        /// <summary>
+        /// Gets or sets the content identifier.
+        /// </summary>
         public string? ContentId { get; set; }
 
-        /// <summary>Gets or sets a value indicating whether this item is selected.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether this item is selected.
+        /// </summary>
         public bool IsSelected { get; set; }
 
-        /// <summary>Gets or sets a value indicating whether this is the last focused document.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether this is the last focused document.
+        /// </summary>
         public bool IsLastFocusedDocument { get; set; }
 
-        /// <summary>Gets or sets the tooltip text.</summary>
+        /// <summary>
+        /// Gets or sets the tooltip text.
+        /// </summary>
         public string? ToolTip { get; set; }
 
-        /// <summary>Gets or sets the floating left position.</summary>
+        /// <summary>
+        /// Gets or sets the floating left position.
+        /// </summary>
         public double FloatingLeft { get; set; }
 
-        /// <summary>Gets or sets the floating top position.</summary>
+        /// <summary>
+        /// Gets or sets the floating top position.
+        /// </summary>
         public double FloatingTop { get; set; }
 
-        /// <summary>Gets or sets the floating width.</summary>
+        /// <summary>
+        /// Gets or sets the floating width.
+        /// </summary>
         public double FloatingWidth { get; set; }
 
-        /// <summary>Gets or sets the floating height.</summary>
+        /// <summary>
+        /// Gets or sets the floating height.
+        /// </summary>
         public double FloatingHeight { get; set; }
 
-        /// <summary>Gets or sets a value indicating whether this item is maximized.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether this item is maximized.
+        /// </summary>
         public bool IsMaximized { get; set; }
 
-        /// <summary>Gets or sets a value indicating whether this item can be closed.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether this item can be closed.
+        /// </summary>
         public bool CanClose { get; set; }
 
-        /// <summary>Gets or sets a value indicating whether this item can float.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether this item can float.
+        /// </summary>
         public bool CanFloat { get; set; }
 
-        /// <summary>Gets or sets the last activation timestamp.</summary>
+        /// <summary>
+        /// Gets or sets the last activation timestamp.
+        /// </summary>
         public DateTime? LastActivationTimeStamp { get; set; }
 
-        /// <summary>Gets or sets a value indicating whether this item can show on hover.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether this item can show on hover.
+        /// </summary>
         public bool CanShowOnHover { get; set; }
 
-        /// <summary>Gets or sets the previous container identifier.</summary>
+        /// <summary>
+        /// Gets or sets the previous container identifier.
+        /// </summary>
         public string? PreviousContainerId { get; set; }
 
-        /// <summary>Gets or sets the previous container index.</summary>
+        /// <summary>
+        /// Gets or sets the previous container index.
+        /// </summary>
         public int PreviousContainerIndex { get; set; }
     }
 
@@ -80,10 +112,14 @@ namespace Mosaic.UI.Wpf.AvalonDock.Serialization.Dto
     /// </summary>
     public class LayoutDocumentDto : LayoutContentDto
     {
-        /// <summary>Gets or sets the description.</summary>
+        /// <summary>
+        /// Gets or sets the description.
+        /// </summary>
         public string? Description { get; set; }
 
-        /// <summary>Gets or sets a value indicating whether this document can be moved.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether this document can be moved.
+        /// </summary>
         public bool CanMove { get; set; }
     }
 
@@ -92,28 +128,44 @@ namespace Mosaic.UI.Wpf.AvalonDock.Serialization.Dto
     /// </summary>
     public class LayoutAnchorableDto : LayoutContentDto
     {
-        /// <summary>Gets or sets a value indicating whether this anchorable can be hidden.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether this anchorable can be hidden.
+        /// </summary>
         public bool CanHide { get; set; }
 
-        /// <summary>Gets or sets a value indicating whether this anchorable can auto-hide.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether this anchorable can auto-hide.
+        /// </summary>
         public bool CanAutoHide { get; set; }
 
-        /// <summary>Gets or sets the auto-hide width.</summary>
+        /// <summary>
+        /// Gets or sets the auto-hide width.
+        /// </summary>
         public double AutoHideWidth { get; set; }
 
-        /// <summary>Gets or sets the auto-hide height.</summary>
+        /// <summary>
+        /// Gets or sets the auto-hide height.
+        /// </summary>
         public double AutoHideHeight { get; set; }
 
-        /// <summary>Gets or sets the auto-hide minimum width.</summary>
+        /// <summary>
+        /// Gets or sets the auto-hide minimum width.
+        /// </summary>
         public double AutoHideMinWidth { get; set; }
 
-        /// <summary>Gets or sets the auto-hide minimum height.</summary>
+        /// <summary>
+        /// Gets or sets the auto-hide minimum height.
+        /// </summary>
         public double AutoHideMinHeight { get; set; }
 
-        /// <summary>Gets or sets a value indicating whether this anchorable can dock as a tabbed document.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether this anchorable can dock as a tabbed document.
+        /// </summary>
         public bool CanDockAsTabbedDocument { get; set; }
 
-        /// <summary>Gets or sets a value indicating whether this anchorable can be moved.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether this anchorable can be moved.
+        /// </summary>
         public bool CanMove { get; set; }
     }
 
@@ -128,31 +180,49 @@ namespace Mosaic.UI.Wpf.AvalonDock.Serialization.Dto
     [JsonDerivedType(typeof(LayoutAnchorablePaneDto), "LayoutAnchorablePane")]
     public abstract class LayoutPositionableGroupDto : LayoutElementDto
     {
-        /// <summary>Gets or sets the dock width as a string (e.g. "1*", "200").</summary>
+        /// <summary>
+        /// Gets or sets the dock width as a string (e.g. "1*", "200").
+        /// </summary>
         public string? DockWidth { get; set; }
 
-        /// <summary>Gets or sets the dock height as a string (e.g. "1*", "200").</summary>
+        /// <summary>
+        /// Gets or sets the dock height as a string (e.g. "1*", "200").
+        /// </summary>
         public string? DockHeight { get; set; }
 
-        /// <summary>Gets or sets the dock minimum width.</summary>
+        /// <summary>
+        /// Gets or sets the dock minimum width.
+        /// </summary>
         public double DockMinWidth { get; set; }
 
-        /// <summary>Gets or sets the dock minimum height.</summary>
+        /// <summary>
+        /// Gets or sets the dock minimum height.
+        /// </summary>
         public double DockMinHeight { get; set; }
 
-        /// <summary>Gets or sets the floating width.</summary>
+        /// <summary>
+        /// Gets or sets the floating width.
+        /// </summary>
         public double FloatingWidth { get; set; }
 
-        /// <summary>Gets or sets the floating height.</summary>
+        /// <summary>
+        /// Gets or sets the floating height.
+        /// </summary>
         public double FloatingHeight { get; set; }
 
-        /// <summary>Gets or sets the floating left position.</summary>
+        /// <summary>
+        /// Gets or sets the floating left position.
+        /// </summary>
         public double FloatingLeft { get; set; }
 
-        /// <summary>Gets or sets the floating top position.</summary>
+        /// <summary>
+        /// Gets or sets the floating top position.
+        /// </summary>
         public double FloatingTop { get; set; }
 
-        /// <summary>Gets or sets a value indicating whether this group is maximized.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether this group is maximized.
+        /// </summary>
         public bool IsMaximized { get; set; }
     }
 
@@ -161,13 +231,19 @@ namespace Mosaic.UI.Wpf.AvalonDock.Serialization.Dto
     /// </summary>
     public class LayoutPanelDto : LayoutPositionableGroupDto
     {
-        /// <summary>Gets or sets the orientation as a string ("Horizontal" or "Vertical").</summary>
+        /// <summary>
+        /// Gets or sets the orientation as a string ("Horizontal" or "Vertical").
+        /// </summary>
         public string? Orientation { get; set; }
 
-        /// <summary>Gets or sets a value indicating whether docking is allowed.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether docking is allowed.
+        /// </summary>
         public bool CanDock { get; set; }
 
-        /// <summary>Gets or sets the child elements.</summary>
+        /// <summary>
+        /// Gets or sets the child elements.
+        /// </summary>
         public List<LayoutPositionableGroupDto> Children { get; set; } = [];
     }
 
@@ -176,10 +252,14 @@ namespace Mosaic.UI.Wpf.AvalonDock.Serialization.Dto
     /// </summary>
     public class LayoutDocumentPaneGroupDto : LayoutPositionableGroupDto
     {
-        /// <summary>Gets or sets the orientation as a string ("Horizontal" or "Vertical").</summary>
+        /// <summary>
+        /// Gets or sets the orientation as a string ("Horizontal" or "Vertical").
+        /// </summary>
         public string? Orientation { get; set; }
 
-        /// <summary>Gets or sets the child document panes and pane groups.</summary>
+        /// <summary>
+        /// Gets or sets the child document panes and pane groups.
+        /// </summary>
         public List<LayoutPositionableGroupDto> Children { get; set; } = [];
     }
 
@@ -188,13 +268,19 @@ namespace Mosaic.UI.Wpf.AvalonDock.Serialization.Dto
     /// </summary>
     public class LayoutDocumentPaneDto : LayoutPositionableGroupDto
     {
-        /// <summary>Gets or sets the pane identifier.</summary>
+        /// <summary>
+        /// Gets or sets the pane identifier.
+        /// </summary>
         public string? Id { get; set; }
 
-        /// <summary>Gets or sets a value indicating whether to show the header.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether to show the header.
+        /// </summary>
         public bool ShowHeader { get; set; }
 
-        /// <summary>Gets or sets the child content items.</summary>
+        /// <summary>
+        /// Gets or sets the child content items.
+        /// </summary>
         public List<LayoutContentDto> Children { get; set; } = [];
     }
 
@@ -203,10 +289,14 @@ namespace Mosaic.UI.Wpf.AvalonDock.Serialization.Dto
     /// </summary>
     public class LayoutAnchorablePaneGroupDto : LayoutPositionableGroupDto
     {
-        /// <summary>Gets or sets the orientation as a string ("Horizontal" or "Vertical").</summary>
+        /// <summary>
+        /// Gets or sets the orientation as a string ("Horizontal" or "Vertical").
+        /// </summary>
         public string? Orientation { get; set; }
 
-        /// <summary>Gets or sets the child anchorable panes and pane groups.</summary>
+        /// <summary>
+        /// Gets or sets the child anchorable panes and pane groups.
+        /// </summary>
         public List<LayoutPositionableGroupDto> Children { get; set; } = [];
     }
 
@@ -215,13 +305,19 @@ namespace Mosaic.UI.Wpf.AvalonDock.Serialization.Dto
     /// </summary>
     public class LayoutAnchorablePaneDto : LayoutPositionableGroupDto
     {
-        /// <summary>Gets or sets the pane identifier.</summary>
+        /// <summary>
+        /// Gets or sets the pane identifier.
+        /// </summary>
         public string? Id { get; set; }
 
-        /// <summary>Gets or sets the pane name.</summary>
+        /// <summary>
+        /// Gets or sets the pane name.
+        /// </summary>
         public string? Name { get; set; }
 
-        /// <summary>Gets or sets the child anchorables.</summary>
+        /// <summary>
+        /// Gets or sets the child anchorables.
+        /// </summary>
         public List<LayoutAnchorableDto> Children { get; set; } = [];
     }
 
@@ -230,7 +326,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Serialization.Dto
     /// </summary>
     public class LayoutAnchorSideDto : LayoutElementDto
     {
-        /// <summary>Gets or sets the child anchor groups.</summary>
+        /// <summary>
+        /// Gets or sets the child anchor groups.
+        /// </summary>
         public List<LayoutAnchorGroupDto> Children { get; set; } = [];
     }
 
@@ -239,13 +337,19 @@ namespace Mosaic.UI.Wpf.AvalonDock.Serialization.Dto
     /// </summary>
     public class LayoutAnchorGroupDto : LayoutElementDto
     {
-        /// <summary>Gets or sets the group identifier.</summary>
+        /// <summary>
+        /// Gets or sets the group identifier.
+        /// </summary>
         public string? Id { get; set; }
 
-        /// <summary>Gets or sets the previous container identifier.</summary>
+        /// <summary>
+        /// Gets or sets the previous container identifier.
+        /// </summary>
         public string? PreviousContainerId { get; set; }
 
-        /// <summary>Gets or sets the child anchorables.</summary>
+        /// <summary>
+        /// Gets or sets the child anchorables.
+        /// </summary>
         public List<LayoutAnchorableDto> Children { get; set; } = [];
     }
 
@@ -264,7 +368,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Serialization.Dto
     /// </summary>
     public class LayoutDocumentFloatingWindowDto : LayoutFloatingWindowDto
     {
-        /// <summary>Gets or sets the root panel.</summary>
+        /// <summary>
+        /// Gets or sets the root panel.
+        /// </summary>
         public LayoutDocumentPaneGroupDto? RootPanel { get; set; }
     }
 
@@ -273,7 +379,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Serialization.Dto
     /// </summary>
     public class LayoutAnchorableFloatingWindowDto : LayoutFloatingWindowDto
     {
-        /// <summary>Gets or sets the root panel.</summary>
+        /// <summary>
+        /// Gets or sets the root panel.
+        /// </summary>
         public LayoutAnchorablePaneGroupDto? RootPanel { get; set; }
     }
 
@@ -282,25 +390,39 @@ namespace Mosaic.UI.Wpf.AvalonDock.Serialization.Dto
     /// </summary>
     public class LayoutRootDto : LayoutElementDto
     {
-        /// <summary>Gets or sets the root panel.</summary>
+        /// <summary>
+        /// Gets or sets the root panel.
+        /// </summary>
         public LayoutPanelDto? RootPanel { get; set; }
 
-        /// <summary>Gets or sets the top side.</summary>
+        /// <summary>
+        /// Gets or sets the top side.
+        /// </summary>
         public LayoutAnchorSideDto? TopSide { get; set; }
 
-        /// <summary>Gets or sets the right side.</summary>
+        /// <summary>
+        /// Gets or sets the right side.
+        /// </summary>
         public LayoutAnchorSideDto? RightSide { get; set; }
 
-        /// <summary>Gets or sets the left side.</summary>
+        /// <summary>
+        /// Gets or sets the left side.
+        /// </summary>
         public LayoutAnchorSideDto? LeftSide { get; set; }
 
-        /// <summary>Gets or sets the bottom side.</summary>
+        /// <summary>
+        /// Gets or sets the bottom side.
+        /// </summary>
         public LayoutAnchorSideDto? BottomSide { get; set; }
 
-        /// <summary>Gets or sets the floating windows.</summary>
+        /// <summary>
+        /// Gets or sets the floating windows.
+        /// </summary>
         public List<LayoutFloatingWindowDto> FloatingWindows { get; set; } = [];
 
-        /// <summary>Gets or sets the hidden anchorables.</summary>
+        /// <summary>
+        /// Gets or sets the hidden anchorables.
+        /// </summary>
         public List<LayoutAnchorableDto> Hidden { get; set; } = [];
     }
 }

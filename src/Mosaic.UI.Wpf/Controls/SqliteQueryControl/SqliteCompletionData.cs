@@ -9,12 +9,15 @@ using Mosaic.UI.Wpf.Controls.Scripting;
 
 namespace Mosaic.UI.Wpf.Controls;
 
-/// <summary>Schema metadata rendered with the script editor's completion popup chrome.</summary>
+/// <summary>
+/// Schema metadata rendered with the script editor's completion popup chrome.
+/// </summary>
 internal sealed class SqliteCompletionData(string text, string kind, string detail, string summary, double priority = 1.0)
     : SyntaxCompletionData(text, new ScriptCompletionDescription(kind == "PrimaryKey" ? "Primary key" : kind,
         kind is "Table" or "View" ? string.Empty : detail, summary), priority: priority)
 {
     public string Kind => kind;
+
     public string Detail => detail;
 
     internal static void ConfigureWindow(CompletionWindow window, MosaicThemeMode theme)

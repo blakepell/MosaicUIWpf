@@ -15,13 +15,19 @@ namespace Mosaic.UI.Wpf.Controls.VT52Terminal
     /// </summary>
     public enum TerminalEmulationMode
     {
-        /// <summary>ANSI/VT-compatible parsing suitable for PC bulletin board systems.</summary>
+        /// <summary>
+        /// ANSI/VT-compatible parsing suitable for PC bulletin board systems.
+        /// </summary>
         Ansi,
 
-        /// <summary>VT52 parsing, including its two-byte direct cursor addressing sequences.</summary>
+        /// <summary>
+        /// VT52 parsing, including its two-byte direct cursor addressing sequences.
+        /// </summary>
         Vt52,
 
-        /// <summary>Basic teletype parsing without interpreting escape sequences.</summary>
+        /// <summary>
+        /// Basic teletype parsing without interpreting escape sequences.
+        /// </summary>
         Tty
     }
 }

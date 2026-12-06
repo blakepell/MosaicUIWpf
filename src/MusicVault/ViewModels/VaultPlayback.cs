@@ -17,7 +17,9 @@ using NAudio.Wave;
 
 namespace MusicVault;
 
-/// <summary>A track occurrence in the playback queue.</summary>
+/// <summary>
+/// A track occurrence in the playback queue.
+/// </summary>
 public sealed record QueueItem(long Key, Track Track)
 {
     public override string ToString() => Track.ToString();
@@ -63,14 +65,23 @@ public partial class VaultViewModel
     [ObservableProperty] private bool _showNowPlayingArtwork = true;
 
     public Track? CurrentTrack => CurrentQueueItem?.Track;
+
     public string PlayIcon => IsPlaying ? "" : "";
+
     public string PlayLabel => IsPlaying ? "Pause" : "Play";
+
     public string ElapsedText => AudioTime.Format(Elapsed);
+
     public string DurationText => AudioTime.Format(Duration);
+
     public double SeekLimit => Math.Max(0.001, Duration);
+
     public bool CanSeek => Duration > 0;
+
     public string RepeatIcon => Repeat == RepeatMode.One ? "" : "";
+
     public string RepeatLabel => Repeat switch { RepeatMode.All => "Repeat all", RepeatMode.One => "Repeat one", _ => "Repeat off" };
+
     public bool RepeatEnabled => Repeat != RepeatMode.Off;
 
     public VaultViewModel() => _player.Finished += PlaybackFinished;

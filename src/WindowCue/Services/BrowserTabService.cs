@@ -21,11 +21,15 @@ namespace WindowCue.Services
     public class BrowserTabService
     {
         internal BackgroundOperationRunner Work { get; } = new();
+
         internal BackgroundOperationRunner PickerWork { get; } = new();
+
         // Presentation clicks must not be rejected because the periodic inspector is busy.
         internal BackgroundOperationRunner ActivationWork { get; } = new();
 
-        /// <summary>Returns discoverable tabs from every top-level browser window.</summary>
+        /// <summary>
+        /// Returns discoverable tabs from every top-level browser window.
+        /// </summary>
         public List<BrowserTabInfo> GetOpenTabs(string processName = "msedge") =>
             GetOpenTabs(processName, out _);
 

@@ -291,31 +291,43 @@ namespace BbsNavigator.Views
             Keyboard.Focus(Terminal);
         }
 
-        /// <summary>Gets whether incoming output is prevented from jumping to the live bottom.</summary>
+        /// <summary>
+        /// Gets whether incoming output is prevented from jumping to the live bottom.
+        /// </summary>
         public bool IsScrollbackLocked => _scrollbackLocked;
 
-        /// <summary>Gets whether DoorWay extended-key mode is active.</summary>
+        /// <summary>
+        /// Gets whether DoorWay extended-key mode is active.
+        /// </summary>
         public bool IsDoorwayMode => Terminal.DoorwayMode;
 
-        /// <summary>Toggles DOS DoorWay extended-key mode for the active session.</summary>
+        /// <summary>
+        /// Toggles DOS DoorWay extended-key mode for the active session.
+        /// </summary>
         public void ToggleDoorwayMode()
         {
             DoorwayToggle.IsChecked = DoorwayToggle.IsChecked != true;
         }
 
-        /// <summary>Toggles whether the numeric keypad sends navigation keys for the active session.</summary>
+        /// <summary>
+        /// Toggles whether the numeric keypad sends navigation keys for the active session.
+        /// </summary>
         public void ToggleKeypadNavigation()
         {
             KeypadToggle.IsChecked = KeypadToggle.IsChecked != true;
         }
 
-        /// <summary>Toggles whether the current scrollback position is held as new output arrives.</summary>
+        /// <summary>
+        /// Toggles whether the current scrollback position is held as new output arrives.
+        /// </summary>
         public void ToggleScrollbackLock()
         {
             ScrollLockToggle.IsChecked = ScrollLockToggle.IsChecked != true;
         }
 
-        /// <summary>Opens incremental search across the current screen and retained scrollback.</summary>
+        /// <summary>
+        /// Opens incremental search across the current screen and retained scrollback.
+        /// </summary>
         public void SearchTerminal()
         {
             _scrollbackLocked = true;
@@ -323,7 +335,9 @@ namespace BbsNavigator.Views
             Terminal.OpenSearch();
         }
 
-        /// <summary>Sends the profile's saved username without exposing it on the application UI.</summary>
+        /// <summary>
+        /// Sends the profile's saved username without exposing it on the application UI.
+        /// </summary>
         public async Task SendUserNameAsync()
         {
             await RunTextOperationAsync(async ct =>
@@ -335,7 +349,9 @@ namespace BbsNavigator.Views
             }, "Saved username sent.");
         }
 
-        /// <summary>Sends the profile's saved password without placing it on the clipboard.</summary>
+        /// <summary>
+        /// Sends the profile's saved password without placing it on the clipboard.
+        /// </summary>
         public async Task SendPasswordAsync()
         {
             await RunTextOperationAsync(async ct =>

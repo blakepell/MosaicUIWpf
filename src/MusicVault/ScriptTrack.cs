@@ -12,7 +12,9 @@ using System.ComponentModel;
 
 namespace MusicVault;
 
-/// <summary>A detached track with editable catalog and audio metadata.</summary>
+/// <summary>
+/// A detached track with editable catalog and audio metadata.
+/// </summary>
 public sealed class ScriptTrack
 {
     private TrackEdits _original;
@@ -34,31 +36,65 @@ public sealed class ScriptTrack
         _original = ReadEdits();
     }
 
-    /// <summary>Gets the catalog track identifier.</summary>
+    /// <summary>
+    /// Gets the catalog track identifier.
+    /// </summary>
     public long Id { get; }
-    /// <summary>Gets the audio file path.</summary>
+
+    /// <summary>
+    /// Gets the audio file path.
+    /// </summary>
     public string Path { get; }
-    /// <summary>Gets the duration in seconds.</summary>
+
+    /// <summary>
+    /// Gets the duration in seconds.
+    /// </summary>
     public double Duration { get; }
-    /// <summary>Gets a value that indicates whether the track has album artwork.</summary>
+
+    /// <summary>
+    /// Gets a value that indicates whether the track has album artwork.
+    /// </summary>
     public bool HasAlbumArt { get; }
-    /// <summary>Gets a value that indicates whether the track is a favorite.</summary>
+
+    /// <summary>
+    /// Gets a value that indicates whether the track is a favorite.
+    /// </summary>
     public bool IsFavorite { get; }
-    /// <summary>Gets a value that indicates whether the track is pinned.</summary>
+
+    /// <summary>
+    /// Gets a value that indicates whether the track is pinned.
+    /// </summary>
     public bool IsPinned { get; }
 
-    /// <summary>Gets or sets the track title.</summary>
+    /// <summary>
+    /// Gets or sets the track title.
+    /// </summary>
     [Description("The track title. Assign a value and call client.SaveTrack to persist it.")]
     public string Title { get; set; }
-    /// <summary>Gets or sets the track artist.</summary>
+
+    /// <summary>
+    /// Gets or sets the track artist.
+    /// </summary>
     public string Artist { get; set; }
-    /// <summary>Gets or sets the album title.</summary>
+
+    /// <summary>
+    /// Gets or sets the album title.
+    /// </summary>
     public string Album { get; set; }
-    /// <summary>Gets or sets the album artist.</summary>
+
+    /// <summary>
+    /// Gets or sets the album artist.
+    /// </summary>
     public string AlbumArtist { get; set; }
-    /// <summary>Gets or sets the disc number. Zero clears it.</summary>
+
+    /// <summary>
+    /// Gets or sets the disc number. Zero clears it.
+    /// </summary>
     public int Disc { get; set; }
-    /// <summary>Gets or sets the track number. Zero clears it.</summary>
+
+    /// <summary>
+    /// Gets or sets the track number. Zero clears it.
+    /// </summary>
     public int TrackNumber { get; set; }
 
     internal TrackEdits ReadEdits()
@@ -80,7 +116,9 @@ public sealed class ScriptTrack
     internal void AcceptChanges(TrackEdits submitted) => _original = submitted;
 }
 
-/// <summary>Contains the fields requested by a script. Null means that the field was left alone.</summary>
+/// <summary>
+/// Contains the fields requested by a script. Null means that the field was left alone.
+/// </summary>
 internal sealed record TrackEdits(string? Title, string? Artist, string? Album, string? AlbumArtist, int? Disc, int? TrackNumber)
 {
     internal bool IsEmpty => this is

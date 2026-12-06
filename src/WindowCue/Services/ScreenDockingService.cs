@@ -25,7 +25,9 @@ namespace WindowCue.Services
     public class MonitorInfo
     {
         public string DeviceName { get; set; } = string.Empty;
+
         public Rect WorkArea { get; set; }
+
         public bool IsPrimary { get; set; }
     }
 
@@ -35,10 +37,14 @@ namespace WindowCue.Services
     /// </summary>
     public class ScreenDockingService
     {
-        /// <summary>The width of the vertical presentation toolbar in device-independent pixels.</summary>
+        /// <summary>
+        /// The width of the vertical presentation toolbar in device-independent pixels.
+        /// </summary>
         public const double ToolbarWidth = 72;
 
-        /// <summary>Returns information about all connected monitors.</summary>
+        /// <summary>
+        /// Returns information about all connected monitors.
+        /// </summary>
         public List<MonitorInfo> GetMonitors()
         {
             var monitors = new List<MonitorInfo>();

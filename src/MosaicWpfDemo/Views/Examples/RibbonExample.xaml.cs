@@ -642,25 +642,39 @@ namespace MosaicWpfDemo.Views.Examples
     /// </summary>
     public sealed class RibbonStyleItem
     {
-        /// <summary>Gets or sets the style name.</summary>
+        /// <summary>
+        /// Gets or sets the style name.
+        /// </summary>
         public string Name { get; init; } = string.Empty;
 
-        /// <summary>Gets or sets the document font size in DIPs.</summary>
+        /// <summary>
+        /// Gets or sets the document font size in DIPs.
+        /// </summary>
         public double FontSize { get; init; } = 14.667;
 
-        /// <summary>Gets the size used for the gallery sample.</summary>
+        /// <summary>
+        /// Gets the size used for the gallery sample.
+        /// </summary>
         public double PreviewSize => Math.Min(20, Math.Max(11, FontSize * 0.75));
 
-        /// <summary>Gets or sets the weight.</summary>
+        /// <summary>
+        /// Gets or sets the weight.
+        /// </summary>
         public FontWeight FontWeight { get; init; } = FontWeights.Normal;
 
-        /// <summary>Gets or sets the style.</summary>
+        /// <summary>
+        /// Gets or sets the style.
+        /// </summary>
         public FontStyle FontStyle { get; init; } = FontStyles.Normal;
 
-        /// <summary>Gets or sets an optional color; <c>null</c> uses the document color.</summary>
+        /// <summary>
+        /// Gets or sets an optional color; <c>null</c> uses the document color.
+        /// </summary>
         public Brush? Foreground { get; init; }
 
-        /// <summary>Applies the style to a paragraph.</summary>
+        /// <summary>
+        /// Applies the style to a paragraph.
+        /// </summary>
         public void ApplyTo(Paragraph paragraph)
         {
             paragraph.FontSize = FontSize;
@@ -703,19 +717,29 @@ namespace MosaicWpfDemo.Views.Examples
     /// </summary>
     public sealed class RibbonPictureStyle
     {
-        /// <summary>Gets or sets the style name.</summary>
+        /// <summary>
+        /// Gets or sets the style name.
+        /// </summary>
         public string Name { get; init; } = string.Empty;
 
-        /// <summary>Gets or sets the picture fill.</summary>
+        /// <summary>
+        /// Gets or sets the picture fill.
+        /// </summary>
         public Brush Fill { get; init; } = Brushes.SteelBlue;
 
-        /// <summary>Gets or sets the frame color.</summary>
+        /// <summary>
+        /// Gets or sets the frame color.
+        /// </summary>
         public Brush Frame { get; init; } = Brushes.White;
 
-        /// <summary>Gets or sets the frame thickness.</summary>
+        /// <summary>
+        /// Gets or sets the frame thickness.
+        /// </summary>
         public Thickness FrameThickness { get; init; }
 
-        /// <summary>Gets or sets the corner radius.</summary>
+        /// <summary>
+        /// Gets or sets the corner radius.
+        /// </summary>
         public CornerRadius Corner { get; init; }
 
         internal static List<RibbonPictureStyle> CreateDefaults()
@@ -780,47 +804,71 @@ namespace MosaicWpfDemo.Views.Examples
             };
         }
 
-        /// <summary>Occurs whenever the view model reports a message, so the host can log it.</summary>
+        /// <summary>
+        /// Occurs whenever the view model reports a message, so the host can log it.
+        /// </summary>
         public event Action<string>? Logged;
 
-        /// <summary>Gets the build configurations shown in the Config combo box.</summary>
+        /// <summary>
+        /// Gets the build configurations shown in the Config combo box.
+        /// </summary>
         public IReadOnlyList<string> Configurations { get; } = new[] { "Debug", "Release", "Staging" };
 
-        /// <summary>Gets the exception categories listed in the Break on Exceptions drop-down.</summary>
+        /// <summary>
+        /// Gets the exception categories listed in the Break on Exceptions drop-down.
+        /// </summary>
         public ObservableCollection<RibbonExceptionFilter> ExceptionFilters { get; }
 
-        /// <summary>Gets the projects listed in the Recent drop-down.</summary>
+        /// <summary>
+        /// Gets the projects listed in the Recent drop-down.
+        /// </summary>
         public ObservableCollection<RibbonRecentProject> RecentProjects { get; }
 
-        /// <summary>Gets the accent colors shown in the gallery.</summary>
+        /// <summary>
+        /// Gets the accent colors shown in the gallery.
+        /// </summary>
         public IReadOnlyList<RibbonAccentItem> Accents { get; }
 
-        /// <summary>Gets or sets the selected build configuration (two-way bound to the combo box).</summary>
+        /// <summary>
+        /// Gets or sets the selected build configuration (two-way bound to the combo box).
+        /// </summary>
         [ObservableProperty]
         public partial string Configuration { get; set; } = "Debug";
 
-        /// <summary>Gets or sets a value indicating whether watch mode is on (two-way bound to a toggle button).</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether watch mode is on (two-way bound to a toggle button).
+        /// </summary>
         [ObservableProperty]
         public partial bool IsWatchMode { get; set; }
 
-        /// <summary>Gets or sets a value indicating whether warnings are errors (two-way bound to a check box).</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether warnings are errors (two-way bound to a check box).
+        /// </summary>
         [ObservableProperty]
         public partial bool WarningsAsErrors { get; set; }
 
-        /// <summary>Gets or sets a value indicating whether the debugger breaks on exceptions (a checkable split button).</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether the debugger breaks on exceptions (a checkable split button).
+        /// </summary>
         [ObservableProperty]
         public partial bool BreakOnExceptions { get; set; } = true;
 
-        /// <summary>Gets or sets the accent picked in the gallery.</summary>
+        /// <summary>
+        /// Gets or sets the accent picked in the gallery.
+        /// </summary>
         [ObservableProperty]
         public partial RibbonAccentItem? SelectedAccent { get; set; }
 
-        /// <summary>Gets or sets the text of the Ribbon's footer message bar; <c>null</c> hides it.</summary>
+        /// <summary>
+        /// Gets or sets the text of the Ribbon's footer message bar; <c>null</c> hides it.
+        /// </summary>
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(HasMessage))]
         public partial string? Message { get; set; }
 
-        /// <summary>Gets a value indicating whether the message bar is shown.</summary>
+        /// <summary>
+        /// Gets a value indicating whether the message bar is shown.
+        /// </summary>
         public bool HasMessage => !string.IsNullOrEmpty(Message);
 
         partial void OnMessageChanged(string? value)
@@ -902,10 +950,14 @@ namespace MosaicWpfDemo.Views.Examples
             IsEnabled = isEnabled;
         }
 
-        /// <summary>Gets the category name.</summary>
+        /// <summary>
+        /// Gets the category name.
+        /// </summary>
         public string Name { get; }
 
-        /// <summary>Gets or sets a value indicating whether the debugger breaks on this category.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether the debugger breaks on this category.
+        /// </summary>
         [ObservableProperty]
         public partial bool IsEnabled { get; set; }
     }
@@ -930,10 +982,14 @@ namespace MosaicWpfDemo.Views.Examples
             Brush.Freeze();
         }
 
-        /// <summary>Gets the display name.</summary>
+        /// <summary>
+        /// Gets the display name.
+        /// </summary>
         public string Name { get; }
 
-        /// <summary>Gets the swatch brush.</summary>
+        /// <summary>
+        /// Gets the swatch brush.
+        /// </summary>
         public SolidColorBrush Brush { get; }
     }
 
@@ -942,7 +998,9 @@ namespace MosaicWpfDemo.Views.Examples
     /// </summary>
     public sealed class InverseBooleanConverter : IValueConverter
     {
-        /// <summary>Gets the shared instance.</summary>
+        /// <summary>
+        /// Gets the shared instance.
+        /// </summary>
         public static InverseBooleanConverter Instance { get; } = new();
 
         /// <inheritdoc />

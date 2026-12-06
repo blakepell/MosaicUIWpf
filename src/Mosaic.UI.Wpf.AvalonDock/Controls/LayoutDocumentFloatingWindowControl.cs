@@ -70,7 +70,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
             set => SetValue(SingleContentLayoutItemProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="SingleContentLayoutItem"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="SingleContentLayoutItem"/> property.
+        /// </summary>
         private static void OnSingleContentLayoutItemChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((LayoutDocumentFloatingWindowControl)d).OnSingleContentLayoutItemChanged(e);
 
         /// <summary>

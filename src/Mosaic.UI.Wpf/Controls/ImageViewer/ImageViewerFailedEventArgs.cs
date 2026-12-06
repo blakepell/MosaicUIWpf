@@ -17,16 +17,24 @@ namespace Mosaic.UI.Wpf.Controls
     /// </summary>
     public enum ImageViewerOperation
     {
-        /// <summary>Loading the image referenced by <see cref="ImageViewer.ImagePath"/>.</summary>
+        /// <summary>
+        /// Loading the image referenced by <see cref="ImageViewer.ImagePath"/>.
+        /// </summary>
         Load,
 
-        /// <summary>Saving the image to disk ("Save As").</summary>
+        /// <summary>
+        /// Saving the image to disk ("Save As").
+        /// </summary>
         Save,
 
-        /// <summary>Copying the image to the clipboard.</summary>
+        /// <summary>
+        /// Copying the image to the clipboard.
+        /// </summary>
         CopyImage,
 
-        /// <summary>Copying the image's file path to the clipboard.</summary>
+        /// <summary>
+        /// Copying the image's file path to the clipboard.
+        /// </summary>
         CopyPath
     }
 

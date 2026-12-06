@@ -14,7 +14,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Layout
     {
         private AnchorSide _side;
 
-        /// <summary>Gets the side (top, bottom, left, right) that this layout is anchored in the layout.</summary>
+        /// <summary>
+        /// Gets the side (top, bottom, left, right) that this layout is anchored in the layout.
+        /// </summary>
         public AnchorSide Side
         {
             get => _side;

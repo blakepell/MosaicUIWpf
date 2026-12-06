@@ -20,13 +20,19 @@ namespace Mosaic.UI.Wpf.Controls
     /// </summary>
     public sealed class RibbonRestoreResult
     {
-        /// <summary>Gets a value indicating whether the input was readable and its preferences were applied.</summary>
+        /// <summary>
+        /// Gets a value indicating whether the input was readable and its preferences were applied.
+        /// </summary>
         public bool Success { get; internal set; }
 
-        /// <summary>Gets the schema version found in the input, or 0 when unreadable.</summary>
+        /// <summary>
+        /// Gets the schema version found in the input, or 0 when unreadable.
+        /// </summary>
         public int Version { get; internal set; }
 
-        /// <summary>Gets diagnostics for skipped values (unknown commands, invalid enums, duplicates, newer schema).</summary>
+        /// <summary>
+        /// Gets diagnostics for skipped values (unknown commands, invalid enums, duplicates, newer schema).
+        /// </summary>
         public List<string> Diagnostics { get; } = new();
     }
 
@@ -47,10 +53,14 @@ namespace Mosaic.UI.Wpf.Controls
     /// </remarks>
     public static class RibbonSerializer
     {
-        /// <summary>The schema version written by <see cref="Serialize"/>.</summary>
+        /// <summary>
+        /// The schema version written by <see cref="Serialize"/>.
+        /// </summary>
         public const int CurrentVersion = 1;
 
-        /// <summary>The largest preferences document, in characters, that <see cref="Deserialize"/> and <see cref="LoadFromFile"/> accept.</summary>
+        /// <summary>
+        /// The largest preferences document, in characters, that <see cref="Deserialize"/> and <see cref="LoadFromFile"/> accept.
+        /// </summary>
         public const int MaxDocumentLength = 1024 * 1024;
 
         private const string RootName = "RibbonPreferences";

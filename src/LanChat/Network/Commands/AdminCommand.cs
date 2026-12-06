@@ -1,11 +1,16 @@
 namespace LanChat.Network.Commands;
 
-/// <summary>Toggles whether another user is an admin.</summary>
+/// <summary>
+/// Toggles whether another user is an admin.
+/// </summary>
 public class AdminCommand : ISlashCommand
 {
     public string Name => "admin";
+
     public string Usage => "/admin <username>";
+
     public string Description => "Toggles whether a user is an admin.";
+
     public bool AdminOnly => true;
 
     public async Task<string?> ExecuteAsync(ChatServer server, ChatUser user, string args, CancellationToken ct)

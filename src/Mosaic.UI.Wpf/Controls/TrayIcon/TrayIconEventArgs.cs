@@ -15,10 +15,14 @@ namespace Mosaic.UI.Wpf.Controls
     /// </summary>
     public enum TrayIconInputSource
     {
-        /// <summary>The interaction came from the mouse (or pen/touch promoted to mouse).</summary>
+        /// <summary>
+        /// The interaction came from the mouse (or pen/touch promoted to mouse).
+        /// </summary>
         Mouse,
 
-        /// <summary>The interaction came from the keyboard (Enter/Space, Shift+F10 or the Menu key while the icon has focus).</summary>
+        /// <summary>
+        /// The interaction came from the keyboard (Enter/Space, Shift+F10 or the Menu key while the icon has focus).
+        /// </summary>
         Keyboard
     }
 

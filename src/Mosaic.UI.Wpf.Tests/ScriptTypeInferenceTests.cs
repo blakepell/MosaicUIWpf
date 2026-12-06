@@ -161,6 +161,7 @@ public class ScriptTypeInferenceTests
     public class PanelCommands
     {
         public int Count => 0;
+
         public List<Panel> Items { get; } = [];
         public Panel CreateTool(string id, string title) => new();
         public Panel CreateTool(string id, string title, string side) => new();

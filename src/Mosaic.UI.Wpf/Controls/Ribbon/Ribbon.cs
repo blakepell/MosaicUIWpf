@@ -39,10 +39,14 @@ namespace Mosaic.UI.Wpf.Controls
 
         private FrameworkElement _presentation;
 
-        /// <summary>Gets the command key being added.</summary>
+        /// <summary>
+        /// Gets the command key being added.
+        /// </summary>
         public string Key { get; }
 
-        /// <summary>Gets the source command.</summary>
+        /// <summary>
+        /// Gets the source command.
+        /// </summary>
         public IRibbonControl Source { get; }
 
         /// <summary>
@@ -81,10 +85,14 @@ namespace Mosaic.UI.Wpf.Controls
             Presentation = presentation;
         }
 
-        /// <summary>Gets the command key.</summary>
+        /// <summary>
+        /// Gets the command key.
+        /// </summary>
         public string Key { get; }
 
-        /// <summary>Gets the Quick Access Toolbar presentation.</summary>
+        /// <summary>
+        /// Gets the Quick Access Toolbar presentation.
+        /// </summary>
         public FrameworkElement Presentation { get; }
     }
 
@@ -180,10 +188,14 @@ namespace Mosaic.UI.Wpf.Controls
                 OnLayoutModeChanged),
             RibbonValidation.IsDefined<RibbonLayoutMode>);
 
-        /// <summary>Gets the effective layout mode of an element inside a Ribbon.</summary>
+        /// <summary>
+        /// Gets the effective layout mode of an element inside a Ribbon.
+        /// </summary>
         public static RibbonLayoutMode GetLayoutMode(DependencyObject element) => (RibbonLayoutMode)element.GetValue(LayoutModeProperty);
 
-        /// <summary>Sets the layout mode. Set it on the <see cref="Ribbon"/>.</summary>
+        /// <summary>
+        /// Sets the layout mode. Set it on the <see cref="Ribbon"/>.
+        /// </summary>
         public static void SetLayoutMode(DependencyObject element, RibbonLayoutMode value) => element.SetValue(LayoutModeProperty, value);
 
         /// <summary>
@@ -196,10 +208,14 @@ namespace Mosaic.UI.Wpf.Controls
                 OnDensityChanged),
             RibbonValidation.IsDefined<UserInterfaceDensity>);
 
-        /// <summary>Gets the effective density of an element inside a Ribbon.</summary>
+        /// <summary>
+        /// Gets the effective density of an element inside a Ribbon.
+        /// </summary>
         public static UserInterfaceDensity GetDensity(DependencyObject element) => (UserInterfaceDensity)element.GetValue(DensityProperty);
 
-        /// <summary>Sets the density. Set it on the <see cref="Ribbon"/>.</summary>
+        /// <summary>
+        /// Sets the density. Set it on the <see cref="Ribbon"/>.
+        /// </summary>
         public static void SetDensity(DependencyObject element, UserInterfaceDensity value) => element.SetValue(DensityProperty, value);
 
         /// <summary>
@@ -212,7 +228,9 @@ namespace Mosaic.UI.Wpf.Controls
 
         #region Dependency properties
 
-        /// <summary>Gets or sets the layout mode (a user preference).</summary>
+        /// <summary>
+        /// Gets or sets the layout mode (a user preference).
+        /// </summary>
         [Category("Ribbon")]
         [Description("Classic (multi-row groups) or Simplified (single row).")]
         public RibbonLayoutMode LayoutMode
@@ -221,7 +239,9 @@ namespace Mosaic.UI.Wpf.Controls
             set => SetValue(LayoutModeProperty, value);
         }
 
-        /// <summary>Gets or sets the command density (a user preference independent of the layout mode).</summary>
+        /// <summary>
+        /// Gets or sets the command density (a user preference independent of the layout mode).
+        /// </summary>
         [Category("Ribbon")]
         public UserInterfaceDensity Density
         {
@@ -229,11 +249,15 @@ namespace Mosaic.UI.Wpf.Controls
             set => SetValue(DensityProperty, value);
         }
 
-        /// <summary>Identifies the <see cref="CanChangeLayoutMode"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="CanChangeLayoutMode"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty CanChangeLayoutModeProperty = DependencyProperty.Register(
             nameof(CanChangeLayoutMode), typeof(bool), typeof(Ribbon), new FrameworkPropertyMetadata(true));
 
-        /// <summary>Gets or sets a value indicating whether the user may switch between Classic and Simplified.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether the user may switch between Classic and Simplified.
+        /// </summary>
         [Category("Ribbon")]
         public bool CanChangeLayoutMode
         {
@@ -241,7 +265,9 @@ namespace Mosaic.UI.Wpf.Controls
             set => SetValue(CanChangeLayoutModeProperty, value);
         }
 
-        /// <summary>Identifies the <see cref="IsMinimized"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="IsMinimized"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty IsMinimizedProperty = DependencyProperty.Register(
             nameof(IsMinimized), typeof(bool), typeof(Ribbon),
             new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnIsMinimizedChanged, CoerceIsMinimized));
@@ -257,11 +283,15 @@ namespace Mosaic.UI.Wpf.Controls
             set => SetValue(IsMinimizedProperty, value);
         }
 
-        /// <summary>Identifies the <see cref="IsMinimizable"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="IsMinimizable"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty IsMinimizableProperty = DependencyProperty.Register(
             nameof(IsMinimizable), typeof(bool), typeof(Ribbon), new FrameworkPropertyMetadata(true, (d, _) => d.CoerceValue(IsMinimizedProperty)));
 
-        /// <summary>Gets or sets a value indicating whether the user may minimize the Ribbon.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether the user may minimize the Ribbon.
+        /// </summary>
         [Category("Ribbon")]
         public bool IsMinimizable
         {
@@ -269,12 +299,16 @@ namespace Mosaic.UI.Wpf.Controls
             set => SetValue(IsMinimizableProperty, value);
         }
 
-        /// <summary>Identifies the <see cref="IsMinimizedPopupOpen"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="IsMinimizedPopupOpen"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty IsMinimizedPopupOpenProperty = DependencyProperty.Register(
             nameof(IsMinimizedPopupOpen), typeof(bool), typeof(Ribbon),
             new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnIsMinimizedPopupOpenChanged, CoerceIsMinimizedPopupOpen));
 
-        /// <summary>Gets or sets a value indicating whether a minimized Ribbon's selected tab is shown transiently.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether a minimized Ribbon's selected tab is shown transiently.
+        /// </summary>
         [Browsable(false)]
         public bool IsMinimizedPopupOpen
         {
@@ -285,7 +319,9 @@ namespace Mosaic.UI.Wpf.Controls
         private static readonly DependencyPropertyKey IsCollapsedPropertyKey = DependencyProperty.RegisterReadOnly(
             nameof(IsCollapsed), typeof(bool), typeof(Ribbon), new FrameworkPropertyMetadata(false, OnIsCollapsedChanged));
 
-        /// <summary>Identifies the <see cref="IsCollapsed"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="IsCollapsed"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty IsCollapsedProperty = IsCollapsedPropertyKey.DependencyProperty;
 
         /// <summary>
@@ -295,11 +331,15 @@ namespace Mosaic.UI.Wpf.Controls
         [Browsable(false)]
         public bool IsCollapsed => (bool)GetValue(IsCollapsedProperty);
 
-        /// <summary>Identifies the <see cref="IsCollapsible"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="IsCollapsible"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty IsCollapsibleProperty = DependencyProperty.Register(
             nameof(IsCollapsible), typeof(bool), typeof(Ribbon), new FrameworkPropertyMetadata(true, (d, _) => ((Ribbon)d).UpdateIsCollapsed()));
 
-        /// <summary>Gets or sets a value indicating whether the Ribbon hides itself below the threshold size.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether the Ribbon hides itself below the threshold size.
+        /// </summary>
         [Category("Ribbon")]
         public bool IsCollapsible
         {
@@ -307,7 +347,9 @@ namespace Mosaic.UI.Wpf.Controls
             set => SetValue(IsCollapsibleProperty, value);
         }
 
-        /// <summary>Identifies the <see cref="CollapseThresholdSize"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="CollapseThresholdSize"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty CollapseThresholdSizeProperty = DependencyProperty.Register(
             nameof(CollapseThresholdSize), typeof(Size), typeof(Ribbon), new FrameworkPropertyMetadata(new Size(270, 170), (d, _) => ((Ribbon)d).UpdateIsCollapsed()),
             RibbonValidation.IsFiniteSize);
@@ -322,11 +364,15 @@ namespace Mosaic.UI.Wpf.Controls
             set => SetValue(CollapseThresholdSizeProperty, value);
         }
 
-        /// <summary>Identifies the <see cref="Backstage"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="Backstage"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty BackstageProperty = DependencyProperty.Register(
             nameof(Backstage), typeof(RibbonBackstage), typeof(Ribbon), new FrameworkPropertyMetadata(null, OnBackstageChanged));
 
-        /// <summary>Gets or sets the full-window File surface opened by the application button.</summary>
+        /// <summary>
+        /// Gets or sets the full-window File surface opened by the application button.
+        /// </summary>
         [Category("Ribbon")]
         public RibbonBackstage? Backstage
         {
@@ -334,11 +380,15 @@ namespace Mosaic.UI.Wpf.Controls
             set => SetValue(BackstageProperty, value);
         }
 
-        /// <summary>Identifies the <see cref="ApplicationButtonContent"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="ApplicationButtonContent"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty ApplicationButtonContentProperty = DependencyProperty.Register(
             nameof(ApplicationButtonContent), typeof(object), typeof(Ribbon), new FrameworkPropertyMetadata("File"));
 
-        /// <summary>Gets or sets the application button content.</summary>
+        /// <summary>
+        /// Gets or sets the application button content.
+        /// </summary>
         [Category("Ribbon")]
         public object? ApplicationButtonContent
         {
@@ -349,10 +399,14 @@ namespace Mosaic.UI.Wpf.Controls
         private static readonly DependencyPropertyKey IsBackstageOpenPropertyKey = DependencyProperty.RegisterReadOnly(
             nameof(IsBackstageOpen), typeof(bool), typeof(Ribbon), new FrameworkPropertyMetadata(false));
 
-        /// <summary>Identifies the <see cref="IsBackstageOpen"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="IsBackstageOpen"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty IsBackstageOpenProperty = IsBackstageOpenPropertyKey.DependencyProperty;
 
-        /// <summary>Gets a value indicating whether the Backstage is open.</summary>
+        /// <summary>
+        /// Gets a value indicating whether the Backstage is open.
+        /// </summary>
         [Browsable(false)]
         public bool IsBackstageOpen => (bool)GetValue(IsBackstageOpenProperty);
 
@@ -380,13 +434,17 @@ namespace Mosaic.UI.Wpf.Controls
             ((Ribbon)d).PlaceQuickAccessToolbar();
         }
 
-        /// <summary>Identifies the <see cref="QuickAccessToolbarLocation"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="QuickAccessToolbarLocation"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty QuickAccessToolbarLocationProperty = DependencyProperty.Register(
             nameof(QuickAccessToolbarLocation), typeof(QuickAccessToolbarLocation), typeof(Ribbon),
             new FrameworkPropertyMetadata(QuickAccessToolbarLocation.Above, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnQuickAccessToolbarLocationChanged),
             RibbonValidation.IsDefined<QuickAccessToolbarLocation>);
 
-        /// <summary>Gets or sets where the Quick Access Toolbar is shown.</summary>
+        /// <summary>
+        /// Gets or sets where the Quick Access Toolbar is shown.
+        /// </summary>
         [Category("Quick Access Toolbar")]
         public QuickAccessToolbarLocation QuickAccessToolbarLocation
         {
@@ -394,13 +452,17 @@ namespace Mosaic.UI.Wpf.Controls
             set => SetValue(QuickAccessToolbarLocationProperty, value);
         }
 
-        /// <summary>Identifies the <see cref="QuickAccessToolbarMode"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="QuickAccessToolbarMode"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty QuickAccessToolbarModeProperty = DependencyProperty.Register(
             nameof(QuickAccessToolbarMode), typeof(QuickAccessToolbarMode), typeof(Ribbon),
             new FrameworkPropertyMetadata(QuickAccessToolbarMode.Visible, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnQuickAccessToolbarModeChanged),
             RibbonValidation.IsDefined<QuickAccessToolbarMode>);
 
-        /// <summary>Gets or sets whether the Quick Access Toolbar is visible and whether the user may change that.</summary>
+        /// <summary>
+        /// Gets or sets whether the Quick Access Toolbar is visible and whether the user may change that.
+        /// </summary>
         [Category("Quick Access Toolbar")]
         public QuickAccessToolbarMode QuickAccessToolbarMode
         {
@@ -408,12 +470,16 @@ namespace Mosaic.UI.Wpf.Controls
             set => SetValue(QuickAccessToolbarModeProperty, value);
         }
 
-        /// <summary>Identifies the <see cref="QuickAccessToolbarShowLabels"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="QuickAccessToolbarShowLabels"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty QuickAccessToolbarShowLabelsProperty = DependencyProperty.Register(
             nameof(QuickAccessToolbarShowLabels), typeof(bool), typeof(Ribbon),
             new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnPreferenceChanged));
 
-        /// <summary>Gets or sets a value indicating whether Quick Access Toolbar buttons show their labels.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether Quick Access Toolbar buttons show their labels.
+        /// </summary>
         [Category("Quick Access Toolbar")]
         public bool QuickAccessToolbarShowLabels
         {
@@ -424,18 +490,26 @@ namespace Mosaic.UI.Wpf.Controls
         private static readonly DependencyPropertyKey IsQuickAccessToolbarVisiblePropertyKey = DependencyProperty.RegisterReadOnly(
             nameof(IsQuickAccessToolbarVisible), typeof(bool), typeof(Ribbon), new FrameworkPropertyMetadata(true));
 
-        /// <summary>Identifies the <see cref="IsQuickAccessToolbarVisible"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="IsQuickAccessToolbarVisible"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty IsQuickAccessToolbarVisibleProperty = IsQuickAccessToolbarVisiblePropertyKey.DependencyProperty;
 
-        /// <summary>Gets a value indicating whether the Quick Access Toolbar is currently shown.</summary>
+        /// <summary>
+        /// Gets a value indicating whether the Quick Access Toolbar is currently shown.
+        /// </summary>
         [Browsable(false)]
         public bool IsQuickAccessToolbarVisible => (bool)GetValue(IsQuickAccessToolbarVisibleProperty);
 
-        /// <summary>Identifies the <see cref="TabRowToolbarContent"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="TabRowToolbarContent"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty TabRowToolbarContentProperty = DependencyProperty.Register(
             nameof(TabRowToolbarContent), typeof(object), typeof(Ribbon), new FrameworkPropertyMetadata(null, OnLogicalContentChanged));
 
-        /// <summary>Gets or sets optional content at the right end of the tab strip (for example Comments and Share buttons).</summary>
+        /// <summary>
+        /// Gets or sets optional content at the right end of the tab strip (for example Comments and Share buttons).
+        /// </summary>
         [Category("Ribbon")]
         public object? TabRowToolbarContent
         {
@@ -443,11 +517,15 @@ namespace Mosaic.UI.Wpf.Controls
             set => SetValue(TabRowToolbarContentProperty, value);
         }
 
-        /// <summary>Identifies the <see cref="FooterContent"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="FooterContent"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty FooterContentProperty = DependencyProperty.Register(
             nameof(FooterContent), typeof(object), typeof(Ribbon), new FrameworkPropertyMetadata(null, OnLogicalContentChanged));
 
-        /// <summary>Gets or sets optional content below the command card (for example a message bar).</summary>
+        /// <summary>
+        /// Gets or sets optional content below the command card (for example a message bar).
+        /// </summary>
         [Category("Ribbon")]
         public object? FooterContent
         {
@@ -538,11 +616,15 @@ namespace Mosaic.UI.Wpf.Controls
             set => SetValue(BodyCornerRadiusProperty, value);
         }
 
-        /// <summary>Identifies the <see cref="ShowDisplayOptionsButton"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="ShowDisplayOptionsButton"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty ShowDisplayOptionsButtonProperty = DependencyProperty.Register(
             nameof(ShowDisplayOptionsButton), typeof(bool), typeof(Ribbon), new FrameworkPropertyMetadata(true));
 
-        /// <summary>Gets or sets a value indicating whether the Ribbon display options button is shown.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether the Ribbon display options button is shown.
+        /// </summary>
         [Category("Ribbon")]
         public bool ShowDisplayOptionsButton
         {
@@ -550,7 +632,9 @@ namespace Mosaic.UI.Wpf.Controls
             set => SetValue(ShowDisplayOptionsButtonProperty, value);
         }
 
-        /// <summary>Identifies the <see cref="TabIndicatorAnimation"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="TabIndicatorAnimation"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty TabIndicatorAnimationProperty = DependencyProperty.Register(
             nameof(TabIndicatorAnimation), typeof(RibbonTabIndicatorAnimation), typeof(Ribbon),
             new FrameworkPropertyMetadata(RibbonTabIndicatorAnimation.Expand),
@@ -569,11 +653,15 @@ namespace Mosaic.UI.Wpf.Controls
             set => SetValue(TabIndicatorAnimationProperty, value);
         }
 
-        /// <summary>Identifies the <see cref="AreKeyTipsEnabled"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="AreKeyTipsEnabled"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty AreKeyTipsEnabledProperty = DependencyProperty.Register(
             nameof(AreKeyTipsEnabled), typeof(bool), typeof(Ribbon), new FrameworkPropertyMetadata(true));
 
-        /// <summary>Gets or sets a value indicating whether Alt / F10 shows key tips.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether Alt / F10 shows key tips.
+        /// </summary>
         [Category("Ribbon")]
         public bool AreKeyTipsEnabled
         {
@@ -581,12 +669,16 @@ namespace Mosaic.UI.Wpf.Controls
             set => SetValue(AreKeyTipsEnabledProperty, value);
         }
 
-        /// <summary>Identifies the <see cref="ContextualTabGroups"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="ContextualTabGroups"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty ContextualTabGroupsProperty = DependencyProperty.Register(
             nameof(ContextualTabGroups), typeof(FreezableCollection<RibbonContextualTabGroup>), typeof(Ribbon),
             new FrameworkPropertyMetadata(null, OnContextualTabGroupsChanged));
 
-        /// <summary>Gets the contextual tab groups. Tabs join a group through <see cref="RibbonTabItem.ContextualTabGroupKey"/>.</summary>
+        /// <summary>
+        /// Gets the contextual tab groups. Tabs join a group through <see cref="RibbonTabItem.ContextualTabGroupKey"/>.
+        /// </summary>
         [Category("Ribbon")]
         public FreezableCollection<RibbonContextualTabGroup> ContextualTabGroups
         {
@@ -598,28 +690,44 @@ namespace Mosaic.UI.Wpf.Controls
 
         #region Events
 
-        /// <summary>Occurs when <see cref="IsMinimized"/> changes.</summary>
+        /// <summary>
+        /// Occurs when <see cref="IsMinimized"/> changes.
+        /// </summary>
         public event EventHandler? IsMinimizedChanged;
 
-        /// <summary>Occurs when <see cref="IsCollapsed"/> changes.</summary>
+        /// <summary>
+        /// Occurs when <see cref="IsCollapsed"/> changes.
+        /// </summary>
         public event EventHandler? IsCollapsedChanged;
 
-        /// <summary>Occurs when <see cref="LayoutMode"/> changes.</summary>
+        /// <summary>
+        /// Occurs when <see cref="LayoutMode"/> changes.
+        /// </summary>
         public event EventHandler? LayoutModeChanged;
 
-        /// <summary>Occurs before a command is added to the Quick Access Toolbar. Set <c>Cancel</c> to prevent it.</summary>
+        /// <summary>
+        /// Occurs before a command is added to the Quick Access Toolbar. Set <c>Cancel</c> to prevent it.
+        /// </summary>
         public event EventHandler<QuickAccessToolbarItemAddingEventArgs>? QuickAccessToolbarItemAdding;
 
-        /// <summary>Occurs after a command is added to the Quick Access Toolbar.</summary>
+        /// <summary>
+        /// Occurs after a command is added to the Quick Access Toolbar.
+        /// </summary>
         public event EventHandler<QuickAccessToolbarItemEventArgs>? QuickAccessToolbarItemAdded;
 
-        /// <summary>Occurs after a command is removed from the Quick Access Toolbar.</summary>
+        /// <summary>
+        /// Occurs after a command is removed from the Quick Access Toolbar.
+        /// </summary>
         public event EventHandler<QuickAccessToolbarItemEventArgs>? QuickAccessToolbarItemRemoved;
 
-        /// <summary>Occurs when <see cref="QuickAccessToolbarLocation"/> changes.</summary>
+        /// <summary>
+        /// Occurs when <see cref="QuickAccessToolbarLocation"/> changes.
+        /// </summary>
         public event EventHandler? QuickAccessToolbarLocationChanged;
 
-        /// <summary>Occurs when <see cref="QuickAccessToolbarMode"/> changes.</summary>
+        /// <summary>
+        /// Occurs when <see cref="QuickAccessToolbarMode"/> changes.
+        /// </summary>
         public event EventHandler? QuickAccessToolbarModeChanged;
 
         /// <summary>
@@ -630,22 +738,34 @@ namespace Mosaic.UI.Wpf.Controls
 
         #endregion
 
-        /// <summary>Gets the generated tab headers, ordinary tabs first and contextual tabs last.</summary>
+        /// <summary>
+        /// Gets the generated tab headers, ordinary tabs first and contextual tabs last.
+        /// </summary>
         public ReadOnlyObservableCollection<RibbonTabHeader> TabHeaders { get; }
 
-        /// <summary>Gets the Quick Access Toolbar presentations, in order.</summary>
+        /// <summary>
+        /// Gets the Quick Access Toolbar presentations, in order.
+        /// </summary>
         public ReadOnlyObservableCollection<FrameworkElement> QuickAccessToolbarItems { get; }
 
-        /// <summary>Gets the ordered command keys in the Quick Access Toolbar.</summary>
+        /// <summary>
+        /// Gets the ordered command keys in the Quick Access Toolbar.
+        /// </summary>
         public IReadOnlyList<string> QuickAccessToolbarKeys => _qatKeys;
 
-        /// <summary>Gets the Quick Access Toolbar control.</summary>
+        /// <summary>
+        /// Gets the Quick Access Toolbar control.
+        /// </summary>
         public RibbonQuickAccessToolbar QuickAccessToolbar => _qat;
 
-        /// <summary>Gets the selected tab container.</summary>
+        /// <summary>
+        /// Gets the selected tab container.
+        /// </summary>
         public RibbonTabItem? SelectedTab => SelectedIndex >= 0 ? ItemContainerGenerator.ContainerFromIndex(SelectedIndex) as RibbonTabItem ?? SelectedItem as RibbonTabItem : null;
 
-        /// <summary>Gets the key tip service for this Ribbon, once loaded.</summary>
+        /// <summary>
+        /// Gets the key tip service for this Ribbon, once loaded.
+        /// </summary>
         public KeyTipManager? KeyTips => _keyTips;
 
         static Ribbon()

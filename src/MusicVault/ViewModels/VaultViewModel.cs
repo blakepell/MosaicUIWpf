@@ -15,10 +15,14 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace MusicVault;
 
-/// <summary>The selected navigation destination in Music Vault.</summary>
+/// <summary>
+/// The selected navigation destination in Music Vault.
+/// </summary>
 public enum VaultScreen { Home, Catalog, Playlist, Album, Settings, Database, Scripting }
 
-/// <summary>Coordinates Music Vault's catalog, indexing, and playback views.</summary>
+/// <summary>
+/// Coordinates Music Vault's catalog, indexing, and playback views.
+/// </summary>
 public partial class VaultViewModel : ObservableObject, IDisposable
 {
     private const int PageSize = 120;
@@ -87,24 +91,43 @@ public partial class VaultViewModel : ObservableObject, IDisposable
     [ObservableProperty] private Track? _playlistCover;
 
     public bool IsHome => Screen == VaultScreen.Home;
+
     public bool ShowRecentlyPlayed => RecentlyPlayedLimit > 0;
+
     public bool IsSettings => Screen == VaultScreen.Settings;
+
     public bool IsDatabase => Screen == VaultScreen.Database;
+
     public bool IsScripting => Screen == VaultScreen.Scripting;
+
     public bool IsCatalog => Screen == VaultScreen.Catalog;
+
     public bool ShowSearch => Screen is VaultScreen.Home or VaultScreen.Catalog or VaultScreen.Playlist or VaultScreen.Album;
+
     public bool IsCollection => Screen is VaultScreen.Playlist or VaultScreen.Album;
+
     public bool IsPlaylist => Screen == VaultScreen.Playlist && ActivePlaylist is not null;
+
     public bool HasActiveAlbum => ActiveAlbum is not null;
+
     public string AlbumPinLabel => ActiveAlbum?.Pinned == true ? "Unpin from home" : "Pin to home";
+
     public bool ShowResults => IsCatalog || IsCollection;
+
     public bool ShowEmptyResults => HasLoadedResults && !IsLoading && Results.Count == 0;
+
     public bool ShowTrackColumns => !IsCatalog || _catalogView != CatalogView.Albums;
+
     public bool ShowPosition => IsCollection;
+
     public bool IsAlbumCatalog => _catalogView == CatalogView.Albums;
+
     public bool IsSongCatalog => _catalogView == CatalogView.Songs;
+
     public bool IsFavoriteCatalog => _catalogView == CatalogView.Favorites;
+
     public Track? CollectionCover => ActiveAlbum?.Cover ?? PlaylistCover;
+
     public string CollectionSubtitle => ActivePlaylist is { } playlist
         ? $"{playlist.TrackCount:N0} tracks" + (playlist.Description.Length > 0 ? $"  ·  {playlist.Description}" : "")
         : ActiveAlbum is { } album ? $"{album.Subtitle}  ·  {album.TrackCount:N0} tracks" : "";

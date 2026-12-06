@@ -20,13 +20,17 @@ namespace Microsoft.Windows.Shell
     [SuppressMessage("Microsoft.Design", "CA1001:TypesThatOwnDisposableFieldsShouldBeDisposable")]
     public class SystemParameters2 : INotifyPropertyChanged
     {
-        /// <summary>Represents the _SystemMetricUpdate callback.</summary>
+        /// <summary>
+        /// Represents the _SystemMetricUpdate callback.
+        /// </summary>
         /// <param name="wParam">The wParam value.</param>
         /// <param name="lParam">The lParam value.</param>
         private delegate void _SystemMetricUpdate(IntPtr wParam, IntPtr lParam);
 
 #pragma warning disable CS0649 // Field is never assigned to, and will always have its default value
-        /// <summary>The _threadLocalSingleton value.</summary>
+        /// <summary>
+        /// The _threadLocalSingleton value.
+        /// </summary>
         [ThreadStatic]
         private static readonly SystemParameters2 _threadLocalSingleton;
 #pragma warning restore CS0649 // Field is never assigned to, and will always have its default value

@@ -184,7 +184,9 @@ public partial class ChatServer : ObservableObject, IAsyncDisposable
         }
     }
 
-    /// <summary>Send a server (system) message to a single user.</summary>
+    /// <summary>
+    /// Send a server (system) message to a single user.
+    /// </summary>
     public async Task SendSystemMessageToAsync(ChatUser user, string message, CancellationToken ct = default)
     {
         var env = MessageEnvelope.Create(new { Text = message, Sender = "System", IsPrivate = true }, typeName: "SystemMessage");
@@ -220,7 +222,9 @@ public partial class ChatServer : ObservableObject, IAsyncDisposable
         await sender.SendAsync(MessageKind.JsonEnvelope, JsonSerializer.SerializeToUtf8Bytes(echo, MessageEnvelope.DefaultJsonOptions), ct).ConfigureAwait(false);
     }
 
-    /// <summary>Broadcast a server (system) message to everyone except one user.</summary>
+    /// <summary>
+    /// Broadcast a server (system) message to everyone except one user.
+    /// </summary>
     public async Task BroadcastSystemMessageExceptAsync(Guid excludedId, string message, CancellationToken ct = default)
     {
         var env = MessageEnvelope.Create(new { Text = message, Sender = "System" }, typeName: "SystemMessage");
@@ -447,21 +451,27 @@ public partial class ChatServer : ObservableObject, IAsyncDisposable
         }
     }
 
-    /// <summary>Broadcast a UTF-8 text message to all connected clients.</summary>
+    /// <summary>
+    /// Broadcast a UTF-8 text message to all connected clients.
+    /// </summary>
     public async Task BroadcastTextAsync(string text, CancellationToken ct = default)
     {
         var bytes = Encoding.UTF8.GetBytes(text);
         await BroadcastAsync(MessageKind.Text, bytes, ct).ConfigureAwait(false);
     }
 
-    /// <summary>Broadcast a JSON envelope to all connected clients.</summary>
+    /// <summary>
+    /// Broadcast a JSON envelope to all connected clients.
+    /// </summary>
     public async Task BroadcastEnvelopeAsync(MessageEnvelope envelope, CancellationToken ct = default)
     {
         var bytes = JsonSerializer.SerializeToUtf8Bytes(envelope, MessageEnvelope.DefaultJsonOptions);
         await BroadcastAsync(MessageKind.JsonEnvelope, bytes, ct).ConfigureAwait(false);
     }
 
-    /// <summary>Broadcast a client's text as an enriched envelope ("ChatMessage").</summary>
+    /// <summary>
+    /// Broadcast a client's text as an enriched envelope ("ChatMessage").
+    /// </summary>
     public async Task BroadcastClientTextAsync(Guid senderId, string text, CancellationToken ct = default)
     {
         var sender = _clients.FirstOrDefault(x => x.Id.Equals(senderId));

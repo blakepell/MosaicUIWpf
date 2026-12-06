@@ -153,7 +153,9 @@ namespace WindowCue.Interop
         [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
         private static extern IntPtr GetWindowLongPtr64(IntPtr hWnd, int nIndex);
 
-        /// <summary>Architecture-safe wrapper for GetWindowLong/GetWindowLongPtr.</summary>
+        /// <summary>
+        /// Architecture-safe wrapper for GetWindowLong/GetWindowLongPtr.
+        /// </summary>
         public static long GetWindowLong(IntPtr hWnd, int nIndex) =>
             IntPtr.Size == 8
                 ? (long)GetWindowLongPtr64(hWnd, nIndex)

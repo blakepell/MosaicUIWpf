@@ -22,7 +22,9 @@ namespace Mosaic.UI.Wpf.Converters
     [ValueConversion(typeof(object), typeof(Type))]
     public class TypeOfConverter : IValueConverter
     {
-        /// <summary>Converts a value to its <see cref="Type"/>.</summary>
+        /// <summary>
+        /// Converts a value to its <see cref="Type"/>.
+        /// </summary>
         /// <param name="value">The value produced by the binding source.</param>
         /// <param name="targetType">
         ///   The type of the binding target property.

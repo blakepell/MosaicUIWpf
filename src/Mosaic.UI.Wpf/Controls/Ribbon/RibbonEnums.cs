@@ -17,10 +17,14 @@ namespace Mosaic.UI.Wpf.Controls
     /// </summary>
     public enum RibbonLayoutMode
     {
-        /// <summary>Groups contain up to three rows of commands with large buttons and group labels.</summary>
+        /// <summary>
+        /// Groups contain up to three rows of commands with large buttons and group labels.
+        /// </summary>
         Classic,
 
-        /// <summary>A single compact row of commands with fewer commands visible inline.</summary>
+        /// <summary>
+        /// A single compact row of commands with fewer commands visible inline.
+        /// </summary>
         Simplified
     }
 
@@ -29,13 +33,19 @@ namespace Mosaic.UI.Wpf.Controls
     /// </summary>
     public enum UserInterfaceDensity
     {
-        /// <summary>Tighter rows suited to mouse-heavy use.</summary>
+        /// <summary>
+        /// Tighter rows suited to mouse-heavy use.
+        /// </summary>
         Compact,
 
-        /// <summary>The default spacing.</summary>
+        /// <summary>
+        /// The default spacing.
+        /// </summary>
         Standard,
 
-        /// <summary>Roomier rows suited to touch interaction.</summary>
+        /// <summary>
+        /// Roomier rows suited to touch interaction.
+        /// </summary>
         Spacious
     }
 
@@ -45,16 +55,24 @@ namespace Mosaic.UI.Wpf.Controls
     /// <remarks>Values are ordered from most to least expanded; the layout engine relies on that ordering.</remarks>
     public enum VariantSize
     {
-        /// <summary>Large icon with the label underneath, occupying the full group height.</summary>
+        /// <summary>
+        /// Large icon with the label underneath, occupying the full group height.
+        /// </summary>
         Large = 0,
 
-        /// <summary>Small icon with the label beside it, occupying one row.</summary>
+        /// <summary>
+        /// Small icon with the label beside it, occupying one row.
+        /// </summary>
         Medium = 1,
 
-        /// <summary>Small icon only, occupying one row; the label is exposed through the screen tip and automation name.</summary>
+        /// <summary>
+        /// Small icon only, occupying one row; the label is exposed through the screen tip and automation name.
+        /// </summary>
         Small = 2,
 
-        /// <summary>A group is reduced to a single button that opens its content in a popup.</summary>
+        /// <summary>
+        /// A group is reduced to a single button that opens its content in a popup.
+        /// </summary>
         Collapsed = 3
     }
 
@@ -63,13 +81,19 @@ namespace Mosaic.UI.Wpf.Controls
     /// </summary>
     public enum ItemCollapseBehavior
     {
-        /// <summary>The command overflows only when space requires it.</summary>
+        /// <summary>
+        /// The command overflows only when space requires it.
+        /// </summary>
         Default,
 
-        /// <summary>The command always stays inline.</summary>
+        /// <summary>
+        /// The command always stays inline.
+        /// </summary>
         Never,
 
-        /// <summary>The command always lives in overflow while in Simplified mode.</summary>
+        /// <summary>
+        /// The command always lives in overflow while in Simplified mode.
+        /// </summary>
         Always
     }
 
@@ -78,25 +102,39 @@ namespace Mosaic.UI.Wpf.Controls
     /// </summary>
     public enum ItemVariantBehavior
     {
-        /// <summary>Any variant supported by the command may be used.</summary>
+        /// <summary>
+        /// Any variant supported by the command may be used.
+        /// </summary>
         All,
 
-        /// <summary>The command is never reduced to <see cref="VariantSize.Small"/>.</summary>
+        /// <summary>
+        /// The command is never reduced to <see cref="VariantSize.Small"/>.
+        /// </summary>
         NeverSmall,
 
-        /// <summary>The command skips <see cref="VariantSize.Medium"/>, going straight from large to small.</summary>
+        /// <summary>
+        /// The command skips <see cref="VariantSize.Medium"/>, going straight from large to small.
+        /// </summary>
         NeverMedium,
 
-        /// <summary>The command is never shown at <see cref="VariantSize.Large"/>.</summary>
+        /// <summary>
+        /// The command is never shown at <see cref="VariantSize.Large"/>.
+        /// </summary>
         NeverLarge,
 
-        /// <summary>The command is always shown at <see cref="VariantSize.Large"/> where supported.</summary>
+        /// <summary>
+        /// The command is always shown at <see cref="VariantSize.Large"/> where supported.
+        /// </summary>
         AlwaysLarge,
 
-        /// <summary>The command is always shown at <see cref="VariantSize.Medium"/>.</summary>
+        /// <summary>
+        /// The command is always shown at <see cref="VariantSize.Medium"/>.
+        /// </summary>
         AlwaysMedium,
 
-        /// <summary>The command is always shown at <see cref="VariantSize.Small"/>.</summary>
+        /// <summary>
+        /// The command is always shown at <see cref="VariantSize.Small"/>.
+        /// </summary>
         AlwaysSmall
     }
 
@@ -105,10 +143,14 @@ namespace Mosaic.UI.Wpf.Controls
     /// </summary>
     public enum RibbonOverflowTarget
     {
-        /// <summary>Overflowed commands are listed in the tab-level overflow menu at the end of the row.</summary>
+        /// <summary>
+        /// Overflowed commands are listed in the tab-level overflow menu at the end of the row.
+        /// </summary>
         Tab,
 
-        /// <summary>Overflowed commands are listed in a drop-down at the end of their own group.</summary>
+        /// <summary>
+        /// Overflowed commands are listed in a drop-down at the end of their own group.
+        /// </summary>
         Group
     }
 
@@ -117,10 +159,14 @@ namespace Mosaic.UI.Wpf.Controls
     /// </summary>
     public enum QuickAccessToolbarLocation
     {
-        /// <summary>Above the tab strip.</summary>
+        /// <summary>
+        /// Above the tab strip.
+        /// </summary>
         Above,
 
-        /// <summary>Below the command card.</summary>
+        /// <summary>
+        /// Below the command card.
+        /// </summary>
         Below
     }
 
@@ -129,13 +175,19 @@ namespace Mosaic.UI.Wpf.Controls
     /// </summary>
     public enum QuickAccessToolbarMode
     {
-        /// <summary>The toolbar is not available and the user cannot reveal it.</summary>
+        /// <summary>
+        /// The toolbar is not available and the user cannot reveal it.
+        /// </summary>
         None,
 
-        /// <summary>The toolbar is hidden but the user may reveal it.</summary>
+        /// <summary>
+        /// The toolbar is hidden but the user may reveal it.
+        /// </summary>
         Hidden,
 
-        /// <summary>The toolbar is visible and the user may hide it.</summary>
+        /// <summary>
+        /// The toolbar is visible and the user may hide it.
+        /// </summary>
         Visible
     }
 
@@ -144,7 +196,9 @@ namespace Mosaic.UI.Wpf.Controls
     /// </summary>
     public enum RibbonTabIndicatorAnimation
     {
-        /// <summary>The indicator moves to the new tab without animating.</summary>
+        /// <summary>
+        /// The indicator moves to the new tab without animating.
+        /// </summary>
         None,
 
         /// <summary>
@@ -165,10 +219,14 @@ namespace Mosaic.UI.Wpf.Controls
     /// </summary>
     public enum RibbonPresentationKind
     {
-        /// <summary>A row in a Simplified overflow menu.</summary>
+        /// <summary>
+        /// A row in a Simplified overflow menu.
+        /// </summary>
         Overflow,
 
-        /// <summary>A compact button in the Quick Access Toolbar.</summary>
+        /// <summary>
+        /// A compact button in the Quick Access Toolbar.
+        /// </summary>
         QuickAccessToolbar
     }
 
@@ -178,31 +236,49 @@ namespace Mosaic.UI.Wpf.Controls
     [Flags]
     public enum RibbonSerializerOptions
     {
-        /// <summary>No preferences.</summary>
+        /// <summary>
+        /// No preferences.
+        /// </summary>
         None = 0,
 
-        /// <summary><see cref="Ribbon.IsMinimized"/>.</summary>
+        /// <summary>
+        /// <see cref="Ribbon.IsMinimized"/>.
+        /// </summary>
         MinimizedState = 1,
 
-        /// <summary><see cref="Ribbon.LayoutMode"/>.</summary>
+        /// <summary>
+        /// <see cref="Ribbon.LayoutMode"/>.
+        /// </summary>
         LayoutMode = 2,
 
-        /// <summary><see cref="Ribbon.Density"/>.</summary>
+        /// <summary>
+        /// <see cref="Ribbon.Density"/>.
+        /// </summary>
         UserInterfaceDensity = 4,
 
-        /// <summary>The ordered Quick Access Toolbar command keys.</summary>
+        /// <summary>
+        /// The ordered Quick Access Toolbar command keys.
+        /// </summary>
         QuickAccessToolbarItems = 8,
 
-        /// <summary><see cref="Ribbon.QuickAccessToolbarLocation"/>.</summary>
+        /// <summary>
+        /// <see cref="Ribbon.QuickAccessToolbarLocation"/>.
+        /// </summary>
         QuickAccessToolbarLocation = 16,
 
-        /// <summary><see cref="Ribbon.QuickAccessToolbarMode"/>.</summary>
+        /// <summary>
+        /// <see cref="Ribbon.QuickAccessToolbarMode"/>.
+        /// </summary>
         QuickAccessToolbarMode = 32,
 
-        /// <summary><see cref="Ribbon.QuickAccessToolbarShowLabels"/>.</summary>
+        /// <summary>
+        /// <see cref="Ribbon.QuickAccessToolbarShowLabels"/>.
+        /// </summary>
         QuickAccessToolbarAllowLabels = 64,
 
-        /// <summary>Every Quick Access Toolbar preference.</summary>
+        /// <summary>
+        /// Every Quick Access Toolbar preference.
+        /// </summary>
         QuickAccessToolbar = QuickAccessToolbarItems | QuickAccessToolbarLocation | QuickAccessToolbarMode | QuickAccessToolbarAllowLabels,
 
         /// <summary>
@@ -211,7 +287,9 @@ namespace Mosaic.UI.Wpf.Controls
         /// </summary>
         SelectedTab = 128,
 
-        /// <summary>Every supported preference.</summary>
+        /// <summary>
+        /// Every supported preference.
+        /// </summary>
         All = MinimizedState | LayoutMode | UserInterfaceDensity | QuickAccessToolbar | SelectedTab
     }
 }

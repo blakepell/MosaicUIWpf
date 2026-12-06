@@ -22,8 +22,11 @@ internal sealed class PlaybackEngine : IDisposable
 
     internal event EventHandler<StoppedEventArgs>? Finished;
     internal bool IsPlaying => _session?.Output.PlaybackState == PlaybackState.Playing;
+
     internal bool HasSource => _session is not null;
+
     internal double Duration => _session?.Reader.TotalTime.TotalSeconds ?? 0;
+
     internal double Position => _session is { } session
         ? Math.Min(Duration, session.Start + session.Output.GetPosition() / (double)session.Reader.WaveFormat.AverageBytesPerSecond)
         : 0;
@@ -122,8 +125,11 @@ internal sealed class PlaybackEngine : IDisposable
     private sealed class Session(AudioFileReader reader, WaveOutEvent output, double start)
     {
         internal AudioFileReader Reader { get; } = reader;
+
         internal WaveOutEvent Output { get; } = output;
+
         internal double Start { get; } = start;
+
         internal TaskCompletionSource<StoppedEventArgs> Stopped { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private bool _started;
 

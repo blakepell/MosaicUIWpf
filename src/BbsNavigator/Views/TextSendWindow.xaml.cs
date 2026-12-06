@@ -40,14 +40,17 @@ public partial class TextSendWindow : Window
     /// Gets the edited text with terminal line endings.
     /// </summary>
     public string TextToSend => TerminalText.Normalize(PreviewBox.Text);
+
     /// <summary>
     /// Gets the validated character delay.
     /// </summary>
     public int CharacterDelay { get; private set; }
+
     /// <summary>
     /// Gets the validated line delay.
     /// </summary>
     public int LineDelay { get; private set; }
+
     /// <summary>
     /// Gets whether the selected delays should be saved on this profile.
     /// </summary>

@@ -22,7 +22,9 @@ namespace WindowCue.Services
     public class WindowEnumerationService
     {
         internal BackgroundOperationRunner Work { get; } = new();
+
         internal BackgroundOperationRunner PickerWork { get; } = new();
+
         internal BackgroundOperationRunner MetadataWork { get; } = new();
 
         /// <summary>

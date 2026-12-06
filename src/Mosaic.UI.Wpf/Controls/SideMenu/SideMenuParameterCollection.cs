@@ -20,6 +20,7 @@ namespace Mosaic.UI.Wpf.Controls
     public class SideMenuParameter
     {
         public string Key { get; set; } = string.Empty;
+
         public object? Value { get; set; }
     }
 

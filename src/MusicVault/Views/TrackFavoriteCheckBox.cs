@@ -12,10 +12,14 @@ using Mosaic.UI.Wpf.Controls;
 
 namespace MusicVault;
 
-/// <summary>Distinguishes user-requested toggles from updates to the bound favorite state.</summary>
+/// <summary>
+/// Distinguishes user-requested toggles from updates to the bound favorite state.
+/// </summary>
 public sealed class TrackFavoriteCheckBox : FavoriteCheckBox
 {
-    /// <summary>Occurs when the track is toggled via mouse, keyboard, or UI Automation.</summary>
+    /// <summary>
+    /// Occurs when the track is toggled via mouse, keyboard, or UI Automation.
+    /// </summary>
     public event EventHandler? Toggled;
 
     /// <inheritdoc />

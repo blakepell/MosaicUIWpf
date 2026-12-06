@@ -24,7 +24,9 @@ namespace Microsoft.Windows.Shell
     {
         // Delegate signature used for Dispatcher.BeginInvoke.
 
-        /// <summary>Represents the _Action callback.</summary>
+        /// <summary>
+        /// Represents the _Action callback.
+        /// </summary>
         private delegate void _Action();
 
         /// <summary>

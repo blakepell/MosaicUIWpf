@@ -283,25 +283,39 @@ namespace MosaicWpfDemo.Views.Examples
     /// </summary>
     public enum RenameOperationType
     {
-        /// <summary>Plain text search-and-replace against the file name (extension untouched).</summary>
+        /// <summary>
+        /// Plain text search-and-replace against the file name (extension untouched).
+        /// </summary>
         TextReplacement,
 
-        /// <summary>Regular-expression replacement against the file name (extension untouched).</summary>
+        /// <summary>
+        /// Regular-expression replacement against the file name (extension untouched).
+        /// </summary>
         RegexReplacement,
 
-        /// <summary>Append text to the end of the file name (before the extension).</summary>
+        /// <summary>
+        /// Append text to the end of the file name (before the extension).
+        /// </summary>
         AppendText,
 
-        /// <summary>Prepend text to the start of the file name.</summary>
+        /// <summary>
+        /// Prepend text to the start of the file name.
+        /// </summary>
         PrependText,
 
-        /// <summary>Change the file extension only.</summary>
+        /// <summary>
+        /// Change the file extension only.
+        /// </summary>
         ChangeExtension,
 
-        /// <summary>Trim whitespace around the file name and extension.</summary>
+        /// <summary>
+        /// Trim whitespace around the file name and extension.
+        /// </summary>
         TrimWhitespace,
 
-        /// <summary>Truncate the file name to a maximum length without counting the extension.</summary>
+        /// <summary>
+        /// Truncate the file name to a maximum length without counting the extension.
+        /// </summary>
         TruncateAtLength
     }
 
@@ -433,7 +447,9 @@ namespace MosaicWpfDemo.Views.Examples
             set { _field2Value = value; OnPropertyChanged(); }
         }
 
-        /// <summary>Label for the first input field, driven by <see cref="OperationType"/>.</summary>
+        /// <summary>
+        /// Label for the first input field, driven by <see cref="OperationType"/>.
+        /// </summary>
         public string Field1Label => this.OperationType switch
         {
             RenameOperationType.TextReplacement => "Search Text",
@@ -445,17 +461,25 @@ namespace MosaicWpfDemo.Views.Examples
             _ => "Value"
         };
 
-        /// <summary>Whether the operation requires a primary input field.</summary>
+        /// <summary>
+        /// Whether the operation requires a primary input field.
+        /// </summary>
         public bool IsFirstFieldVisible => this.OperationType != RenameOperationType.TrimWhitespace;
 
-        /// <summary>Whether the primary input should accept free-form text.</summary>
+        /// <summary>
+        /// Whether the primary input should accept free-form text.
+        /// </summary>
         public bool IsTextFieldVisible =>
             this.OperationType is not RenameOperationType.TrimWhitespace and not RenameOperationType.TruncateAtLength;
 
-        /// <summary>Whether the primary input should accept a whole number.</summary>
+        /// <summary>
+        /// Whether the primary input should accept a whole number.
+        /// </summary>
         public bool IsNumericFieldVisible => this.OperationType == RenameOperationType.TruncateAtLength;
 
-        /// <summary>Label for the second input field (only meaningful when <see cref="IsSecondFieldVisible"/> is true).</summary>
+        /// <summary>
+        /// Label for the second input field (only meaningful when <see cref="IsSecondFieldVisible"/> is true).
+        /// </summary>
         public string Field2Label => this.OperationType == RenameOperationType.RegexReplacement
             ? "Replacement Text (%1, %{name})"
             : "Replacement Text";

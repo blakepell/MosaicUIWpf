@@ -368,17 +368,26 @@ internal sealed record ScriptCompletionDescription(string MemberType, string Ret
 internal sealed class ScriptCompletionData(string text, ScriptCompletionKind kind, ScriptCompletionDescription description) : ICompletionData
 {
     public ImageSource? Image => null;
+
     public string Text => text;
+
     public ScriptCompletionKind Kind => kind;
+
     /// <summary>
     /// The right aligned list text; modules and classes are identified by their icon instead.
     /// </summary>
     public string Detail => kind is ScriptCompletionKind.Module or ScriptCompletionKind.Class ? string.Empty : description.ReturnType;
+
     public object Content => text;
+
     public object Description => description;
+
     public double Priority => 1;
+
     public bool IsMethod { get; init; }
+
     public bool HasParameters { get; init; }
+
     public string? InsertionText { get; init; }
 
     public void Complete(TextArea textArea, ISegment completionSegment, EventArgs insertionRequestEventArgs)

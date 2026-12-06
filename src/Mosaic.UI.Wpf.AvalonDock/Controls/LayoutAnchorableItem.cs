@@ -52,7 +52,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
             set => SetValue(HideCommandProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="HideCommand"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="HideCommand"/> property.
+        /// </summary>
         private static void OnHideCommandChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((LayoutAnchorableItem)d).OnHideCommandChanged(e);
 
         /// <summary>
@@ -63,7 +65,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
         {
         }
 
-        /// <summary>Coerces the <see cref="HideCommand"/> value.</summary>
+        /// <summary>
+        /// Coerces the <see cref="HideCommand"/> value.
+        /// </summary>
         private static object CoerceHideCommandValue(DependencyObject d, object value) => value;
 
         private bool CanExecuteHideCommand(object parameter) => LayoutElement != null && _anchorable.CanHide;
@@ -88,7 +92,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
             set => SetValue(AutoHideCommandProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="AutoHideCommand"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="AutoHideCommand"/> property.
+        /// </summary>
         private static void OnAutoHideCommandChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((LayoutAnchorableItem)d).OnAutoHideCommandChanged(e);
 
         /// <summary>
@@ -99,7 +105,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
         {
         }
 
-        /// <summary>Coerces the <see cref="AutoHideCommand"/> value.</summary>
+        /// <summary>
+        /// Coerces the <see cref="AutoHideCommand"/> value.
+        /// </summary>
         private static object CoerceAutoHideCommandValue(DependencyObject d, object value) => value;
 
         private bool CanExecuteAutoHideCommand(object parameter)
@@ -137,7 +145,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
             set => SetValue(DockCommandProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="DockCommand"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="DockCommand"/> property.
+        /// </summary>
         private static void OnDockCommandChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((LayoutAnchorableItem)d).OnDockCommandChanged(e);
 
         /// <summary>
@@ -148,7 +158,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
         {
         }
 
-        /// <summary>Coerces the <see cref="DockCommand"/> value.</summary>
+        /// <summary>
+        /// Coerces the <see cref="DockCommand"/> value.
+        /// </summary>
         private static object CoerceDockCommandValue(DependencyObject d, object value) => value;
 
         private bool CanExecuteDockCommand(object parameter) => LayoutElement?.FindParent<LayoutAnchorableFloatingWindow>() != null;
@@ -174,7 +186,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
             set => SetValue(CanHideProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="CanHide"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="CanHide"/> property.
+        /// </summary>
         private static void OnCanHideChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((LayoutAnchorableItem)d).OnCanHideChanged(e);
 
         /// <summary>
@@ -208,7 +222,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
             set => SetValue(CanMoveProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="CanMove"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="CanMove"/> property.
+        /// </summary>
         private static void OnCanMoveChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((LayoutAnchorableItem)d).OnCanHideChanged(e);
 
         /// <summary>

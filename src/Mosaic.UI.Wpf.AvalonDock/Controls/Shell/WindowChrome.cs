@@ -47,7 +47,9 @@ namespace Microsoft.Windows.Shell
         /// </summary>
         internal event EventHandler PropertyChangedThatRequiresRepaint;
 
-        /// <summary>Represents the _SystemParameterBoundProperty structure.</summary>
+        /// <summary>
+        /// Represents the _SystemParameterBoundProperty structure.
+        /// </summary>
         private struct _SystemParameterBoundProperty
         {
             /// <summary>

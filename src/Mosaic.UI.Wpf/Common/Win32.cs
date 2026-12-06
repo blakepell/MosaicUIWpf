@@ -356,49 +356,79 @@ namespace Mosaic.UI.Wpf.Common
 
         public enum TernaryRasterOperations : uint
         {
-            /// <summary>dest = source</summary>
+            /// <summary>
+            /// dest = source
+            /// </summary>
             SRCCOPY = 0x00CC0020,
 
-            /// <summary>dest = source OR dest</summary>
+            /// <summary>
+            /// dest = source OR dest
+            /// </summary>
             SRCPAINT = 0x00EE0086,
 
-            /// <summary>dest = source AND dest</summary>
+            /// <summary>
+            /// dest = source AND dest
+            /// </summary>
             SRCAND = 0x008800C6,
 
-            /// <summary>dest = source XOR dest</summary>
+            /// <summary>
+            /// dest = source XOR dest
+            /// </summary>
             SRCINVERT = 0x00660046,
 
-            /// <summary>dest = source AND (NOT dest)</summary>
+            /// <summary>
+            /// dest = source AND (NOT dest)
+            /// </summary>
             SRCERASE = 0x00440328,
 
-            /// <summary>dest = (NOT source)</summary>
+            /// <summary>
+            /// dest = (NOT source)
+            /// </summary>
             NOTSRCCOPY = 0x00330008,
 
-            /// <summary>dest = (NOT src) AND (NOT dest)</summary>
+            /// <summary>
+            /// dest = (NOT src) AND (NOT dest)
+            /// </summary>
             NOTSRCERASE = 0x001100A6,
 
-            /// <summary>dest = (source AND pattern)</summary>
+            /// <summary>
+            /// dest = (source AND pattern)
+            /// </summary>
             MERGECOPY = 0x00C000CA,
 
-            /// <summary>dest = (NOT source) OR dest</summary>
+            /// <summary>
+            /// dest = (NOT source) OR dest
+            /// </summary>
             MERGEPAINT = 0x00BB0226,
 
-            /// <summary>dest = pattern</summary>
+            /// <summary>
+            /// dest = pattern
+            /// </summary>
             PATCOPY = 0x00F00021,
 
-            /// <summary>dest = DPSnoo</summary>
+            /// <summary>
+            /// dest = DPSnoo
+            /// </summary>
             PATPAINT = 0x00FB0A09,
 
-            /// <summary>dest = pattern XOR dest</summary>
+            /// <summary>
+            /// dest = pattern XOR dest
+            /// </summary>
             PATINVERT = 0x005A0049,
 
-            /// <summary>dest = (NOT dest)</summary>
+            /// <summary>
+            /// dest = (NOT dest)
+            /// </summary>
             DSTINVERT = 0x00550009,
 
-            /// <summary>dest = BLACK</summary>
+            /// <summary>
+            /// dest = BLACK
+            /// </summary>
             BLACKNESS = 0x00000042,
 
-            /// <summary>dest = WHITE</summary>
+            /// <summary>
+            /// dest = WHITE
+            /// </summary>
             WHITENESS = 0x00FF0062
         }
 
@@ -523,16 +553,24 @@ namespace Mosaic.UI.Wpf.Common
         [StructLayout(LayoutKind.Sequential)]
         public struct MONITORINFO
         {
-            /// <summary>The size of the structure, in bytes.</summary>
+            /// <summary>
+            /// The size of the structure, in bytes.
+            /// </summary>
             public int cbSize;
 
-            /// <summary>The full bounds of the monitor in virtual screen coordinates.</summary>
+            /// <summary>
+            /// The full bounds of the monitor in virtual screen coordinates.
+            /// </summary>
             public RECT rcMonitor;
 
-            /// <summary>The work area of the monitor (the bounds minus docked appbars such as the taskbar).</summary>
+            /// <summary>
+            /// The work area of the monitor (the bounds minus docked appbars such as the taskbar).
+            /// </summary>
             public RECT rcWork;
 
-            /// <summary>Monitor flags (for example <c>MONITORINFOF_PRIMARY</c>).</summary>
+            /// <summary>
+            /// Monitor flags (for example <c>MONITORINFOF_PRIMARY</c>).
+            /// </summary>
             public int dwFlags;
         }
 
@@ -629,10 +667,14 @@ namespace Mosaic.UI.Wpf.Common
     /// </summary>
     public static class DwmColor
     {
-        /// <summary>Let DWM pick the color (system default).</summary>
+        /// <summary>
+        /// Let DWM pick the color (system default).
+        /// </summary>
         public const int Default = unchecked((int)0xFFFFFFFF);
 
-        /// <summary>Suppress the border entirely (no border is drawn).</summary>
+        /// <summary>
+        /// Suppress the border entirely (no border is drawn).
+        /// </summary>
         public const int None = unchecked((int)0xFFFFFFFE);
     }
 

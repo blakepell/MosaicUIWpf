@@ -1,10 +1,14 @@
 namespace LanChat.Network.Commands;
 
-/// <summary>Lists the users currently logged in to the server.</summary>
+/// <summary>
+/// Lists the users currently logged in to the server.
+/// </summary>
 public class WhoCommand : ISlashCommand
 {
     public string Name => "who";
+
     public string Usage => "/who";
+
     public string Description => "Lists the users currently in the chat.";
 
     public Task<string?> ExecuteAsync(ChatServer server, ChatUser user, string args, CancellationToken ct)

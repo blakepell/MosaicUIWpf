@@ -22,6 +22,7 @@ public class BbsNavigatorZmodemTests
     {
         private readonly Channel<byte> _incoming = Channel.CreateUnbounded<byte>();
         internal Link Peer { get; set; } = null!;
+
         public bool DataAvailable => _incoming.Reader.TryPeek(out _);
         public async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken token)
         {

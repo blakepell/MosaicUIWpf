@@ -103,7 +103,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
             set => SetValue(SingleContentLayoutItemProperty, value);
         }
 
-        /// <summary>Handles changes to the <see cref="SingleContentLayoutItem"/> property.</summary>
+        /// <summary>
+        /// Handles changes to the <see cref="SingleContentLayoutItem"/> property.
+        /// </summary>
         private static void OnSingleContentLayoutItemChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((LayoutAnchorableFloatingWindowControl)d).OnSingleContentLayoutItemChanged(e);
 
         /// <summary>
@@ -412,7 +414,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
               });
         }
 
-        /// <summary>IsVisibleChanged Event Handler.</summary>
+        /// <summary>
+        /// IsVisibleChanged Event Handler.
+        /// </summary>
         private void LayoutAnchorableFloatingWindowControl_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
         {
             var visibilityBinding = GetBindingExpression(VisibilityProperty);

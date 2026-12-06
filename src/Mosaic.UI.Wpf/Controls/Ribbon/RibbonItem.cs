@@ -83,10 +83,14 @@ namespace Mosaic.UI.Wpf.Controls
         public static readonly DependencyProperty KeyProperty = DependencyProperty.RegisterAttached(
             "Key", typeof(string), typeof(RibbonItem), new FrameworkPropertyMetadata(null));
 
-        /// <summary>Gets the stable command key.</summary>
+        /// <summary>
+        /// Gets the stable command key.
+        /// </summary>
         public static string? GetKey(DependencyObject element) => (string?)element.GetValue(KeyProperty);
 
-        /// <summary>Sets the stable command key.</summary>
+        /// <summary>
+        /// Sets the stable command key.
+        /// </summary>
         public static void SetKey(DependencyObject element, string? value) => element.SetValue(KeyProperty, value);
 
         /// <summary>
@@ -96,10 +100,14 @@ namespace Mosaic.UI.Wpf.Controls
             "Label", typeof(string), typeof(RibbonItem),
             new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsParentMeasure));
 
-        /// <summary>Gets the display label.</summary>
+        /// <summary>
+        /// Gets the display label.
+        /// </summary>
         public static string? GetLabel(DependencyObject element) => (string?)element.GetValue(LabelProperty);
 
-        /// <summary>Sets the display label.</summary>
+        /// <summary>
+        /// Sets the display label.
+        /// </summary>
         public static void SetLabel(DependencyObject element, string? value) => element.SetValue(LabelProperty, value);
 
         /// <summary>
@@ -108,10 +116,14 @@ namespace Mosaic.UI.Wpf.Controls
         public static readonly DependencyProperty LargeImageProperty = DependencyProperty.RegisterAttached(
             "LargeImage", typeof(ImageSource), typeof(RibbonItem), new FrameworkPropertyMetadata(null));
 
-        /// <summary>Gets the large image.</summary>
+        /// <summary>
+        /// Gets the large image.
+        /// </summary>
         public static ImageSource? GetLargeImage(DependencyObject element) => (ImageSource?)element.GetValue(LargeImageProperty);
 
-        /// <summary>Sets the large image.</summary>
+        /// <summary>
+        /// Sets the large image.
+        /// </summary>
         public static void SetLargeImage(DependencyObject element, ImageSource? value) => element.SetValue(LargeImageProperty, value);
 
         /// <summary>
@@ -120,10 +132,14 @@ namespace Mosaic.UI.Wpf.Controls
         public static readonly DependencyProperty SmallImageProperty = DependencyProperty.RegisterAttached(
             "SmallImage", typeof(ImageSource), typeof(RibbonItem), new FrameworkPropertyMetadata(null));
 
-        /// <summary>Gets the small image.</summary>
+        /// <summary>
+        /// Gets the small image.
+        /// </summary>
         public static ImageSource? GetSmallImage(DependencyObject element) => (ImageSource?)element.GetValue(SmallImageProperty);
 
-        /// <summary>Sets the small image.</summary>
+        /// <summary>
+        /// Sets the small image.
+        /// </summary>
         public static void SetSmallImage(DependencyObject element, ImageSource? value) => element.SetValue(SmallImageProperty, value);
 
         /// <summary>
@@ -132,10 +148,14 @@ namespace Mosaic.UI.Wpf.Controls
         public static readonly DependencyProperty UseAdaptiveSmallImageProperty = DependencyProperty.RegisterAttached(
             "UseAdaptiveSmallImage", typeof(bool), typeof(RibbonItem), new FrameworkPropertyMetadata(false));
 
-        /// <summary>Gets whether the small image uses <see cref="AdaptiveImage"/>.</summary>
+        /// <summary>
+        /// Gets whether the small image uses <see cref="AdaptiveImage"/>.
+        /// </summary>
         public static bool GetUseAdaptiveSmallImage(DependencyObject element) => (bool)element.GetValue(UseAdaptiveSmallImageProperty);
 
-        /// <summary>Sets whether the small image uses <see cref="AdaptiveImage"/>.</summary>
+        /// <summary>
+        /// Sets whether the small image uses <see cref="AdaptiveImage"/>.
+        /// </summary>
         public static void SetUseAdaptiveSmallImage(DependencyObject element, bool value) => element.SetValue(UseAdaptiveSmallImageProperty, value);
 
         /// <summary>
@@ -145,10 +165,14 @@ namespace Mosaic.UI.Wpf.Controls
         public static readonly DependencyProperty GlyphProperty = DependencyProperty.RegisterAttached(
             "Glyph", typeof(string), typeof(RibbonItem), new FrameworkPropertyMetadata(null));
 
-        /// <summary>Gets the font icon glyph.</summary>
+        /// <summary>
+        /// Gets the font icon glyph.
+        /// </summary>
         public static string? GetGlyph(DependencyObject element) => (string?)element.GetValue(GlyphProperty);
 
-        /// <summary>Sets the font icon glyph.</summary>
+        /// <summary>
+        /// Sets the font icon glyph.
+        /// </summary>
         public static void SetGlyph(DependencyObject element, string? value) => element.SetValue(GlyphProperty, value);
 
         /// <summary>
@@ -158,10 +182,14 @@ namespace Mosaic.UI.Wpf.Controls
         public static readonly DependencyProperty GlyphBrushProperty = DependencyProperty.RegisterAttached(
             "GlyphBrush", typeof(Brush), typeof(RibbonItem), new FrameworkPropertyMetadata(null));
 
-        /// <summary>Gets the glyph brush.</summary>
+        /// <summary>
+        /// Gets the glyph brush.
+        /// </summary>
         public static Brush? GetGlyphBrush(DependencyObject element) => (Brush?)element.GetValue(GlyphBrushProperty);
 
-        /// <summary>Sets the glyph brush.</summary>
+        /// <summary>
+        /// Sets the glyph brush.
+        /// </summary>
         public static void SetGlyphBrush(DependencyObject element, Brush? value) => element.SetValue(GlyphBrushProperty, value);
 
         /// <summary>
@@ -170,10 +198,14 @@ namespace Mosaic.UI.Wpf.Controls
         public static readonly DependencyProperty DescriptionProperty = DependencyProperty.RegisterAttached(
             "Description", typeof(string), typeof(RibbonItem), new FrameworkPropertyMetadata(null));
 
-        /// <summary>Gets the screen tip description.</summary>
+        /// <summary>
+        /// Gets the screen tip description.
+        /// </summary>
         public static string? GetDescription(DependencyObject element) => (string?)element.GetValue(DescriptionProperty);
 
-        /// <summary>Sets the screen tip description.</summary>
+        /// <summary>
+        /// Sets the screen tip description.
+        /// </summary>
         public static void SetDescription(DependencyObject element, string? value) => element.SetValue(DescriptionProperty, value);
 
         /// <summary>
@@ -183,10 +215,14 @@ namespace Mosaic.UI.Wpf.Controls
         public static readonly DependencyProperty KeyGestureTextProperty = DependencyProperty.RegisterAttached(
             "KeyGestureText", typeof(string), typeof(RibbonItem), new FrameworkPropertyMetadata(null));
 
-        /// <summary>Gets the displayed shortcut text.</summary>
+        /// <summary>
+        /// Gets the displayed shortcut text.
+        /// </summary>
         public static string? GetKeyGestureText(DependencyObject element) => (string?)element.GetValue(KeyGestureTextProperty);
 
-        /// <summary>Sets the displayed shortcut text.</summary>
+        /// <summary>
+        /// Sets the displayed shortcut text.
+        /// </summary>
         public static void SetKeyGestureText(DependencyObject element, string? value) => element.SetValue(KeyGestureTextProperty, value);
 
         /// <summary>
@@ -196,10 +232,14 @@ namespace Mosaic.UI.Wpf.Controls
         public static readonly DependencyProperty SourceKeyProperty = DependencyProperty.RegisterAttached(
             "SourceKey", typeof(string), typeof(RibbonItem), new FrameworkPropertyMetadata(null));
 
-        /// <summary>Gets the key of the command a generated presentation represents.</summary>
+        /// <summary>
+        /// Gets the key of the command a generated presentation represents.
+        /// </summary>
         public static string? GetSourceKey(DependencyObject element) => (string?)element.GetValue(SourceKeyProperty);
 
-        /// <summary>Sets the key of the command a generated presentation represents.</summary>
+        /// <summary>
+        /// Sets the key of the command a generated presentation represents.
+        /// </summary>
         public static void SetSourceKey(DependencyObject element, string? value) => element.SetValue(SourceKeyProperty, value);
 
         #endregion
@@ -214,10 +254,14 @@ namespace Mosaic.UI.Wpf.Controls
         public static readonly DependencyProperty CanAddToQuickAccessToolbarProperty = DependencyProperty.RegisterAttached(
             "CanAddToQuickAccessToolbar", typeof(bool), typeof(RibbonItem), new FrameworkPropertyMetadata(true));
 
-        /// <summary>Gets whether the command may be added to the Quick Access Toolbar.</summary>
+        /// <summary>
+        /// Gets whether the command may be added to the Quick Access Toolbar.
+        /// </summary>
         public static bool GetCanAddToQuickAccessToolbar(DependencyObject element) => (bool)element.GetValue(CanAddToQuickAccessToolbarProperty);
 
-        /// <summary>Sets whether the command may be added to the Quick Access Toolbar.</summary>
+        /// <summary>
+        /// Sets whether the command may be added to the Quick Access Toolbar.
+        /// </summary>
         public static void SetCanAddToQuickAccessToolbar(DependencyObject element, bool value) => element.SetValue(CanAddToQuickAccessToolbarProperty, value);
 
         private static readonly DependencyPropertyKey IsInQuickAccessToolbarPropertyKey = DependencyProperty.RegisterAttachedReadOnly(
@@ -229,7 +273,9 @@ namespace Mosaic.UI.Wpf.Controls
         /// </summary>
         public static readonly DependencyProperty IsInQuickAccessToolbarProperty = IsInQuickAccessToolbarPropertyKey.DependencyProperty;
 
-        /// <summary>Gets whether the command is currently in the Quick Access Toolbar.</summary>
+        /// <summary>
+        /// Gets whether the command is currently in the Quick Access Toolbar.
+        /// </summary>
         public static bool GetIsInQuickAccessToolbar(DependencyObject element) => (bool)element.GetValue(IsInQuickAccessToolbarProperty);
 
         internal static void SetIsInQuickAccessToolbar(DependencyObject element, bool value)
@@ -257,10 +303,14 @@ namespace Mosaic.UI.Wpf.Controls
             new FrameworkPropertyMetadata(VariantSize.Medium, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsArrange | FrameworkPropertyMetadataOptions.AffectsParentMeasure),
             RibbonValidation.IsDefined<VariantSize>);
 
-        /// <summary>Gets the container-assigned variant.</summary>
+        /// <summary>
+        /// Gets the container-assigned variant.
+        /// </summary>
         public static VariantSize GetVariant(DependencyObject element) => (VariantSize)element.GetValue(VariantProperty);
 
-        /// <summary>Sets the variant. Intended for Ribbon containers.</summary>
+        /// <summary>
+        /// Sets the variant. Intended for Ribbon containers.
+        /// </summary>
         public static void SetVariant(DependencyObject element, VariantSize value) => element.SetValue(VariantProperty, value);
 
         /// <summary>
@@ -272,10 +322,14 @@ namespace Mosaic.UI.Wpf.Controls
             new FrameworkPropertyMetadata(VariantSize.Medium, FrameworkPropertyMetadataOptions.AffectsParentMeasure),
             RibbonValidation.IsDefined<VariantSize>);
 
-        /// <summary>Gets the preferred variant.</summary>
+        /// <summary>
+        /// Gets the preferred variant.
+        /// </summary>
         public static VariantSize GetPreferredVariant(DependencyObject element) => (VariantSize)element.GetValue(PreferredVariantProperty);
 
-        /// <summary>Sets the preferred variant.</summary>
+        /// <summary>
+        /// Sets the preferred variant.
+        /// </summary>
         public static void SetPreferredVariant(DependencyObject element, VariantSize value) => element.SetValue(PreferredVariantProperty, value);
 
         /// <summary>
@@ -286,10 +340,14 @@ namespace Mosaic.UI.Wpf.Controls
             new FrameworkPropertyMetadata(ItemVariantBehavior.All, FrameworkPropertyMetadataOptions.AffectsParentMeasure),
             RibbonValidation.IsDefined<ItemVariantBehavior>);
 
-        /// <summary>Gets the variant constraint.</summary>
+        /// <summary>
+        /// Gets the variant constraint.
+        /// </summary>
         public static ItemVariantBehavior GetVariantBehavior(DependencyObject element) => (ItemVariantBehavior)element.GetValue(VariantBehaviorProperty);
 
-        /// <summary>Sets the variant constraint.</summary>
+        /// <summary>
+        /// Sets the variant constraint.
+        /// </summary>
         public static void SetVariantBehavior(DependencyObject element, ItemVariantBehavior value) => element.SetValue(VariantBehaviorProperty, value);
 
         /// <summary>
@@ -300,10 +358,14 @@ namespace Mosaic.UI.Wpf.Controls
             new FrameworkPropertyMetadata(ItemCollapseBehavior.Default, FrameworkPropertyMetadataOptions.AffectsParentMeasure),
             RibbonValidation.IsDefined<ItemCollapseBehavior>);
 
-        /// <summary>Gets the overflow policy.</summary>
+        /// <summary>
+        /// Gets the overflow policy.
+        /// </summary>
         public static ItemCollapseBehavior GetCollapseBehavior(DependencyObject element) => (ItemCollapseBehavior)element.GetValue(CollapseBehaviorProperty);
 
-        /// <summary>Sets the overflow policy.</summary>
+        /// <summary>
+        /// Sets the overflow policy.
+        /// </summary>
         public static void SetCollapseBehavior(DependencyObject element, ItemCollapseBehavior value) => element.SetValue(CollapseBehaviorProperty, value);
 
         private static readonly DependencyPropertyKey IsOverflowedPropertyKey = DependencyProperty.RegisterAttachedReadOnly(
@@ -316,7 +378,9 @@ namespace Mosaic.UI.Wpf.Controls
         /// </summary>
         public static readonly DependencyProperty IsOverflowedProperty = IsOverflowedPropertyKey.DependencyProperty;
 
-        /// <summary>Gets a value indicating whether the command is currently in overflow.</summary>
+        /// <summary>
+        /// Gets a value indicating whether the command is currently in overflow.
+        /// </summary>
         public static bool GetIsOverflowed(DependencyObject element) => (bool)element.GetValue(IsOverflowedProperty);
 
         internal static void SetIsOverflowed(DependencyObject element, bool value)
@@ -447,25 +511,39 @@ namespace Mosaic.UI.Wpf.Controls
     /// </summary>
     internal static class RibbonValidation
     {
-        /// <summary>Accepts only named members of <typeparamref name="T"/>.</summary>
+        /// <summary>
+        /// Accepts only named members of <typeparamref name="T"/>.
+        /// </summary>
         public static bool IsDefined<T>(object value) where T : struct, Enum => value is T t && Enum.IsDefined(t);
 
-        /// <summary>Accepts finite values greater than zero.</summary>
+        /// <summary>
+        /// Accepts finite values greater than zero.
+        /// </summary>
         public static bool IsPositiveFinite(object value) => value is double d && d > 0 && double.IsFinite(d);
 
-        /// <summary>Accepts values greater than zero, including positive infinity (no limit).</summary>
+        /// <summary>
+        /// Accepts values greater than zero, including positive infinity (no limit).
+        /// </summary>
         public static bool IsPositiveOrInfinity(object value) => value is double d && d > 0 && !double.IsNaN(d);
 
-        /// <summary>Accepts finite values of zero or more, or <see cref="double.NaN"/> (automatic size).</summary>
+        /// <summary>
+        /// Accepts finite values of zero or more, or <see cref="double.NaN"/> (automatic size).
+        /// </summary>
         public static bool IsNonNegativeOrAuto(object value) => value is double d && (double.IsNaN(d) || (d >= 0 && double.IsFinite(d)));
 
-        /// <summary>Accepts integers of one or more.</summary>
+        /// <summary>
+        /// Accepts integers of one or more.
+        /// </summary>
         public static bool IsAtLeastOne(object value) => value is int i && i >= 1;
 
-        /// <summary>Accepts non-negative time spans.</summary>
+        /// <summary>
+        /// Accepts non-negative time spans.
+        /// </summary>
         public static bool IsNonNegativeTimeSpan(object value) => value is TimeSpan t && t >= TimeSpan.Zero;
 
-        /// <summary>Accepts sizes that are not <see cref="Size.Empty"/> and have finite dimensions.</summary>
+        /// <summary>
+        /// Accepts sizes that are not <see cref="Size.Empty"/> and have finite dimensions.
+        /// </summary>
         public static bool IsFiniteSize(object value) => value is Size s && !s.IsEmpty && double.IsFinite(s.Width) && double.IsFinite(s.Height);
     }
 
@@ -474,16 +552,24 @@ namespace Mosaic.UI.Wpf.Controls
     /// </summary>
     public static class RibbonMetrics
     {
-        /// <summary>Vertical gap between Classic rows.</summary>
+        /// <summary>
+        /// Vertical gap between Classic rows.
+        /// </summary>
         public const double RowGap = 2;
 
-        /// <summary>Size of large command icons.</summary>
+        /// <summary>
+        /// Size of large command icons.
+        /// </summary>
         public const double LargeIconSize = 32;
 
-        /// <summary>Size of small command icons.</summary>
+        /// <summary>
+        /// Size of small command icons.
+        /// </summary>
         public const double SmallIconSize = 16;
 
-        /// <summary>Width reserved at the end of the Simplified row for the tab overflow button.</summary>
+        /// <summary>
+        /// Width reserved at the end of the Simplified row for the tab overflow button.
+        /// </summary>
         public const double TabOverflowButtonWidth = 40;
 
         /// <summary>

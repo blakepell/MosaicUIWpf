@@ -78,10 +78,14 @@ namespace Mosaic.UI.Wpf.Controls
         public static readonly DependencyProperty CloseOnEscapeProperty = DependencyProperty.RegisterAttached(
             "CloseOnEscape", typeof(bool), typeof(RibbonPopupService), new FrameworkPropertyMetadata(false, OnCloseOnEscapeChanged));
 
-        /// <summary>Gets whether Escape closes the popup.</summary>
+        /// <summary>
+        /// Gets whether Escape closes the popup.
+        /// </summary>
         public static bool GetCloseOnEscape(DependencyObject element) => (bool)element.GetValue(CloseOnEscapeProperty);
 
-        /// <summary>Sets whether Escape closes the popup.</summary>
+        /// <summary>
+        /// Sets whether Escape closes the popup.
+        /// </summary>
         public static void SetCloseOnEscape(DependencyObject element, bool value) => element.SetValue(CloseOnEscapeProperty, value);
 
         private static void OnCloseOnEscapeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)

@@ -45,7 +45,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
         /// </summary>
         public ObservableCollection<LayoutAnchorGroupControl> Children => _childViews;
 
-        /// <summary><see cref="IsLeftSide"/> Read-Only dependency property.</summary>
+        /// <summary>
+        /// <see cref="IsLeftSide"/> Read-Only dependency property.
+        /// </summary>
         private static readonly DependencyPropertyKey IsLeftSidePropertyKey = DependencyProperty.RegisterReadOnly(nameof(IsLeftSide), typeof(bool), typeof(LayoutAnchorSideControl),
                 new FrameworkPropertyMetadata(false));
 
@@ -68,7 +70,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
         /// <param name="value">The value.</param>
         protected void SetIsLeftSide(bool value) => SetValue(IsLeftSidePropertyKey, value);
 
-        /// <summary><see cref="IsTopSide"/> read-only dependency property.</summary>
+        /// <summary>
+        /// <see cref="IsTopSide"/> read-only dependency property.
+        /// </summary>
         private static readonly DependencyPropertyKey IsTopSidePropertyKey = DependencyProperty.RegisterReadOnly(nameof(IsTopSide), typeof(bool), typeof(LayoutAnchorSideControl),
                 new FrameworkPropertyMetadata(false));
 
@@ -91,7 +95,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
         /// <param name="value">The value.</param>
         protected void SetIsTopSide(bool value) => SetValue(IsTopSidePropertyKey, value);
 
-        /// <summary><see cref="IsRightSide"/> read-only dependency property.</summary>
+        /// <summary>
+        /// <see cref="IsRightSide"/> read-only dependency property.
+        /// </summary>
         private static readonly DependencyPropertyKey IsRightSidePropertyKey = DependencyProperty.RegisterReadOnly(nameof(IsRightSide), typeof(bool), typeof(LayoutAnchorSideControl),
                 new FrameworkPropertyMetadata(false));
 
@@ -114,7 +120,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls
         /// <param name="value">The value.</param>
         protected void SetIsRightSide(bool value) => SetValue(IsRightSidePropertyKey, value);
 
-        /// <summary><see cref="IsBottomSide"/> read-only dependency property.</summary>
+        /// <summary>
+        /// <see cref="IsBottomSide"/> read-only dependency property.
+        /// </summary>
         private static readonly DependencyPropertyKey IsBottomSidePropertyKey = DependencyProperty.RegisterReadOnly(nameof(IsBottomSide), typeof(bool), typeof(LayoutAnchorSideControl),
                 new FrameworkPropertyMetadata(false));
 

@@ -14,6 +14,7 @@ namespace Esprima.Ast
         }
 
         public override SourceType SourceType => SourceType.Script;
+
         public bool Strict { get; }
 
         public override ref readonly NodeList<Statement> Body => ref _body;

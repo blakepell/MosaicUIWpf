@@ -45,7 +45,9 @@ namespace Mosaic.UI.Wpf.Controls
     /// </summary>
     public class RibbonAutomationPeer : FrameworkElementAutomationPeer, ISelectionProvider
     {
-        /// <summary>Initializes a new instance of the <see cref="RibbonAutomationPeer"/> class.</summary>
+        /// <summary>
+        /// Initializes a new instance of the <see cref="RibbonAutomationPeer"/> class.
+        /// </summary>
         public RibbonAutomationPeer(Ribbon owner) : base(owner)
         {
         }
@@ -95,7 +97,9 @@ namespace Mosaic.UI.Wpf.Controls
     /// </summary>
     public class RibbonTabHeaderAutomationPeer : FrameworkElementAutomationPeer, ISelectionItemProvider
     {
-        /// <summary>Initializes a new instance of the <see cref="RibbonTabHeaderAutomationPeer"/> class.</summary>
+        /// <summary>
+        /// Initializes a new instance of the <see cref="RibbonTabHeaderAutomationPeer"/> class.
+        /// </summary>
         public RibbonTabHeaderAutomationPeer(RibbonTabHeader owner) : base(owner)
         {
         }
@@ -157,7 +161,9 @@ namespace Mosaic.UI.Wpf.Controls
     /// </summary>
     public class RibbonTabItemAutomationPeer : FrameworkElementAutomationPeer
     {
-        /// <summary>Initializes a new instance of the <see cref="RibbonTabItemAutomationPeer"/> class.</summary>
+        /// <summary>
+        /// Initializes a new instance of the <see cref="RibbonTabItemAutomationPeer"/> class.
+        /// </summary>
         public RibbonTabItemAutomationPeer(RibbonTabItem owner) : base(owner)
         {
         }
@@ -181,7 +187,9 @@ namespace Mosaic.UI.Wpf.Controls
     /// </summary>
     public class RibbonGroupAutomationPeer : FrameworkElementAutomationPeer, IExpandCollapseProvider
     {
-        /// <summary>Initializes a new instance of the <see cref="RibbonGroupAutomationPeer"/> class.</summary>
+        /// <summary>
+        /// Initializes a new instance of the <see cref="RibbonGroupAutomationPeer"/> class.
+        /// </summary>
         public RibbonGroupAutomationPeer(RibbonGroup owner) : base(owner)
         {
         }
@@ -222,7 +230,9 @@ namespace Mosaic.UI.Wpf.Controls
     /// </summary>
     public class RibbonButtonAutomationPeer : ButtonAutomationPeer
     {
-        /// <summary>Initializes a new instance of the <see cref="RibbonButtonAutomationPeer"/> class.</summary>
+        /// <summary>
+        /// Initializes a new instance of the <see cref="RibbonButtonAutomationPeer"/> class.
+        /// </summary>
         public RibbonButtonAutomationPeer(RibbonButton owner) : base(owner)
         {
         }
@@ -248,7 +258,9 @@ namespace Mosaic.UI.Wpf.Controls
     /// </summary>
     public class RibbonToggleButtonAutomationPeer : ToggleButtonAutomationPeer
     {
-        /// <summary>Initializes a new instance of the <see cref="RibbonToggleButtonAutomationPeer"/> class.</summary>
+        /// <summary>
+        /// Initializes a new instance of the <see cref="RibbonToggleButtonAutomationPeer"/> class.
+        /// </summary>
         public RibbonToggleButtonAutomationPeer(RibbonToggleButton owner) : base(owner)
         {
         }
@@ -274,7 +286,9 @@ namespace Mosaic.UI.Wpf.Controls
     /// </summary>
     public class RibbonCheckBoxAutomationPeer : CheckBoxAutomationPeer
     {
-        /// <summary>Initializes a new instance of the <see cref="RibbonCheckBoxAutomationPeer"/> class.</summary>
+        /// <summary>
+        /// Initializes a new instance of the <see cref="RibbonCheckBoxAutomationPeer"/> class.
+        /// </summary>
         public RibbonCheckBoxAutomationPeer(RibbonCheckBox owner) : base(owner)
         {
         }
@@ -294,7 +308,9 @@ namespace Mosaic.UI.Wpf.Controls
     /// </summary>
     public class RibbonComboBoxAutomationPeer : ComboBoxAutomationPeer
     {
-        /// <summary>Initializes a new instance of the <see cref="RibbonComboBoxAutomationPeer"/> class.</summary>
+        /// <summary>
+        /// Initializes a new instance of the <see cref="RibbonComboBoxAutomationPeer"/> class.
+        /// </summary>
         public RibbonComboBoxAutomationPeer(RibbonComboBox owner) : base(owner)
         {
         }
@@ -314,12 +330,16 @@ namespace Mosaic.UI.Wpf.Controls
     /// </summary>
     public class RibbonMenuButtonAutomationPeer : FrameworkElementAutomationPeer, IExpandCollapseProvider
     {
-        /// <summary>Initializes a new instance of the <see cref="RibbonMenuButtonAutomationPeer"/> class.</summary>
+        /// <summary>
+        /// Initializes a new instance of the <see cref="RibbonMenuButtonAutomationPeer"/> class.
+        /// </summary>
         public RibbonMenuButtonAutomationPeer(RibbonMenuButton owner) : base(owner)
         {
         }
 
-        /// <summary>Gets the owning menu button.</summary>
+        /// <summary>
+        /// Gets the owning menu button.
+        /// </summary>
         protected RibbonMenuButton MenuButton => (RibbonMenuButton)Owner;
 
         /// <inheritdoc />
@@ -362,7 +382,9 @@ namespace Mosaic.UI.Wpf.Controls
     /// </summary>
     public class RibbonSplitButtonAutomationPeer : RibbonMenuButtonAutomationPeer, IInvokeProvider, IToggleProvider
     {
-        /// <summary>Initializes a new instance of the <see cref="RibbonSplitButtonAutomationPeer"/> class.</summary>
+        /// <summary>
+        /// Initializes a new instance of the <see cref="RibbonSplitButtonAutomationPeer"/> class.
+        /// </summary>
         public RibbonSplitButtonAutomationPeer(RibbonSplitButton owner) : base(owner)
         {
         }
@@ -412,7 +434,9 @@ namespace Mosaic.UI.Wpf.Controls
     /// </summary>
     public class RibbonGalleryAutomationPeer : ListBoxAutomationPeer, IExpandCollapseProvider
     {
-        /// <summary>Initializes a new instance of the <see cref="RibbonGalleryAutomationPeer"/> class.</summary>
+        /// <summary>
+        /// Initializes a new instance of the <see cref="RibbonGalleryAutomationPeer"/> class.
+        /// </summary>
         public RibbonGalleryAutomationPeer(RibbonGallery owner) : base(owner)
         {
         }
@@ -446,7 +470,9 @@ namespace Mosaic.UI.Wpf.Controls
     /// </summary>
     public class RibbonQuickAccessToolbarAutomationPeer : FrameworkElementAutomationPeer
     {
-        /// <summary>Initializes a new instance of the <see cref="RibbonQuickAccessToolbarAutomationPeer"/> class.</summary>
+        /// <summary>
+        /// Initializes a new instance of the <see cref="RibbonQuickAccessToolbarAutomationPeer"/> class.
+        /// </summary>
         public RibbonQuickAccessToolbarAutomationPeer(RibbonQuickAccessToolbar owner) : base(owner)
         {
         }
@@ -463,7 +489,9 @@ namespace Mosaic.UI.Wpf.Controls
     /// </summary>
     public class RibbonBackstageAutomationPeer : FrameworkElementAutomationPeer
     {
-        /// <summary>Initializes a new instance of the <see cref="RibbonBackstageAutomationPeer"/> class.</summary>
+        /// <summary>
+        /// Initializes a new instance of the <see cref="RibbonBackstageAutomationPeer"/> class.
+        /// </summary>
         public RibbonBackstageAutomationPeer(RibbonBackstage owner) : base(owner)
         {
         }
@@ -487,7 +515,9 @@ namespace Mosaic.UI.Wpf.Controls
     /// </summary>
     public class RibbonBackstageTabItemAutomationPeer : FrameworkElementAutomationPeer, ISelectionItemProvider
     {
-        /// <summary>Initializes a new instance of the <see cref="RibbonBackstageTabItemAutomationPeer"/> class.</summary>
+        /// <summary>
+        /// Initializes a new instance of the <see cref="RibbonBackstageTabItemAutomationPeer"/> class.
+        /// </summary>
         public RibbonBackstageTabItemAutomationPeer(RibbonBackstageTabItem owner) : base(owner)
         {
         }

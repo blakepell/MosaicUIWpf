@@ -11,102 +11,150 @@ using System.Runtime.InteropServices;
 
 namespace Mosaic.UI.Wpf.AvalonDock.Controls.Shell.Standard
 {
-    /// <summary>Represents the Win32Error structure.</summary>
+    /// <summary>
+    /// Represents the Win32Error structure.
+    /// </summary>
     [StructLayout(LayoutKind.Explicit)]
     internal readonly struct Win32Error : IEquatable<Win32Error>
     {
-        /// <summary>The _value value.</summary>
+        /// <summary>
+        /// The _value value.
+        /// </summary>
         [FieldOffset(0)]
         private readonly int _value;
 
         // NOTE: These public static field declarations are automatically
         // picked up by (HRESULT's) ToString through reflection.
 
-        /// <summary>The ERROR_SUCCESS value.</summary>
+        /// <summary>
+        /// The ERROR_SUCCESS value.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1823:AvoidUnusedPrivateFields")]
         public static readonly Win32Error ERROR_SUCCESS = new(0);
 
-        /// <summary>The ERROR_INVALID_FUNCTION value.</summary>
+        /// <summary>
+        /// The ERROR_INVALID_FUNCTION value.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1823:AvoidUnusedPrivateFields")]
         public static readonly Win32Error ERROR_INVALID_FUNCTION = new(1);
 
-        /// <summary>The ERROR_FILE_NOT_FOUND value.</summary>
+        /// <summary>
+        /// The ERROR_FILE_NOT_FOUND value.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1823:AvoidUnusedPrivateFields")]
         public static readonly Win32Error ERROR_FILE_NOT_FOUND = new(2);
 
-        /// <summary>The ERROR_PATH_NOT_FOUND value.</summary>
+        /// <summary>
+        /// The ERROR_PATH_NOT_FOUND value.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1823:AvoidUnusedPrivateFields")]
         public static readonly Win32Error ERROR_PATH_NOT_FOUND = new(3);
 
-        /// <summary>The ERROR_TOO_MANY_OPEN_FILES value.</summary>
+        /// <summary>
+        /// The ERROR_TOO_MANY_OPEN_FILES value.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1823:AvoidUnusedPrivateFields")]
         public static readonly Win32Error ERROR_TOO_MANY_OPEN_FILES = new(4);
 
-        /// <summary>The ERROR_ACCESS_DENIED value.</summary>
+        /// <summary>
+        /// The ERROR_ACCESS_DENIED value.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1823:AvoidUnusedPrivateFields")]
         public static readonly Win32Error ERROR_ACCESS_DENIED = new(5);
 
-        /// <summary>The ERROR_INVALID_HANDLE value.</summary>
+        /// <summary>
+        /// The ERROR_INVALID_HANDLE value.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1823:AvoidUnusedPrivateFields")]
         public static readonly Win32Error ERROR_INVALID_HANDLE = new(6);
 
-        /// <summary>The ERROR_OUTOFMEMORY value.</summary>
+        /// <summary>
+        /// The ERROR_OUTOFMEMORY value.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1823:AvoidUnusedPrivateFields")]
         public static readonly Win32Error ERROR_OUTOFMEMORY = new(14);
 
-        /// <summary>The ERROR_NO_MORE_FILES value.</summary>
+        /// <summary>
+        /// The ERROR_NO_MORE_FILES value.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1823:AvoidUnusedPrivateFields")]
         public static readonly Win32Error ERROR_NO_MORE_FILES = new(18);
 
-        /// <summary>The ERROR_SHARING_VIOLATION value.</summary>
+        /// <summary>
+        /// The ERROR_SHARING_VIOLATION value.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1823:AvoidUnusedPrivateFields")]
         public static readonly Win32Error ERROR_SHARING_VIOLATION = new(32);
 
-        /// <summary>The ERROR_INVALID_PARAMETER value.</summary>
+        /// <summary>
+        /// The ERROR_INVALID_PARAMETER value.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1823:AvoidUnusedPrivateFields")]
         public static readonly Win32Error ERROR_INVALID_PARAMETER = new(87);
 
-        /// <summary>The ERROR_INSUFFICIENT_BUFFER value.</summary>
+        /// <summary>
+        /// The ERROR_INSUFFICIENT_BUFFER value.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1823:AvoidUnusedPrivateFields")]
         public static readonly Win32Error ERROR_INSUFFICIENT_BUFFER = new(122);
 
-        /// <summary>The ERROR_NESTING_NOT_ALLOWED value.</summary>
+        /// <summary>
+        /// The ERROR_NESTING_NOT_ALLOWED value.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1823:AvoidUnusedPrivateFields")]
         public static readonly Win32Error ERROR_NESTING_NOT_ALLOWED = new(215);
 
-        /// <summary>The ERROR_KEY_DELETED value.</summary>
+        /// <summary>
+        /// The ERROR_KEY_DELETED value.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1823:AvoidUnusedPrivateFields")]
         public static readonly Win32Error ERROR_KEY_DELETED = new(1018);
 
-        /// <summary>The ERROR_NOT_FOUND value.</summary>
+        /// <summary>
+        /// The ERROR_NOT_FOUND value.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1823:AvoidUnusedPrivateFields")]
         public static readonly Win32Error ERROR_NOT_FOUND = new(1168);
 
-        /// <summary>The ERROR_NO_MATCH value.</summary>
+        /// <summary>
+        /// The ERROR_NO_MATCH value.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1823:AvoidUnusedPrivateFields")]
         public static readonly Win32Error ERROR_NO_MATCH = new(1169);
 
-        /// <summary>The ERROR_BAD_DEVICE value.</summary>
+        /// <summary>
+        /// The ERROR_BAD_DEVICE value.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1823:AvoidUnusedPrivateFields")]
         public static readonly Win32Error ERROR_BAD_DEVICE = new(1200);
 
-        /// <summary>The ERROR_CANCELLED value.</summary>
+        /// <summary>
+        /// The ERROR_CANCELLED value.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1823:AvoidUnusedPrivateFields")]
         public static readonly Win32Error ERROR_CANCELLED = new(1223);
 
-        /// <summary>The ERROR_CLASS_ALREADY_EXISTS value.</summary>
+        /// <summary>
+        /// The ERROR_CLASS_ALREADY_EXISTS value.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1823:AvoidUnusedPrivateFields")]
         public static readonly Win32Error ERROR_CLASS_ALREADY_EXISTS = new(1410);
 
-        /// <summary>The ERROR_INVALID_DATATYPE value.</summary>
+        /// <summary>
+        /// The ERROR_INVALID_DATATYPE value.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1823:AvoidUnusedPrivateFields")]
         public static readonly Win32Error ERROR_INVALID_DATATYPE = new(1804);
 
-        /// <summary>Initializes a new instance of the <see cref="Win32Error"/> struct.</summary>
+        /// <summary>
+        /// Initializes a new instance of the <see cref="Win32Error"/> struct.
+        /// </summary>
         /// <param name="i">The i value.</param>
         public Win32Error(int i) => _value = i;
 
-        /// <summary>Converts the value.</summary>
+        /// <summary>
+        /// Converts the value.
+        /// </summary>
         /// <param name="error">The error value.</param>
         /// <returns>The result of the operation.</returns>
         public static explicit operator HRESULT(Win32Error error)
@@ -116,16 +164,22 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls.Shell.Standard
 
         // Method version of the cast operation
 
-        /// <summary>Performs the ToHRESULT operation.</summary>
+        /// <summary>
+        /// Performs the ToHRESULT operation.
+        /// </summary>
         /// <returns>The result of the operation.</returns>
         public HRESULT ToHRESULT() => (HRESULT)this;
 
-        /// <summary>Performs the GetLastError operation.</summary>
+        /// <summary>
+        /// Performs the GetLastError operation.
+        /// </summary>
         /// <returns>The result of the operation.</returns>
         [SuppressMessage("Microsoft.Security", "CA2122:DoNotIndirectlyExposeMethodsWithLinkDemands")]
         public static Win32Error GetLastError() => new(Marshal.GetLastWin32Error());
 
-        /// <summary>Performs the Equals operation.</summary>
+        /// <summary>
+        /// Performs the Equals operation.
+        /// </summary>
         /// <param name="obj">The obj value.</param>
         /// <returns>The result of the operation.</returns>
         public override bool Equals(object obj)
@@ -140,11 +194,15 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls.Shell.Standard
             }
         }
 
-        /// <summary>Performs the GetHashCode operation.</summary>
+        /// <summary>
+        /// Performs the GetHashCode operation.
+        /// </summary>
         /// <returns>The result of the operation.</returns>
         public override int GetHashCode() => _value.GetHashCode();
 
-        /// <summary>Determines whether two values are equal.</summary>
+        /// <summary>
+        /// Determines whether two values are equal.
+        /// </summary>
         /// <param name="errLeft">The errLeft value.</param>
         /// <param name="errRight">The errRight value.</param>
         /// <returns>The result of the operation.</returns>
@@ -153,7 +211,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls.Shell.Standard
             return errLeft._value == errRight._value;
         }
 
-        /// <summary>Determines whether two values are not equal.</summary>
+        /// <summary>
+        /// Determines whether two values are not equal.
+        /// </summary>
         /// <param name="errLeft">The errLeft value.</param>
         /// <param name="errRight">The errRight value.</param>
         /// <returns>The result of the operation.</returns>
@@ -165,140 +225,212 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls.Shell.Standard
         }
     }
 
-    /// <summary>Defines Facility values.</summary>
+    /// <summary>
+    /// Defines Facility values.
+    /// </summary>
     internal enum Facility
     {
-        /// <summary>The Null value.</summary>
+        /// <summary>
+        /// The Null value.
+        /// </summary>
         Null = 0,
 
-        /// <summary>The Rpc value.</summary>
+        /// <summary>
+        /// The Rpc value.
+        /// </summary>
         Rpc = 1,
 
-        /// <summary>The Dispatch value.</summary>
+        /// <summary>
+        /// The Dispatch value.
+        /// </summary>
         Dispatch = 2,
 
-        /// <summary>The Storage value.</summary>
+        /// <summary>
+        /// The Storage value.
+        /// </summary>
         Storage = 3,
 
-        /// <summary>The Itf value.</summary>
+        /// <summary>
+        /// The Itf value.
+        /// </summary>
         Itf = 4,
 
-        /// <summary>The Win32 value.</summary>
+        /// <summary>
+        /// The Win32 value.
+        /// </summary>
         Win32 = 7,
 
-        /// <summary>The Windows value.</summary>
+        /// <summary>
+        /// The Windows value.
+        /// </summary>
         Windows = 8,
 
-        /// <summary>The Control value.</summary>
+        /// <summary>
+        /// The Control value.
+        /// </summary>
         Control = 10,
 
-        /// <summary>The Ese value.</summary>
+        /// <summary>
+        /// The Ese value.
+        /// </summary>
         Ese = 0xE5E,
 
-        /// <summary>The WinCodec value.</summary>
+        /// <summary>
+        /// The WinCodec value.
+        /// </summary>
         WinCodec = 0x898,
     }
 
-    /// <summary>Represents the HRESULT structure.</summary>
+    /// <summary>
+    /// Represents the HRESULT structure.
+    /// </summary>
     [StructLayout(LayoutKind.Explicit)]
     internal struct HRESULT : IEquatable<HRESULT>
     {
-        /// <summary>The _value value.</summary>
+        /// <summary>
+        /// The _value value.
+        /// </summary>
         [FieldOffset(0)]
         private readonly uint _value;
 
         // NOTE: These public static field declarations are automatically
         // picked up by ToString through reflection.
 
-        /// <summary>The S_OK value.</summary>
+        /// <summary>
+        /// The S_OK value.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1823:AvoidUnusedPrivateFields")]
         public static readonly HRESULT S_OK = new(0x00000000);
 
-        /// <summary>The S_FALSE value.</summary>
+        /// <summary>
+        /// The S_FALSE value.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1823:AvoidUnusedPrivateFields")]
         public static readonly HRESULT S_FALSE = new(0x00000001);
 
-        /// <summary>The E_PENDING value.</summary>
+        /// <summary>
+        /// The E_PENDING value.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1823:AvoidUnusedPrivateFields")]
         public static readonly HRESULT E_PENDING = new(0x8000000A);
 
-        /// <summary>The E_NOTIMPL value.</summary>
+        /// <summary>
+        /// The E_NOTIMPL value.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1823:AvoidUnusedPrivateFields")]
         public static readonly HRESULT E_NOTIMPL = new(0x80004001);
 
-        /// <summary>The E_NOINTERFACE value.</summary>
+        /// <summary>
+        /// The E_NOINTERFACE value.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1823:AvoidUnusedPrivateFields")]
         public static readonly HRESULT E_NOINTERFACE = new(0x80004002);
 
-        /// <summary>The E_POINTER value.</summary>
+        /// <summary>
+        /// The E_POINTER value.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1823:AvoidUnusedPrivateFields")]
         public static readonly HRESULT E_POINTER = new(0x80004003);
 
-        /// <summary>The E_ABORT value.</summary>
+        /// <summary>
+        /// The E_ABORT value.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1823:AvoidUnusedPrivateFields")]
         public static readonly HRESULT E_ABORT = new(0x80004004);
 
-        /// <summary>The E_FAIL value.</summary>
+        /// <summary>
+        /// The E_FAIL value.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1823:AvoidUnusedPrivateFields")]
         public static readonly HRESULT E_FAIL = new(0x80004005);
 
-        /// <summary>The E_UNEXPECTED value.</summary>
+        /// <summary>
+        /// The E_UNEXPECTED value.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1823:AvoidUnusedPrivateFields")]
         public static readonly HRESULT E_UNEXPECTED = new(0x8000FFFF);
 
-        /// <summary>The STG_E_INVALIDFUNCTION value.</summary>
+        /// <summary>
+        /// The STG_E_INVALIDFUNCTION value.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1823:AvoidUnusedPrivateFields")]
         public static readonly HRESULT STG_E_INVALIDFUNCTION = new(0x80030001);
 
-        /// <summary>The REGDB_E_CLASSNOTREG value.</summary>
+        /// <summary>
+        /// The REGDB_E_CLASSNOTREG value.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1823:AvoidUnusedPrivateFields")]
         public static readonly HRESULT REGDB_E_CLASSNOTREG = new(0x80040154);
 
-        /// <summary>The DESTS_E_NO_MATCHING_ASSOC_HANDLER value.</summary>
+        /// <summary>
+        /// The DESTS_E_NO_MATCHING_ASSOC_HANDLER value.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1823:AvoidUnusedPrivateFields")]
         public static readonly HRESULT DESTS_E_NO_MATCHING_ASSOC_HANDLER = new(0x80040F03);
 
-        /// <summary>The DESTS_E_NORECDOCS value.</summary>
+        /// <summary>
+        /// The DESTS_E_NORECDOCS value.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1823:AvoidUnusedPrivateFields")]
         public static readonly HRESULT DESTS_E_NORECDOCS = new(0x80040F04);
 
-        /// <summary>The DESTS_E_NOTALLCLEARED value.</summary>
+        /// <summary>
+        /// The DESTS_E_NOTALLCLEARED value.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1823:AvoidUnusedPrivateFields")]
         public static readonly HRESULT DESTS_E_NOTALLCLEARED = new(0x80040F05);
 
-        /// <summary>The E_ACCESSDENIED value.</summary>
+        /// <summary>
+        /// The E_ACCESSDENIED value.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1823:AvoidUnusedPrivateFields")]
         public static readonly HRESULT E_ACCESSDENIED = new(0x80070005);
 
-        /// <summary>The E_OUTOFMEMORY value.</summary>
+        /// <summary>
+        /// The E_OUTOFMEMORY value.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1823:AvoidUnusedPrivateFields")]
         public static readonly HRESULT E_OUTOFMEMORY = new(0x8007000E);
 
-        /// <summary>The E_INVALIDARG value.</summary>
+        /// <summary>
+        /// The E_INVALIDARG value.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1823:AvoidUnusedPrivateFields")]
         public static readonly HRESULT E_INVALIDARG = new(0x80070057);
 
-        /// <summary>The INTSAFE_E_ARITHMETIC_OVERFLOW value.</summary>
+        /// <summary>
+        /// The INTSAFE_E_ARITHMETIC_OVERFLOW value.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1823:AvoidUnusedPrivateFields")]
         public static readonly HRESULT INTSAFE_E_ARITHMETIC_OVERFLOW = new(0x80070216);
 
-        /// <summary>The COR_E_OBJECTDISPOSED value.</summary>
+        /// <summary>
+        /// The COR_E_OBJECTDISPOSED value.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1823:AvoidUnusedPrivateFields")]
         public static readonly HRESULT COR_E_OBJECTDISPOSED = new(0x80131622);
 
-        /// <summary>The WC_E_GREATERTHAN value.</summary>
+        /// <summary>
+        /// The WC_E_GREATERTHAN value.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1823:AvoidUnusedPrivateFields")]
         public static readonly HRESULT WC_E_GREATERTHAN = new(0xC00CEE23);
 
-        /// <summary>The WC_E_SYNTAX value.</summary>
+        /// <summary>
+        /// The WC_E_SYNTAX value.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1823:AvoidUnusedPrivateFields")]
         public static readonly HRESULT WC_E_SYNTAX = new(0xC00CEE2D);
 
-        /// <summary>Initializes a new instance of the <see cref="HRESULT"/> struct.</summary>
+        /// <summary>
+        /// Initializes a new instance of the <see cref="HRESULT"/> struct.
+        /// </summary>
         /// <param name="i">The i value.</param>
         public HRESULT(uint i) => _value = i;
 
-        /// <summary>Performs the Make operation.</summary>
+        /// <summary>
+        /// Performs the Make operation.
+        /// </summary>
         /// <param name="severe">The severe value.</param>
         /// <param name="facility">The facility value.</param>
         /// <param name="code">The code value.</param>
@@ -321,10 +453,14 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls.Shell.Standard
             return new HRESULT((uint)((severe ? (1 << 31) : 0) | ((int)facility << 16) | code));
         }
 
-        /// <summary>Gets the Facility value.</summary>
+        /// <summary>
+        /// Gets the Facility value.
+        /// </summary>
         public Facility Facility => GetFacility((int)_value);
 
-        /// <summary>Performs the GetFacility operation.</summary>
+        /// <summary>
+        /// Performs the GetFacility operation.
+        /// </summary>
         /// <param name="errorCode">The errorCode value.</param>
         /// <returns>The result of the operation.</returns>
         public static Facility GetFacility(int errorCode)
@@ -333,10 +469,14 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls.Shell.Standard
             return (Facility)((errorCode >> 16) & 0x1fff);
         }
 
-        /// <summary>Gets the Code value.</summary>
+        /// <summary>
+        /// Gets the Code value.
+        /// </summary>
         public int Code => GetCode((int)_value);
 
-        /// <summary>Performs the GetCode operation.</summary>
+        /// <summary>
+        /// Performs the GetCode operation.
+        /// </summary>
         /// <param name="error">The error value.</param>
         /// <returns>The result of the operation.</returns>
         public static int GetCode(int error)
@@ -345,7 +485,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls.Shell.Standard
             return error & 0xFFFF;
         }
 
-        /// <summary>Performs the ToString operation.</summary>
+        /// <summary>
+        /// Performs the ToString operation.
+        /// </summary>
         /// <returns>The result of the operation.</returns>
         public override string ToString()
         {
@@ -392,7 +534,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls.Shell.Standard
             return string.Format(CultureInfo.InvariantCulture, "0x{0:X8}", _value);
         }
 
-        /// <summary>Performs the Equals operation.</summary>
+        /// <summary>
+        /// Performs the Equals operation.
+        /// </summary>
         /// <param name="obj">The obj value.</param>
         /// <returns>The result of the operation.</returns>
         public override bool Equals(object obj)
@@ -407,32 +551,46 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls.Shell.Standard
             }
         }
 
-        /// <summary>Performs the GetHashCode operation.</summary>
+        /// <summary>
+        /// Performs the GetHashCode operation.
+        /// </summary>
         /// <returns>The result of the operation.</returns>
         public override int GetHashCode() => _value.GetHashCode();
 
-        /// <summary>Determines whether two values are equal.</summary>
+        /// <summary>
+        /// Determines whether two values are equal.
+        /// </summary>
         /// <param name="hrLeft">The hrLeft value.</param>
         /// <param name="hrRight">The hrRight value.</param>
         /// <returns>The result of the operation.</returns>
         public static bool operator ==(HRESULT hrLeft, HRESULT hrRight) => hrLeft._value == hrRight._value;
 
-        /// <summary>Determines whether two values are not equal.</summary>
+        /// <summary>
+        /// Determines whether two values are not equal.
+        /// </summary>
         /// <param name="hrLeft">The hrLeft value.</param>
         /// <param name="hrRight">The hrRight value.</param>
         /// <returns>The result of the operation.</returns>
         public static bool operator !=(HRESULT hrLeft, HRESULT hrRight) => !(hrLeft == hrRight);
 
-        /// <summary>Gets a value indicating whether Succeeded.</summary>
+        /// <summary>
+        /// Gets a value indicating whether Succeeded.
+        /// </summary>
         public bool Succeeded => (int)_value >= 0;
 
-        /// <summary>Gets a value indicating whether Failed.</summary>
+        /// <summary>
+        /// Gets a value indicating whether Failed.
+        /// </summary>
         public bool Failed => (int)_value < 0;
 
-        /// <summary>Performs the ThrowIfFailed operation.</summary>
+        /// <summary>
+        /// Performs the ThrowIfFailed operation.
+        /// </summary>
         public void ThrowIfFailed() => ThrowIfFailed(null);
 
-        /// <summary>Performs the ThrowIfFailed operation.</summary>
+        /// <summary>
+        /// Performs the ThrowIfFailed operation.
+        /// </summary>
         /// <param name="message">The message value.</param>
         [SuppressMessage("Microsoft.Usage", "CA2201:DoNotRaiseReservedExceptionTypes", Justification = "Only recreating Exceptions that were already raised.")]
         [SuppressMessage("Microsoft.Security", "CA2122:DoNotIndirectlyExposeMethodsWithLinkDemands")]
@@ -493,7 +651,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls.Shell.Standard
             throw e;
         }
 
-        /// <summary>Performs the ThrowLastError operation.</summary>
+        /// <summary>
+        /// Performs the ThrowLastError operation.
+        /// </summary>
         public static void ThrowLastError()
         {
             ((HRESULT)Win32Error.GetLastError()).ThrowIfFailed();

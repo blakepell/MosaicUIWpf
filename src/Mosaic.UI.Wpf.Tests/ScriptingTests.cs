@@ -583,9 +583,13 @@ public class ScriptingTests
     private sealed class TestCompletionData(string text) : ICompletionData
     {
         public System.Windows.Media.ImageSource? Image => null;
+
         public string Text => text;
+
         public object Content => text;
+
         public object Description => text;
+
         public double Priority => 0;
         public void Complete(ICSharpCode.AvalonEdit.Editing.TextArea textArea, ISegment completionSegment, EventArgs insertionRequestEventArgs) { }
     }
@@ -607,6 +611,7 @@ public class ScriptingTests
     public class AppCommands : UiScriptCommands
     {
         public int Total { get; private set; }
+
         public string Name { get; set; } = "";
         [ScriptHidden] public void Secret() { }
         [ScriptModuleMethod(Description = "Adds to the total")]

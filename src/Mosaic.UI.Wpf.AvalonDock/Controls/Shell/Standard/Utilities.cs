@@ -18,67 +18,95 @@ using System.Windows.Media;
 
 namespace Mosaic.UI.Wpf.AvalonDock.Controls.Shell.Standard
 {
-    /// <summary>Represents the Utility class.</summary>
+    /// <summary>
+    /// Represents the Utility class.
+    /// </summary>
 	internal static class Utility
     {
-        /// <summary>The _osVersion value.</summary>
+        /// <summary>
+        /// The _osVersion value.
+        /// </summary>
         private static readonly Version _osVersion = Environment.OSVersion.Version;
 
-        /// <summary>The _presentationFrameworkVersion value.</summary>
+        /// <summary>
+        /// The _presentationFrameworkVersion value.
+        /// </summary>
         private static readonly Version _presentationFrameworkVersion = Assembly.GetAssembly(typeof(Window)).GetName().Version;
 
-        /// <summary>Performs the ColorFromArgbDword operation.</summary>
+        /// <summary>
+        /// Performs the ColorFromArgbDword operation.
+        /// </summary>
         /// <param name="color">The color value.</param>
         /// <returns>The result of the operation.</returns>
         public static Color ColorFromArgbDword(uint color) => Color.FromArgb((byte)((color & 0xFF000000) >> 24), (byte)((color & 0x00FF0000) >> 16), (byte)((color & 0x0000FF00) >> 8), (byte)((color & 0x000000FF) >> 0));
 
-        /// <summary>Performs the GET_X_LPARAM operation.</summary>
+        /// <summary>
+        /// Performs the GET_X_LPARAM operation.
+        /// </summary>
         /// <param name="lParam">The lParam value.</param>
         /// <returns>The result of the operation.</returns>
         [SuppressMessage("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
         public static int GET_X_LPARAM(IntPtr lParam) => LOWORD(lParam.ToInt32());
 
-        /// <summary>Performs the GET_Y_LPARAM operation.</summary>
+        /// <summary>
+        /// Performs the GET_Y_LPARAM operation.
+        /// </summary>
         /// <param name="lParam">The lParam value.</param>
         /// <returns>The result of the operation.</returns>
         [SuppressMessage("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
         public static int GET_Y_LPARAM(IntPtr lParam) => HIWORD(lParam.ToInt32());
 
-        /// <summary>Performs the HIWORD operation.</summary>
+        /// <summary>
+        /// Performs the HIWORD operation.
+        /// </summary>
         /// <param name="i">The i value.</param>
         /// <returns>The result of the operation.</returns>
         [SuppressMessage("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
         public static int HIWORD(int i) => (short)(i >> 16);
 
-        /// <summary>Performs the LOWORD operation.</summary>
+        /// <summary>
+        /// Performs the LOWORD operation.
+        /// </summary>
         /// <param name="i">The i value.</param>
         /// <returns>The result of the operation.</returns>
         [SuppressMessage("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
         public static int LOWORD(int i) => (short)(i & 0xFFFF);
 
-        /// <summary>Performs the IsFlagSet operation.</summary>
+        /// <summary>
+        /// Performs the IsFlagSet operation.
+        /// </summary>
         /// <param name="value">The value value.</param>
         /// <param name="mask">The mask value.</param>
         /// <returns>The result of the operation.</returns>
         [SuppressMessage("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
         public static bool IsFlagSet(int value, int mask) => (value & mask) != 0;
 
-        /// <summary>Gets a value indicating whether IsOSVistaOrNewer.</summary>
+        /// <summary>
+        /// Gets a value indicating whether IsOSVistaOrNewer.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
         public static bool IsOSVistaOrNewer => _osVersion >= new Version(6, 0);
 
-        /// <summary>Gets a value indicating whether IsOSWindows7OrNewer.</summary>
+        /// <summary>
+        /// Gets a value indicating whether IsOSWindows7OrNewer.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
         public static bool IsOSWindows7OrNewer => _osVersion >= new Version(6, 1);
 
-        /// <summary>Gets a value indicating whether IsOSWindows8OrNewer.</summary>
+        /// <summary>
+        /// Gets a value indicating whether IsOSWindows8OrNewer.
+        /// </summary>
         [SuppressMessage("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
         public static bool IsOSWindows8OrNewer => _osVersion >= new Version(6, 2);
 
-        /// <summary>Gets a value indicating whether IsPresentationFrameworkVersionLessThan4.</summary>
+        /// <summary>
+        /// Gets a value indicating whether IsPresentationFrameworkVersionLessThan4.
+        /// </summary>
         public static bool IsPresentationFrameworkVersionLessThan4 => _presentationFrameworkVersion < new Version(4, 0);
 
-        /// <summary>Performs the SafeDeleteObject operation.</summary>
+        /// <summary>
+        /// Performs the SafeDeleteObject operation.
+        /// </summary>
         /// <param name="gdiObject">The gdiObject value.</param>
         [SuppressMessage("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
         public static void SafeDeleteObject(ref IntPtr gdiObject)
@@ -91,7 +119,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls.Shell.Standard
             }
         }
 
-        /// <summary>Performs the SafeDestroyWindow operation.</summary>
+        /// <summary>
+        /// Performs the SafeDestroyWindow operation.
+        /// </summary>
         /// <param name="hwnd">The hwnd value.</param>
         [SuppressMessage("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
         public static void SafeDestroyWindow(ref IntPtr hwnd)
@@ -104,7 +134,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls.Shell.Standard
             }
         }
 
-        /// <summary>Performs the SafeDispose operation.</summary>
+        /// <summary>
+        /// Performs the SafeDispose operation.
+        /// </summary>
         /// <typeparam name="T">The type of the value.</typeparam>
         /// <param name="disposable">The disposable value.</param>
         [SuppressMessage("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
@@ -117,7 +149,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls.Shell.Standard
             t?.Dispose();
         }
 
-        /// <summary>Performs the SafeFreeHGlobal operation.</summary>
+        /// <summary>
+        /// Performs the SafeFreeHGlobal operation.
+        /// </summary>
         /// <param name="hglobal">The hglobal value.</param>
         [SuppressMessage("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
         [SuppressMessage("Microsoft.Security", "CA2122:DoNotIndirectlyExposeMethodsWithLinkDemands")]
@@ -131,7 +165,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls.Shell.Standard
             }
         }
 
-        /// <summary>Performs the AddDependencyPropertyChangeListener operation.</summary>
+        /// <summary>
+        /// Performs the AddDependencyPropertyChangeListener operation.
+        /// </summary>
         /// <param name="component">The component value.</param>
         /// <param name="property">The property value.</param>
         /// <param name="listener">The listener value.</param>
@@ -148,7 +184,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls.Shell.Standard
             dpd.AddValueChanged(component, listener);
         }
 
-        /// <summary>Performs the RemoveDependencyPropertyChangeListener operation.</summary>
+        /// <summary>
+        /// Performs the RemoveDependencyPropertyChangeListener operation.
+        /// </summary>
         /// <param name="component">The component value.</param>
         /// <param name="property">The property value.</param>
         /// <param name="listener">The listener value.</param>
@@ -165,7 +203,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls.Shell.Standard
             dpd.RemoveValueChanged(component, listener);
         }
 
-        /// <summary>Performs the IsThicknessNonNegative operation.</summary>
+        /// <summary>
+        /// Performs the IsThicknessNonNegative operation.
+        /// </summary>
         /// <param name="thickness">The thickness value.</param>
         /// <returns>The result of the operation.</returns>
         public static bool IsThicknessNonNegative(Thickness thickness)
@@ -193,7 +233,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls.Shell.Standard
             return true;
         }
 
-        /// <summary>Performs the IsCornerRadiusValid operation.</summary>
+        /// <summary>
+        /// Performs the IsCornerRadiusValid operation.
+        /// </summary>
         /// <param name="cornerRadius">The cornerRadius value.</param>
         /// <returns>The result of the operation.</returns>
         public static bool IsCornerRadiusValid(CornerRadius cornerRadius)
@@ -221,7 +263,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Controls.Shell.Standard
             return true;
         }
 
-        /// <summary>Performs the IsDoubleFiniteAndNonNegative operation.</summary>
+        /// <summary>
+        /// Performs the IsDoubleFiniteAndNonNegative operation.
+        /// </summary>
         /// <param name="d">The d value.</param>
         /// <returns>The result of the operation.</returns>
         public static bool IsDoubleFiniteAndNonNegative(double d) => !double.IsNaN(d) && !double.IsInfinity(d) && !(d < 0);

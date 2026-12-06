@@ -1,11 +1,16 @@
 namespace LanChat.Network.Commands;
 
-/// <summary>Forcibly disconnects a user from the chat.</summary>
+/// <summary>
+/// Forcibly disconnects a user from the chat.
+/// </summary>
 public class DisconnectCommand : ISlashCommand
 {
     public string Name => "disconnect";
+
     public string Usage => "/disconnect <username>";
+
     public string Description => "Disconnects a user from the chat.";
+
     public bool AdminOnly => true;
 
     public async Task<string?> ExecuteAsync(ChatServer server, ChatUser user, string args, CancellationToken ct)

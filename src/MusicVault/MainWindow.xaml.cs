@@ -32,7 +32,9 @@ using Mosaic.UI.Wpf.Themes;
 
 namespace MusicVault;
 
-/// <summary>The Music Vault library, queue, and transport shell.</summary>
+/// <summary>
+/// The Music Vault library, queue, and transport shell.
+/// </summary>
 public partial class MainWindow : Window
 {
     private readonly VaultViewModel _vault;
@@ -680,10 +682,14 @@ public partial class MainWindow : Window
     }
 }
 
-/// <summary>A SideMenu item rendered with playlist artwork and playlist interactions.</summary>
+/// <summary>
+/// A SideMenu item rendered with playlist artwork and playlist interactions.
+/// </summary>
 public sealed class PlaylistMenuItem : SideMenuItem;
 
-/// <summary>Shows an empty-state element when its item count is zero.</summary>
+/// <summary>
+/// Shows an empty-state element when its item count is zero.
+/// </summary>
 public sealed class EmptyCountVisibility : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
@@ -692,7 +698,9 @@ public sealed class EmptyCountVisibility : IValueConverter
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => Binding.DoNothing;
 }
 
-/// <summary>Inverts a Boolean view property.</summary>
+/// <summary>
+/// Inverts a Boolean view property.
+/// </summary>
 public sealed class InvertBoolean : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => value is false;

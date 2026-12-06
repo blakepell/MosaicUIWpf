@@ -37,11 +37,17 @@ internal sealed class ScriptEditorSupport : IDisposable
     /// </summary>
     private enum SignatureTrigger
     {
-        /// <summary>The caret or text changed: follow the caret while open, never open.</summary>
+        /// <summary>
+        /// The caret or text changed: follow the caret while open, never open.
+        /// </summary>
         Refresh,
-        /// <summary>A method completion was committed: open only if the caret is right after its parenthesis.</summary>
+        /// <summary>
+        /// A method completion was committed: open only if the caret is right after its parenthesis.
+        /// </summary>
         CallStart,
-        /// <summary>An opening parenthesis, a comma or Ctrl+Shift+Space: open for any call around the caret.</summary>
+        /// <summary>
+        /// An opening parenthesis, a comma or Ctrl+Shift+Space: open for any call around the caret.
+        /// </summary>
         Open
     }
 

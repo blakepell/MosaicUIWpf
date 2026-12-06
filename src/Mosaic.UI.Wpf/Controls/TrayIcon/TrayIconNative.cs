@@ -84,10 +84,14 @@ namespace Mosaic.UI.Wpf.Controls
 
         private string? _toolTip;
 
-        /// <summary>The icon the caller wants displayed.</summary>
+        /// <summary>
+        /// The icon the caller wants displayed.
+        /// </summary>
         private TrayIconHandle? _icon;
 
-        /// <summary>The icon the shell last accepted (may differ from <see cref="_icon"/> after a failed update).</summary>
+        /// <summary>
+        /// The icon the shell last accepted (may differ from <see cref="_icon"/> after a failed update).
+        /// </summary>
         private TrayIconHandle? _shellIcon;
 
         /// <summary>

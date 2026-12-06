@@ -15,61 +15,99 @@ namespace BbsNavigator.Transfers
     /// </summary>
     internal enum ZFrameType : byte
     {
-        /// <summary>Request receive init (sent by the sender to start).</summary>
+        /// <summary>
+        /// Request receive init (sent by the sender to start).
+        /// </summary>
         ZRQINIT = 0,
 
-        /// <summary>Receive init (receiver capabilities).</summary>
+        /// <summary>
+        /// Receive init (receiver capabilities).
+        /// </summary>
         ZRINIT = 1,
 
-        /// <summary>Send init (optional sender attention string).</summary>
+        /// <summary>
+        /// Send init (optional sender attention string).
+        /// </summary>
         ZSINIT = 2,
 
-        /// <summary>Acknowledgement with position.</summary>
+        /// <summary>
+        /// Acknowledgement with position.
+        /// </summary>
         ZACK = 3,
 
-        /// <summary>File name and information follows.</summary>
+        /// <summary>
+        /// File name and information follows.
+        /// </summary>
         ZFILE = 4,
 
-        /// <summary>Skip this file.</summary>
+        /// <summary>
+        /// Skip this file.
+        /// </summary>
         ZSKIP = 5,
 
-        /// <summary>Last header or subpacket was garbled.</summary>
+        /// <summary>
+        /// Last header or subpacket was garbled.
+        /// </summary>
         ZNAK = 6,
 
-        /// <summary>Abort the batch.</summary>
+        /// <summary>
+        /// Abort the batch.
+        /// </summary>
         ZABORT = 7,
 
-        /// <summary>Finish the session.</summary>
+        /// <summary>
+        /// Finish the session.
+        /// </summary>
         ZFIN = 8,
 
-        /// <summary>Resume transmission at this position.</summary>
+        /// <summary>
+        /// Resume transmission at this position.
+        /// </summary>
         ZRPOS = 9,
 
-        /// <summary>File data follows starting at this position.</summary>
+        /// <summary>
+        /// File data follows starting at this position.
+        /// </summary>
         ZDATA = 10,
 
-        /// <summary>End of file at this position.</summary>
+        /// <summary>
+        /// End of file at this position.
+        /// </summary>
         ZEOF = 11,
 
-        /// <summary>Fatal read error on the receiver.</summary>
+        /// <summary>
+        /// Fatal read error on the receiver.
+        /// </summary>
         ZFERR = 12,
 
-        /// <summary>Request/report the file CRC.</summary>
+        /// <summary>
+        /// Request/report the file CRC.
+        /// </summary>
         ZCRC = 13,
 
-        /// <summary>Security challenge.</summary>
+        /// <summary>
+        /// Security challenge.
+        /// </summary>
         ZCHALLENGE = 14,
 
-        /// <summary>Transfer complete.</summary>
+        /// <summary>
+        /// Transfer complete.
+        /// </summary>
         ZCOMPL = 15,
 
-        /// <summary>Session canceled.</summary>
+        /// <summary>
+        /// Session canceled.
+        /// </summary>
         ZCAN = 16,
 
-        /// <summary>Request free bytes on the receiver's disk.</summary>
+        /// <summary>
+        /// Request free bytes on the receiver's disk.
+        /// </summary>
         ZFREECNT = 17,
 
-        /// <summary>Execute a command (unsupported; always refused).</summary>
+        /// <summary>
+        /// Execute a command (unsupported; always refused).
+        /// </summary>
         ZCOMMAND = 18
     }
 
@@ -80,49 +118,79 @@ namespace BbsNavigator.Transfers
     /// </summary>
     internal sealed class ZmodemFraming
     {
-        /// <summary>Padding character that precedes every header.</summary>
+        /// <summary>
+        /// Padding character that precedes every header.
+        /// </summary>
         public const byte ZPad = (byte)'*';
 
-        /// <summary>The ZMODEM data link escape (also the ASCII CAN character).</summary>
+        /// <summary>
+        /// The ZMODEM data link escape (also the ASCII CAN character).
+        /// </summary>
         public const byte Zdle = 0x18;
 
-        /// <summary>Binary header with CRC-16 marker.</summary>
+        /// <summary>
+        /// Binary header with CRC-16 marker.
+        /// </summary>
         public const byte ZBin = (byte)'A';
 
-        /// <summary>Hex header marker.</summary>
+        /// <summary>
+        /// Hex header marker.
+        /// </summary>
         public const byte ZHex = (byte)'B';
 
-        /// <summary>Binary header with CRC-32 marker.</summary>
+        /// <summary>
+        /// Binary header with CRC-32 marker.
+        /// </summary>
         public const byte ZBin32 = (byte)'C';
 
-        /// <summary>Subpacket terminator: end of frame, header expected next.</summary>
+        /// <summary>
+        /// Subpacket terminator: end of frame, header expected next.
+        /// </summary>
         public const byte ZCrcE = (byte)'h';
 
-        /// <summary>Subpacket terminator: frame continues without acknowledgement.</summary>
+        /// <summary>
+        /// Subpacket terminator: frame continues without acknowledgement.
+        /// </summary>
         public const byte ZCrcG = (byte)'i';
 
-        /// <summary>Subpacket terminator: frame continues, ZACK requested.</summary>
+        /// <summary>
+        /// Subpacket terminator: frame continues, ZACK requested.
+        /// </summary>
         public const byte ZCrcQ = (byte)'j';
 
-        /// <summary>Subpacket terminator: end of frame, ZACK required.</summary>
+        /// <summary>
+        /// Subpacket terminator: end of frame, ZACK required.
+        /// </summary>
         public const byte ZCrcW = (byte)'k';
 
-        /// <summary>ZRINIT flag: the receiver can operate full duplex.</summary>
+        /// <summary>
+        /// ZRINIT flag: the receiver can operate full duplex.
+        /// </summary>
         public const uint CanFdx = 0x01;
 
-        /// <summary>ZRINIT flag: the receiver can overlap disk and serial I/O.</summary>
+        /// <summary>
+        /// ZRINIT flag: the receiver can overlap disk and serial I/O.
+        /// </summary>
         public const uint CanOvio = 0x02;
 
-        /// <summary>ZRINIT flag: the receiver accepts CRC-32 binary frames.</summary>
+        /// <summary>
+        /// ZRINIT flag: the receiver accepts CRC-32 binary frames.
+        /// </summary>
         public const uint CanFc32 = 0x20;
 
-        /// <summary>The residue left in a CRC-32 accumulator after a valid frame.</summary>
+        /// <summary>
+        /// The residue left in a CRC-32 accumulator after a valid frame.
+        /// </summary>
         private const uint Crc32Residue = 0xDEBB20E3;
 
-        /// <summary>Result code representing a receive timeout.</summary>
+        /// <summary>
+        /// Result code representing a receive timeout.
+        /// </summary>
         public const int Timeout = -1;
 
-        /// <summary>Result code representing a garbled frame.</summary>
+        /// <summary>
+        /// Result code representing a garbled frame.
+        /// </summary>
         public const int Error = -2;
 
         private const byte ZRub0 = (byte)'l';

@@ -8,6 +8,7 @@ namespace Esprima.Ast
         public string? StringValue => TokenType == TokenType.StringLiteral ? Value as string : null;
         public readonly double NumericValue;
         public bool BooleanValue => TokenType == TokenType.BooleanLiteral && NumericValue != 0;
+
         public Regex? RegexValue => TokenType == TokenType.RegularExpression ? (Regex?) Value : null;
 
         public readonly RegexValue? Regex;

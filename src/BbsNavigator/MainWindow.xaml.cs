@@ -625,7 +625,9 @@ namespace BbsNavigator
             return credentials with { KeyFile = keyFile, KeyPassphrase = keyPassphrase };
         }
 
-        /// <summary>Unlocks and decrypts credentials for terminal login actions.</summary>
+        /// <summary>
+        /// Unlocks and decrypts credentials for terminal login actions.
+        /// </summary>
         private async Task<BbsCredentials?> ResolveSavedCredentialsAsync(BbsProfile profile)
         {
             if (!profile.HasCredentials)

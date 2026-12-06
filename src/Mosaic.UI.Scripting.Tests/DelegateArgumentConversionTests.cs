@@ -14,7 +14,9 @@ public sealed class DelegateArgumentConversionTests
         public delegate int Delegate2(int x, params int[] args);
 
         public DelegateNoArgument TheDelegateNoArgument => Sum;
+
         public Delegate1 TheDelegate1 => Sum;
+
         public Delegate2 TheDelegate2 => Sum;
 
         public int Counter1;

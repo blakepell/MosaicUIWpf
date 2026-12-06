@@ -103,7 +103,9 @@ namespace Mosaic.UI.Wpf.Controls
         /// </summary>
         public Func<SyntaxCompletionRequest, IReadOnlyList<ICompletionData>?>? ProvideCompletions { get; set; }
 
-        /// <summary>Applies control-specific presentation before a completion window is shown.</summary>
+        /// <summary>
+        /// Applies control-specific presentation before a completion window is shown.
+        /// </summary>
         internal Action<CompletionWindow>? ConfigureWindow { get; set; }
 
         /// <summary>

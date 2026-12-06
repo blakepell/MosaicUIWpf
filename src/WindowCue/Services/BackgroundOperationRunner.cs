@@ -77,6 +77,8 @@ namespace WindowCue.Services
         }
     }
 
-    /// <summary>A failed, busy or timed-out inspection carries no evidence of target closure.</summary>
+    /// <summary>
+    /// A failed, busy or timed-out inspection carries no evidence of target closure.
+    /// </summary>
     internal sealed record BackgroundResult<T>(bool Completed, T? Value);
 }

@@ -325,9 +325,13 @@ internal sealed class ScriptSignatureParameter(string type, string name, string 
     private bool _isActive;
 
     public string Type => type;
+
     public string Name => name;
+
     public string Description => description;
+
     public string? DefaultValue => defaultValue;
+
     public bool IsParams => isParams;
 
     public bool IsActive { get => _isActive; set => SetProperty(ref _isActive, value); }
@@ -343,9 +347,13 @@ internal sealed class ScriptSignature(string returnType, string name, IReadOnlyL
     private bool _isActive;
 
     public string ReturnType => returnType;
+
     public string Name => name;
+
     public IReadOnlyList<ScriptSignatureParameter> Parameters => parameters;
+
     public string Summary => summary;
+
     public bool HasParamsArray => hasParamsArray;
 
     public bool IsActive { get => _isActive; set => SetProperty(ref _isActive, value); }

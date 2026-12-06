@@ -57,7 +57,9 @@ namespace WindowCue.ViewModels
         [ObservableProperty]
         private bool _isLoading;
 
-        /// <summary>Explains an incomplete scan instead of silently displaying an empty list.</summary>
+        /// <summary>
+        /// Explains an incomplete scan instead of silently displaying an empty list.
+        /// </summary>
         [ObservableProperty]
         private string _loadStatus = string.Empty;
 
@@ -132,7 +134,9 @@ namespace WindowCue.ViewModels
             return true;
         }
 
-        /// <summary>Stops waiting for discovery when the picker closes.</summary>
+        /// <summary>
+        /// Stops waiting for discovery when the picker closes.
+        /// </summary>
         public void Dispose()
         {
             if (_disposed) return;

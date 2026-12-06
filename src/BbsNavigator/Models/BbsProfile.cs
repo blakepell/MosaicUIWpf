@@ -181,21 +181,27 @@ namespace BbsNavigator.Models
         [ObservableProperty]
         private BbsEncoding _terminalEncoding = BbsEncoding.Cp437;
 
-        /// <summary>Gets or sets the terminal emulation used for this BBS.</summary>
+        /// <summary>
+        /// Gets or sets the terminal emulation used for this BBS.
+        /// </summary>
         [property: Category("Terminal")]
         [property: DisplayName("Terminal emulation")]
         [property: Description("How escape sequences and special keys are interpreted.")]
         [ObservableProperty]
         private BbsTerminalEmulation _terminalEmulation = BbsTerminalEmulation.AnsiBbs;
 
-        /// <summary>Gets or sets the terminal grid mode used for this BBS.</summary>
+        /// <summary>
+        /// Gets or sets the terminal grid mode used for this BBS.
+        /// </summary>
         [property: Category("Terminal")]
         [property: DisplayName("Display mode")]
         [property: Description("Classic mode uses an IBM VGA font on a fixed 80 by 25 grid; responsive mode follows the window size.")]
         [ObservableProperty]
         private BbsTerminalDisplayMode _terminalDisplayMode = BbsTerminalDisplayMode.Responsive;
 
-        /// <summary>Gets or sets whether classic display mode uses the bundled CP437 font.</summary>
+        /// <summary>
+        /// Gets or sets whether classic display mode uses the bundled CP437 font.
+        /// </summary>
         [property: Category("Terminal")]
         [property: DisplayName("Use CP437 font")]
         [property: Description("Use the bundled IBM VGA-style font in classic 80 by 25 mode. When disabled, the terminal font selected in Options is used.")]
@@ -212,7 +218,9 @@ namespace BbsNavigator.Models
         [ObservableProperty]
         private string _terminalType = string.Empty;
 
-        /// <summary>Gets or sets whether DoorWay extended-key mode starts enabled.</summary>
+        /// <summary>
+        /// Gets or sets whether DoorWay extended-key mode starts enabled.
+        /// </summary>
         [property: Category("Terminal")]
         [property: DisplayName("Start in DoorWay mode")]
         [property: Description("Sends DOS scan codes for Alt, function, and navigation keys used by some BBS doors.")]
@@ -237,7 +245,9 @@ namespace BbsNavigator.Models
         [ObservableProperty]
         private bool _captureSession;
 
-        /// <summary>Gets or sets whether the saved login macro runs after a Telnet connection opens.</summary>
+        /// <summary>
+        /// Gets or sets whether the saved login macro runs after a Telnet connection opens.
+        /// </summary>
         [property: Category("Login")]
         [property: DisplayName("Log in automatically")]
         [ObservableProperty]
@@ -266,7 +276,9 @@ namespace BbsNavigator.Models
         [ObservableProperty]
         private string? _notes;
 
-        /// <summary>Gets or sets the tokenized login text sent by automatic and manual login.</summary>
+        /// <summary>
+        /// Gets or sets the tokenized login text sent by automatic and manual login.
+        /// </summary>
         [property: Category("Login")]
         [property: DisplayName("Login macro")]
         [property: Description("Text sent for login. Use {USERNAME}, {PASSWORD}, and {ENTER}; the password itself remains encrypted.")]

@@ -17,18 +17,25 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace MusicVault;
 
-/// <summary>An iTunes search match and its optional cover preview.</summary>
+/// <summary>
+/// An iTunes search match and its optional cover preview.
+/// </summary>
 internal sealed partial class AlbumArtMatch(string artist, string song, string album, Uri artwork) : ObservableObject
 {
     public string Artist { get; } = artist;
+
     public string Song { get; } = song;
+
     public string Album { get; } = album;
+
     internal Uri Artwork { get; } = artwork;
 
     [ObservableProperty] private BitmapSource? _preview;
 }
 
-/// <summary>Looks up cover artwork for a user-selected song and fetches its image.</summary>
+/// <summary>
+/// Looks up cover artwork for a user-selected song and fetches its image.
+/// </summary>
 internal static class AlbumArtService
 {
     private static readonly HttpClient Http = new()

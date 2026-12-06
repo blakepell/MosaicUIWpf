@@ -21,52 +21,80 @@ namespace Mosaic.UI.Wpf.Controls
     /// </summary>
     public class RibbonMenuItem : MenuItem, IRibbonControl
     {
-        /// <summary>Identifies the <see cref="Key"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="Key"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty KeyProperty = RibbonItem.KeyProperty.AddOwner(typeof(RibbonMenuItem));
 
-        /// <summary>Identifies the <see cref="Label"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="Label"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty LabelProperty = RibbonItem.LabelProperty.AddOwner(typeof(RibbonMenuItem));
 
-        /// <summary>Identifies the <see cref="SmallImage"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="SmallImage"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty SmallImageProperty = RibbonItem.SmallImageProperty.AddOwner(typeof(RibbonMenuItem));
 
-        /// <summary>Identifies the <see cref="UseAdaptiveSmallImage"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="UseAdaptiveSmallImage"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty UseAdaptiveSmallImageProperty = RibbonItem.UseAdaptiveSmallImageProperty.AddOwner(typeof(RibbonMenuItem));
 
-        /// <summary>Identifies the <see cref="Glyph"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="Glyph"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty GlyphProperty = RibbonItem.GlyphProperty.AddOwner(typeof(RibbonMenuItem));
 
-        /// <summary>Identifies the <see cref="GlyphBrush"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="GlyphBrush"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty GlyphBrushProperty = RibbonItem.GlyphBrushProperty.AddOwner(typeof(RibbonMenuItem));
 
-        /// <summary>Identifies the <see cref="Description"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="Description"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty DescriptionProperty = RibbonItem.DescriptionProperty.AddOwner(typeof(RibbonMenuItem));
 
-        /// <summary>Gets or sets the stable command key.</summary>
+        /// <summary>
+        /// Gets or sets the stable command key.
+        /// </summary>
         [Category("Ribbon")]
         public string? Key { get => (string?)GetValue(KeyProperty); set => SetValue(KeyProperty, value); }
 
-        /// <summary>Gets or sets the label used for Quick Access Toolbar and automation when <see cref="HeaderedItemsControl.Header"/> is not text.</summary>
+        /// <summary>
+        /// Gets or sets the label used for Quick Access Toolbar and automation when <see cref="HeaderedItemsControl.Header"/> is not text.
+        /// </summary>
         [Category("Ribbon")]
         public string? Label { get => (string?)GetValue(LabelProperty) ?? Header as string; set => SetValue(LabelProperty, value); }
 
-        /// <summary>Gets or sets the 16×16 image.</summary>
+        /// <summary>
+        /// Gets or sets the 16×16 image.
+        /// </summary>
         [Category("Ribbon")]
         public ImageSource? SmallImage { get => (ImageSource?)GetValue(SmallImageProperty); set => SetValue(SmallImageProperty, value); }
 
-        /// <summary>Gets or sets whether <see cref="SmallImage"/> uses <see cref="AdaptiveImage"/>. The default is <see langword="false"/>.</summary>
+        /// <summary>
+        /// Gets or sets whether <see cref="SmallImage"/> uses <see cref="AdaptiveImage"/>. The default is <see langword="false"/>.
+        /// </summary>
         [Category("Appearance")]
         public bool UseAdaptiveSmallImage { get => (bool)GetValue(UseAdaptiveSmallImageProperty); set => SetValue(UseAdaptiveSmallImageProperty, value); }
 
-        /// <summary>Gets or sets a font glyph used when no image is assigned.</summary>
+        /// <summary>
+        /// Gets or sets a font glyph used when no image is assigned.
+        /// </summary>
         [Category("Ribbon")]
         public string? Glyph { get => (string?)GetValue(GlyphProperty); set => SetValue(GlyphProperty, value); }
 
-        /// <summary>Gets or sets an optional glyph color.</summary>
+        /// <summary>
+        /// Gets or sets an optional glyph color.
+        /// </summary>
         [Category("Ribbon")]
         public Brush? GlyphBrush { get => (Brush?)GetValue(GlyphBrushProperty); set => SetValue(GlyphBrushProperty, value); }
 
-        /// <summary>Gets or sets an optional second line of explanatory text displayed under the header.</summary>
+        /// <summary>
+        /// Gets or sets an optional second line of explanatory text displayed under the header.
+        /// </summary>
         [Category("Ribbon")]
         public string? Description { get => (string?)GetValue(DescriptionProperty); set => SetValue(DescriptionProperty, value); }
 
@@ -170,81 +198,125 @@ namespace Mosaic.UI.Wpf.Controls
         private const string PartToggleButton = "PART_ToggleButton";
         private const string PartPopup = "PART_Popup";
 
-        /// <summary>The drop-down toggle part.</summary>
+        /// <summary>
+        /// The drop-down toggle part.
+        /// </summary>
         protected System.Windows.Controls.Primitives.ToggleButton? ToggleButtonPart { get; private set; }
 
-        /// <summary>The drop-down popup part.</summary>
+        /// <summary>
+        /// The drop-down popup part.
+        /// </summary>
         protected Popup? PopupPart { get; private set; }
 
         #region Shared Ribbon properties
 
-        /// <summary>Identifies the <see cref="Key"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="Key"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty KeyProperty = RibbonItem.KeyProperty.AddOwner(typeof(RibbonMenuButton));
 
-        /// <summary>Identifies the <see cref="Label"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="Label"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty LabelProperty = RibbonItem.LabelProperty.AddOwner(typeof(RibbonMenuButton));
 
-        /// <summary>Identifies the <see cref="LargeImage"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="LargeImage"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty LargeImageProperty = RibbonItem.LargeImageProperty.AddOwner(typeof(RibbonMenuButton));
 
-        /// <summary>Identifies the <see cref="SmallImage"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="SmallImage"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty SmallImageProperty = RibbonItem.SmallImageProperty.AddOwner(typeof(RibbonMenuButton));
 
-        /// <summary>Identifies the <see cref="UseAdaptiveSmallImage"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="UseAdaptiveSmallImage"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty UseAdaptiveSmallImageProperty = RibbonItem.UseAdaptiveSmallImageProperty.AddOwner(typeof(RibbonMenuButton));
 
-        /// <summary>Identifies the <see cref="Glyph"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="Glyph"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty GlyphProperty = RibbonItem.GlyphProperty.AddOwner(typeof(RibbonMenuButton));
 
-        /// <summary>Identifies the <see cref="GlyphBrush"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="GlyphBrush"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty GlyphBrushProperty = RibbonItem.GlyphBrushProperty.AddOwner(typeof(RibbonMenuButton));
 
-        /// <summary>Identifies the <see cref="Description"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="Description"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty DescriptionProperty = RibbonItem.DescriptionProperty.AddOwner(typeof(RibbonMenuButton));
 
-        /// <summary>Identifies the <see cref="PreferredVariant"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="PreferredVariant"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty PreferredVariantProperty = RibbonItem.PreferredVariantProperty.AddOwner(typeof(RibbonMenuButton));
 
-        /// <summary>Identifies the <see cref="Variant"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="Variant"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty VariantProperty = RibbonItem.VariantProperty.AddOwner(typeof(RibbonMenuButton));
 
-        /// <summary>Gets or sets the stable command key.</summary>
+        /// <summary>
+        /// Gets or sets the stable command key.
+        /// </summary>
         [Category("Ribbon")]
         public string? Key { get => (string?)GetValue(KeyProperty); set => SetValue(KeyProperty, value); }
 
-        /// <summary>Gets or sets the display label.</summary>
+        /// <summary>
+        /// Gets or sets the display label.
+        /// </summary>
         [Category("Ribbon")]
         public string? Label { get => (string?)GetValue(LabelProperty); set => SetValue(LabelProperty, value); }
 
-        /// <summary>Gets or sets the large image.</summary>
+        /// <summary>
+        /// Gets or sets the large image.
+        /// </summary>
         [Category("Ribbon")]
         public ImageSource? LargeImage { get => (ImageSource?)GetValue(LargeImageProperty); set => SetValue(LargeImageProperty, value); }
 
-        /// <summary>Gets or sets the small image.</summary>
+        /// <summary>
+        /// Gets or sets the small image.
+        /// </summary>
         [Category("Ribbon")]
         public ImageSource? SmallImage { get => (ImageSource?)GetValue(SmallImageProperty); set => SetValue(SmallImageProperty, value); }
 
-        /// <summary>Gets or sets whether <see cref="SmallImage"/> uses <see cref="AdaptiveImage"/>. The default is <see langword="false"/>.</summary>
+        /// <summary>
+        /// Gets or sets whether <see cref="SmallImage"/> uses <see cref="AdaptiveImage"/>. The default is <see langword="false"/>.
+        /// </summary>
         [Category("Appearance")]
         public bool UseAdaptiveSmallImage { get => (bool)GetValue(UseAdaptiveSmallImageProperty); set => SetValue(UseAdaptiveSmallImageProperty, value); }
 
-        /// <summary>Gets or sets a font glyph used when no image is assigned.</summary>
+        /// <summary>
+        /// Gets or sets a font glyph used when no image is assigned.
+        /// </summary>
         [Category("Ribbon")]
         public string? Glyph { get => (string?)GetValue(GlyphProperty); set => SetValue(GlyphProperty, value); }
 
-        /// <summary>Gets or sets an optional glyph color.</summary>
+        /// <summary>
+        /// Gets or sets an optional glyph color.
+        /// </summary>
         [Category("Ribbon")]
         public Brush? GlyphBrush { get => (Brush?)GetValue(GlyphBrushProperty); set => SetValue(GlyphBrushProperty, value); }
 
-        /// <summary>Gets or sets the screen tip description.</summary>
+        /// <summary>
+        /// Gets or sets the screen tip description.
+        /// </summary>
         [Category("Ribbon")]
         public string? Description { get => (string?)GetValue(DescriptionProperty); set => SetValue(DescriptionProperty, value); }
 
-        /// <summary>Gets or sets the most expanded variant used when space allows.</summary>
+        /// <summary>
+        /// Gets or sets the most expanded variant used when space allows.
+        /// </summary>
         [Category("Ribbon")]
         public VariantSize PreferredVariant { get => (VariantSize)GetValue(PreferredVariantProperty); set => SetValue(PreferredVariantProperty, value); }
 
-        /// <summary>Gets the container-assigned variant.</summary>
+        /// <summary>
+        /// Gets the container-assigned variant.
+        /// </summary>
         [Browsable(false)]
         public VariantSize Variant => (VariantSize)GetValue(VariantProperty);
 

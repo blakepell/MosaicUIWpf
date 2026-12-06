@@ -1,10 +1,14 @@
 namespace LanChat.Network.Commands;
 
-/// <summary>Gracefully closes the user's connection to the server.</summary>
+/// <summary>
+/// Gracefully closes the user's connection to the server.
+/// </summary>
 public class QuitCommand : ISlashCommand
 {
     public string Name => "quit";
+
     public string Usage => "/quit";
+
     public string Description => "Disconnects you from the chat.";
 
     public Task<string?> ExecuteAsync(ChatServer server, ChatUser user, string args, CancellationToken ct)
@@ -15,11 +19,15 @@ public class QuitCommand : ISlashCommand
     }
 }
 
-/// <summary>Same as <see cref="QuitCommand"/>, under the name /logout.</summary>
+/// <summary>
+/// Same as <see cref="QuitCommand"/>, under the name /logout.
+/// </summary>
 public class LogoutCommand : ISlashCommand
 {
     public string Name => "logout";
+
     public string Usage => "/logout";
+
     public string Description => "Disconnects you from the chat (same as /quit).";
 
     public Task<string?> ExecuteAsync(ChatServer server, ChatUser user, string args, CancellationToken ct)

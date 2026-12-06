@@ -16,58 +16,94 @@ namespace Mosaic.UI.Wpf.AvalonDock.Interfaces
     /// </remarks>
     public interface IDockingManager : ISerializableDockingManager
     {
-        /// <summary>Gets or sets the currently active content (selected document or anchorable).</summary>
+        /// <summary>
+        /// Gets or sets the currently active content (selected document or anchorable).
+        /// </summary>
         object? ActiveContent { get; set; }
 
-        /// <summary>Gets or sets the source collection for documents.</summary>
+        /// <summary>
+        /// Gets or sets the source collection for documents.
+        /// </summary>
         IEnumerable? DocumentsSource { get; set; }
 
-        /// <summary>Gets or sets the source collection for anchorables (tool windows).</summary>
+        /// <summary>
+        /// Gets or sets the source collection for anchorables (tool windows).
+        /// </summary>
         IEnumerable? AnchorablesSource { get; set; }
 
-        /// <summary>Gets or sets the delay in milliseconds before auto-hiding a tool window.</summary>
+        /// <summary>
+        /// Gets or sets the delay in milliseconds before auto-hiding a tool window.
+        /// </summary>
         int AutoHideDelay { get; set; }
 
-        /// <summary>Gets or sets a value indicating whether mixed orientation (horizontal + vertical splits) is allowed.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether mixed orientation (horizontal + vertical splits) is allowed.
+        /// </summary>
         bool AllowMixedOrientation { get; set; }
 
-        /// <summary>Raised when the active content changes.</summary>
+        /// <summary>
+        /// Raised when the active content changes.
+        /// </summary>
         event EventHandler? ActiveContentChanged;
 
-        /// <summary>Raised after the layout has changed.</summary>
+        /// <summary>
+        /// Raised after the layout has changed.
+        /// </summary>
         event EventHandler? LayoutChanged;
 
-        /// <summary>Raised before the layout is about to change.</summary>
+        /// <summary>
+        /// Raised before the layout is about to change.
+        /// </summary>
         event EventHandler? LayoutChanging;
 
-        /// <summary>Raised when a document is about to close. Can be cancelled.</summary>
+        /// <summary>
+        /// Raised when a document is about to close. Can be cancelled.
+        /// </summary>
         event EventHandler<DocumentCancelEventArgs>? DocumentClosing;
 
-        /// <summary>Raised after a document has been closed.</summary>
+        /// <summary>
+        /// Raised after a document has been closed.
+        /// </summary>
         event EventHandler<DocumentEventArgs>? DocumentClosed;
 
-        /// <summary>Raised when an anchorable is about to close. Can be cancelled.</summary>
+        /// <summary>
+        /// Raised when an anchorable is about to close. Can be cancelled.
+        /// </summary>
         event EventHandler<AnchorableCancelEventArgs>? AnchorableClosing;
 
-        /// <summary>Raised after an anchorable has been closed.</summary>
+        /// <summary>
+        /// Raised after an anchorable has been closed.
+        /// </summary>
         event EventHandler<AnchorableEventArgs>? AnchorableClosed;
 
-        /// <summary>Raised when an anchorable is about to be hidden. Can be cancelled.</summary>
+        /// <summary>
+        /// Raised when an anchorable is about to be hidden. Can be cancelled.
+        /// </summary>
         event EventHandler<AnchorableCancelEventArgs>? AnchorableHiding;
 
-        /// <summary>Raised after an anchorable has been hidden.</summary>
+        /// <summary>
+        /// Raised after an anchorable has been hidden.
+        /// </summary>
         event EventHandler<AnchorableEventArgs>? AnchorableHidden;
 
-        /// <summary>Raised when content is about to float. Can be cancelled.</summary>
+        /// <summary>
+        /// Raised when content is about to float. Can be cancelled.
+        /// </summary>
         event EventHandler<ContentCancelEventArgs>? ContentFloating;
 
-        /// <summary>Raised after content has been floated.</summary>
+        /// <summary>
+        /// Raised after content has been floated.
+        /// </summary>
         event EventHandler<ContentEventArgs>? ContentFloated;
 
-        /// <summary>Raised when content is about to dock. Can be cancelled.</summary>
+        /// <summary>
+        /// Raised when content is about to dock. Can be cancelled.
+        /// </summary>
         event EventHandler<ContentCancelEventArgs>? ContentDocking;
 
-        /// <summary>Raised after content has been docked.</summary>
+        /// <summary>
+        /// Raised after content has been docked.
+        /// </summary>
         event EventHandler<ContentEventArgs>? ContentDocked;
     }
 }

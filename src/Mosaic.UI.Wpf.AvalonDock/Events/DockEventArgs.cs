@@ -19,7 +19,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Events
             Document = document ?? throw new ArgumentNullException(nameof(document));
         }
 
-        /// <summary>Gets the document involved in the event.</summary>
+        /// <summary>
+        /// Gets the document involved in the event.
+        /// </summary>
         public ISerializableLayoutDocument Document { get; }
     }
 
@@ -37,7 +39,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Events
             Document = document ?? throw new ArgumentNullException(nameof(document));
         }
 
-        /// <summary>Gets the document being closed.</summary>
+        /// <summary>
+        /// Gets the document being closed.
+        /// </summary>
         public ISerializableLayoutDocument Document { get; }
     }
 
@@ -55,7 +59,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Events
             Anchorable = anchorable ?? throw new ArgumentNullException(nameof(anchorable));
         }
 
-        /// <summary>Gets the anchorable involved in the event.</summary>
+        /// <summary>
+        /// Gets the anchorable involved in the event.
+        /// </summary>
         public ISerializableLayoutAnchorable Anchorable { get; }
     }
 
@@ -73,10 +79,14 @@ namespace Mosaic.UI.Wpf.AvalonDock.Events
             Anchorable = anchorable ?? throw new ArgumentNullException(nameof(anchorable));
         }
 
-        /// <summary>Gets the anchorable being closed or hidden.</summary>
+        /// <summary>
+        /// Gets the anchorable being closed or hidden.
+        /// </summary>
         public ISerializableLayoutAnchorable Anchorable { get; }
 
-        /// <summary>Gets or sets a value indicating whether to close (remove) instead of hide.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether to close (remove) instead of hide.
+        /// </summary>
         public bool CloseInsteadOfHide { get; set; }
     }
 
@@ -94,7 +104,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Events
             Content = content ?? throw new ArgumentNullException(nameof(content));
         }
 
-        /// <summary>Gets the content involved in the event.</summary>
+        /// <summary>
+        /// Gets the content involved in the event.
+        /// </summary>
         public ISerializableLayoutContent Content { get; }
     }
 
@@ -112,7 +124,9 @@ namespace Mosaic.UI.Wpf.AvalonDock.Events
             Content = content ?? throw new ArgumentNullException(nameof(content));
         }
 
-        /// <summary>Gets the content involved in the event.</summary>
+        /// <summary>
+        /// Gets the content involved in the event.
+        /// </summary>
         public ISerializableLayoutContent Content { get; }
     }
 }

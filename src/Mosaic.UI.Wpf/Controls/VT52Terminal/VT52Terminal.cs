@@ -270,26 +270,36 @@ namespace Mosaic.UI.Wpf.Controls.VT52Terminal
             typeof(VT52Terminal),
             new PropertyMetadata(1000, OnMaxScrollbackLinesChanged));
 
-        /// <summary>Identifies the <see cref="AutoResizeTerminal"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="AutoResizeTerminal"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty AutoResizeTerminalProperty = DependencyProperty.Register(
             nameof(AutoResizeTerminal), typeof(bool), typeof(VT52Terminal), new PropertyMetadata(true));
 
-        /// <summary>Identifies the <see cref="DoorwayMode"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="DoorwayMode"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty DoorwayModeProperty = DependencyProperty.Register(
             nameof(DoorwayMode), typeof(bool), typeof(VT52Terminal), new PropertyMetadata(false));
 
-        /// <summary>Identifies the <see cref="NumericKeypadNavigation"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="NumericKeypadNavigation"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty NumericKeypadNavigationProperty = DependencyProperty.Register(
             nameof(NumericKeypadNavigation), typeof(bool), typeof(VT52Terminal), new PropertyMetadata(false));
 
-        /// <summary>Identifies the <see cref="PasteCharacterDelay"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="PasteCharacterDelay"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty PasteCharacterDelayProperty = DependencyProperty.Register(
             nameof(PasteCharacterDelay),
             typeof(int),
             typeof(VT52Terminal),
             new PropertyMetadata(0, null, static (_, value) => Math.Clamp((int)value, 0, 1000)));
 
-        /// <summary>Identifies the <see cref="EmulationMode"/> dependency property.</summary>
+        /// <summary>
+        /// Identifies the <see cref="EmulationMode"/> dependency property.
+        /// </summary>
         public static readonly DependencyProperty EmulationModeProperty = DependencyProperty.Register(
             nameof(EmulationMode),
             typeof(TerminalEmulationMode),
@@ -407,7 +417,9 @@ namespace Mosaic.UI.Wpf.Controls.VT52Terminal
             set => SetValue(PasteCharacterDelayProperty, value);
         }
 
-        /// <summary>Gets or sets the terminal parsing mode.</summary>
+        /// <summary>
+        /// Gets or sets the terminal parsing mode.
+        /// </summary>
         public TerminalEmulationMode EmulationMode
         {
             get => (TerminalEmulationMode)GetValue(EmulationModeProperty);
@@ -432,10 +444,14 @@ namespace Mosaic.UI.Wpf.Controls.VT52Terminal
             }
         }
 
-        /// <summary>Fired when the terminal needs to transmit bytes back to the host (e.g., ESC / Z identify).</summary>
+        /// <summary>
+        /// Fired when the terminal needs to transmit bytes back to the host (e.g., ESC / Z identify).
+        /// </summary>
         public event Action<byte[]?>? Transmit;
 
-        /// <summary>Fired when BEL (^G) is received.</summary>
+        /// <summary>
+        /// Fired when BEL (^G) is received.
+        /// </summary>
         public event Action? Bell;
 
         /// <summary>
@@ -2115,7 +2131,9 @@ namespace Mosaic.UI.Wpf.Controls.VT52Terminal
             return _originMode ? _curRow - (_scrollTop - 1) + 1 : _curRow + 1;
         }
 
-        /// <summary>Sets or resets a standard (non-private) ANSI mode.</summary>
+        /// <summary>
+        /// Sets or resets a standard (non-private) ANSI mode.
+        /// </summary>
         private void SetAnsiMode(int mode, bool set)
         {
             switch (mode)
@@ -2129,7 +2147,9 @@ namespace Mosaic.UI.Wpf.Controls.VT52Terminal
             }
         }
 
-        /// <summary>Repeats the last printed graphic character the supplied number of times.</summary>
+        /// <summary>
+        /// Repeats the last printed graphic character the supplied number of times.
+        /// </summary>
         private void RepeatLastChar(int count)
         {
             if (_lastGraphicChar == '\0')

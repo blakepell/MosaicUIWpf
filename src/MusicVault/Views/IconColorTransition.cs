@@ -15,17 +15,25 @@ using System.Windows.Media.Animation;
 
 namespace MusicVault;
 
-/// <summary>Transitions an icon's foreground to the color selected by its template.</summary>
+/// <summary>
+/// Transitions an icon's foreground to the color selected by its template.
+/// </summary>
 public static class IconColorTransition
 {
-    /// <summary>Identifies the target color for a text glyph.</summary>
+    /// <summary>
+    /// Identifies the target color for a text glyph.
+    /// </summary>
     public static readonly DependencyProperty ColorProperty = DependencyProperty.RegisterAttached(
         "Color", typeof(Color?), typeof(IconColorTransition), new PropertyMetadata(null, OnColorChanged));
 
-    /// <summary>Gets the target color for a text glyph.</summary>
+    /// <summary>
+    /// Gets the target color for a text glyph.
+    /// </summary>
     public static Color? GetColor(TextBlock glyph) => (Color?)glyph.GetValue(ColorProperty);
 
-    /// <summary>Sets the target color for a text glyph.</summary>
+    /// <summary>
+    /// Sets the target color for a text glyph.
+    /// </summary>
     public static void SetColor(TextBlock glyph, Color? value) => glyph.SetValue(ColorProperty, value);
 
     private static void OnColorChanged(DependencyObject element, DependencyPropertyChangedEventArgs e)

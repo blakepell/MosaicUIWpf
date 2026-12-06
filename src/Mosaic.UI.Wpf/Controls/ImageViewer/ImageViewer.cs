@@ -76,13 +76,19 @@ namespace Mosaic.UI.Wpf.Controls
         private Image? _image;
         private Slider? _zoomSlider;
 
-        /// <summary>True while <see cref="Zoom"/> is being set by the fit logic so it does not cancel <see cref="IsZoomToFit"/>.</summary>
+        /// <summary>
+        /// True while <see cref="Zoom"/> is being set by the fit logic so it does not cancel <see cref="IsZoomToFit"/>.
+        /// </summary>
         private bool _isFitting;
 
-        /// <summary>True while <see cref="Source"/> is being set from <see cref="ImagePath"/> so the file size is preserved.</summary>
+        /// <summary>
+        /// True while <see cref="Source"/> is being set from <see cref="ImagePath"/> so the file size is preserved.
+        /// </summary>
         private bool _isLoadingFromPath;
 
-        /// <summary>True while the zoom slider value is being synchronized from <see cref="Zoom"/>.</summary>
+        /// <summary>
+        /// True while the zoom slider value is being synchronized from <see cref="Zoom"/>.
+        /// </summary>
         private bool _suppressSliderChanged;
 
         private bool _isPanning;
@@ -90,13 +96,19 @@ namespace Mosaic.UI.Wpf.Controls
         private double _panStartHorizontalOffset;
         private double _panStartVerticalOffset;
 
-        /// <summary>The encoded bytes of the image loaded through <see cref="ImagePath"/>, used for lossless "Save As".</summary>
+        /// <summary>
+        /// The encoded bytes of the image loaded through <see cref="ImagePath"/>, used for lossless "Save As".
+        /// </summary>
         private byte[]? _originalBytes;
 
-        /// <summary>The lower-case extension (e.g. <c>.jpg</c>) of the image loaded through <see cref="ImagePath"/>.</summary>
+        /// <summary>
+        /// The lower-case extension (e.g. <c>.jpg</c>) of the image loaded through <see cref="ImagePath"/>.
+        /// </summary>
         private string? _originalExtension;
 
-        /// <summary>The bitmap whose <c>DownloadCompleted</c> event is currently subscribed to, if any.</summary>
+        /// <summary>
+        /// The bitmap whose <c>DownloadCompleted</c> event is currently subscribed to, if any.
+        /// </summary>
         private BitmapSource? _pendingBitmap;
 
         #endregion

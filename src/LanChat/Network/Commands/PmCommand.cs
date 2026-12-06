@@ -6,7 +6,9 @@ namespace LanChat.Network.Commands;
 public class PmCommand : ISlashCommand
 {
     public string Name => "pm";
+
     public string Usage => "/pm <username> <message>";
+
     public string Description => "Sends a private message that only that user sees.";
 
     public async Task<string?> ExecuteAsync(ChatServer server, ChatUser user, string args, CancellationToken ct)

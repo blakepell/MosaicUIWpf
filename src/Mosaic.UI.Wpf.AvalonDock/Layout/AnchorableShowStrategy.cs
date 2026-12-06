@@ -2,7 +2,9 @@ using System;
 
 namespace Mosaic.UI.Wpf.AvalonDock.Layout
 {
-	/// <summary>Defines a bitwise flag to indicate a preferred anchoring location of a new <see cref="LayoutAnchorable"/> child entry into a corresponding <see cref="AnchorSide"/>.</summary>
+	/// <summary>
+	/// Defines a bitwise flag to indicate a preferred anchoring location of a new <see cref="LayoutAnchorable"/> child entry into a corresponding <see cref="AnchorSide"/>.
+	/// </summary>
 	[Flags]
 	public enum AnchorableShowStrategy : byte
 	{

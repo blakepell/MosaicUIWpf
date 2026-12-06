@@ -21,6 +21,7 @@ namespace LanChat.Views
         private string _username = Environment.UserName;
 
         public ObservableCollection<ServerInfo> ServerList { get; set; } = new();
+
         public ObservableCollection<Message> Messages { get; set; } = new();
 
         private CancellationTokenSource? _discoverCts;

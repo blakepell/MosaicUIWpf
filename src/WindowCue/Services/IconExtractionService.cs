@@ -25,7 +25,9 @@ namespace WindowCue.Services
     {
         private readonly BackgroundOperationRunner _work = new();
 
-        /// <summary>Extracts a frozen icon without blocking the caller or queuing behind hung work.</summary>
+        /// <summary>
+        /// Extracts a frozen icon without blocking the caller or queuing behind hung work.
+        /// </summary>
         public async Task<ImageSource> ExtractIconAsync(IntPtr handle, string? path)
         {
             var result = await _work.RunAsync(() => ExtractIcon(handle, path)).ConfigureAwait(false);

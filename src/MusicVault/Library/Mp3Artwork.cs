@@ -12,7 +12,9 @@ using System.IO;
 
 namespace MusicVault;
 
-/// <summary>Updates the front cover in an MP3’s ID3v2 tags.</summary>
+/// <summary>
+/// Updates the front cover in an MP3’s ID3v2 tags.
+/// </summary>
 internal static class Mp3Artwork
 {
     internal static bool Supports(string path) =>

@@ -16,7 +16,9 @@ using System.Windows.Media.Imaging;
 
 namespace MusicVault;
 
-/// <summary>Loads artwork on demand for a visible track, album, or playlist.</summary>
+/// <summary>
+/// Loads artwork on demand for a visible track, album, or playlist.
+/// </summary>
 public sealed class CoverArt : Image
 {
     public static readonly DependencyProperty TrackProperty = DependencyProperty.Register(
@@ -29,7 +31,9 @@ public sealed class CoverArt : Image
         set => SetValue(TrackProperty, value);
     }
 
-    /// <summary>Identifies the playlist whose custom cover takes precedence over track artwork.</summary>
+    /// <summary>
+    /// Identifies the playlist whose custom cover takes precedence over track artwork.
+    /// </summary>
     public static readonly DependencyProperty PlaylistProperty = DependencyProperty.Register(
         nameof(Playlist), typeof(Playlist), typeof(CoverArt),
         new PropertyMetadata(null, (element, _) => ((CoverArt)element).Refresh()));

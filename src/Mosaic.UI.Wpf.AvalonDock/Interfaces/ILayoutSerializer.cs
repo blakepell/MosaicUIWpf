@@ -15,19 +15,27 @@ namespace Mosaic.UI.Wpf.AvalonDock.Interfaces
         /// </summary>
         event EventHandler<LayoutSerializationCallbackEventArgs>? LayoutSerializationCallback;
 
-        /// <summary>Serializes the current docking layout to a stream.</summary>
+        /// <summary>
+        /// Serializes the current docking layout to a stream.
+        /// </summary>
         /// <param name="stream">The stream to write to.</param>
         void Serialize(Stream stream);
 
-        /// <summary>Deserializes a docking layout from a stream and applies fixup.</summary>
+        /// <summary>
+        /// Deserializes a docking layout from a stream and applies fixup.
+        /// </summary>
         /// <param name="stream">The stream to read from.</param>
         void Deserialize(Stream stream);
 
-        /// <summary>Serializes the current docking layout to a file.</summary>
+        /// <summary>
+        /// Serializes the current docking layout to a file.
+        /// </summary>
         /// <param name="filepath">The file path to write to.</param>
         void Serialize(string filepath);
 
-        /// <summary>Deserializes a docking layout from a file and applies fixup.</summary>
+        /// <summary>
+        /// Deserializes a docking layout from a file and applies fixup.
+        /// </summary>
         /// <param name="filepath">The file path to read from.</param>
         void Deserialize(string filepath);
     }
