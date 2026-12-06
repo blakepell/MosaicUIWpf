@@ -22,6 +22,7 @@
     <None Remove="Assets\play-48.png" />
     <None Remove="Assets\settings-48.png" />
     <None Remove="Assets\theme-48.png" />
+    <None Remove="Assets\tidal-96.png" />
     <None Remove="Assets\winamp-96.png" />
   </ItemGroup>
   <ItemGroup>
@@ -44,6 +45,7 @@
     <Resource Include="Assets\play-48.png" />
     <Resource Include="Assets\settings-48.png" />
     <Resource Include="Assets\theme-48.png" />
+    <Resource Include="Assets\tidal-96.png" />
     <Resource Include="Assets\winamp-96.png" />
   </ItemGroup>
 </Project>
