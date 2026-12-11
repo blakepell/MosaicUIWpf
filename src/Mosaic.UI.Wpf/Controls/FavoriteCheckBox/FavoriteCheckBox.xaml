@@ -26,18 +26,19 @@
             </Setter.Value>
         </Setter>
         <Style.Triggers>
-            <Trigger Property="IsEnabled" Value="False">
-                <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" />
-                <Setter Property="Opacity" Value="0.65" />
-            </Trigger>
+            <!--  Later triggers win: checked state, then hover, then disabled.  -->
             <Trigger Property="IsChecked" Value="True">
                 <Setter Property="Foreground" Value="{Binding CheckedBrush, RelativeSource={RelativeSource Self}}" />
             </Trigger>
             <Trigger Property="IsChecked" Value="False">
                 <Setter Property="Foreground" Value="{Binding UncheckedBrush, RelativeSource={RelativeSource Self}}" />
             </Trigger>
-            <Trigger Property="IsMouseOver" Value="True">
+            <Trigger Property="IsHoverHighlighted" Value="True">
                 <Setter Property="Foreground" Value="{Binding HoverBrush, RelativeSource={RelativeSource Self}}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" />
+                <Setter Property="Opacity" Value="0.65" />
             </Trigger>
         </Style.Triggers>
     </Style>

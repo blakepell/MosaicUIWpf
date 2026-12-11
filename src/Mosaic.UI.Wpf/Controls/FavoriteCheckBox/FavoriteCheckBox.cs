@@ -112,6 +112,25 @@ namespace Mosaic.UI.Wpf.Controls
             set => SetValue(HoverBrushProperty, value);
         }
 
+        private static readonly DependencyPropertyKey IsHoverHighlightedPropertyKey = DependencyProperty.RegisterReadOnly(
+            nameof(IsHoverHighlighted), typeof(bool), typeof(FavoriteCheckBox), new FrameworkPropertyMetadata(false));
+
+        /// <summary>
+        /// Identifies the <see cref="IsHoverHighlighted"/> dependency property.
+        /// </summary>
+        public static readonly DependencyProperty IsHoverHighlightedProperty = IsHoverHighlightedPropertyKey.DependencyProperty;
+
+        /// <summary>
+        /// Gets a value indicating whether the hover brush is currently being shown.  This is true while the
+        /// mouse is over the control, except after the user toggles the control, in which case the checked or
+        /// unchecked brush is shown until the mouse leaves so the new state is visible.
+        /// </summary>
+        public bool IsHoverHighlighted
+        {
+            get => (bool)GetValue(IsHoverHighlightedProperty);
+            private set => SetValue(IsHoverHighlightedPropertyKey, value);
+        }
+
         static FavoriteCheckBox()
         {
             DefaultStyleKeyProperty.OverrideMetadata(typeof(FavoriteCheckBox), new FrameworkPropertyMetadata(typeof(FavoriteCheckBox)));
@@ -122,54 +141,42 @@ namespace Mosaic.UI.Wpf.Controls
         {
             base.OnApplyTemplate();
             _symbolTextBlock = GetTemplateChild(PartSymbolTextBlock) as TextBlock;
-            UpdateVisualState();
+            IsHoverHighlighted = IsMouseOver;
         }
 
         /// <inheritdoc />
         protected override void OnChecked(RoutedEventArgs e)
         {
             base.OnChecked(e);
-            UpdateVisualState();
+            IsHoverHighlighted = false;
         }
 
         /// <inheritdoc />
         protected override void OnUnchecked(RoutedEventArgs e)
         {
             base.OnUnchecked(e);
-            UpdateVisualState();
+            IsHoverHighlighted = false;
+        }
+
+        /// <inheritdoc />
+        protected override void OnIndeterminate(RoutedEventArgs e)
+        {
+            base.OnIndeterminate(e);
+            IsHoverHighlighted = false;
         }
 
         /// <inheritdoc />
         protected override void OnMouseEnter(MouseEventArgs e)
         {
             base.OnMouseEnter(e);
-            UpdateVisualState();
+            IsHoverHighlighted = true;
         }
 
         /// <inheritdoc />
         protected override void OnMouseLeave(MouseEventArgs e)
         {
             base.OnMouseLeave(e);
-            UpdateVisualState();
-        }
-
-        private void UpdateVisualState()
-        {
-            if (_symbolTextBlock == null)
-            {
-                return;
-            }
-
-            _symbolTextBlock.Text = Symbol;
-            _symbolTextBlock.FontFamily = SymbolFont;
-            _symbolTextBlock.FontSize = SymbolSize;
-            _symbolTextBlock.Foreground = !IsEnabled
-                ? SystemColors.GrayTextBrush
-                : IsMouseOver
-                    ? HoverBrush
-                    : IsChecked == true
-                        ? CheckedBrush
-                        : UncheckedBrush;
+            IsHoverHighlighted = false;
         }
     }
 }
