@@ -2021,6 +2021,24 @@
                     </mosaic:SideMenuItem.ParameterCollection>
                 </mosaic:SideMenuItem>
 
+                <!--  XAML Playground  -->
+                <mosaic:SideMenuItem
+                    ContentType="{x:Type views:ShellView}"
+                    ContentTypeIsSingleton="True"
+                    ImageSource="/Assets/code-48.png"
+                    Text="XAML Playground">
+                    <mosaic:SideMenuItem.ParameterCollection>
+                        <mosaic:SideMenuParameterCollection>
+                            <mosaic:SideMenuParameter Key="Title" Value="XAML Playground" />
+                            <mosaic:SideMenuParameter Key="XamlFile" Value="MosaicWpfDemo.LinkedSources.XamlPlaygroundExample.xaml" />
+                            <mosaic:SideMenuParameter Key="CodeFile" Value="MosaicWpfDemo.LinkedSources.XamlPlaygroundExample.xaml.cs" />
+                            <mosaic:SideMenuParameter Key="DocumentationType" Value="{x:Type mosaic:SyntaxEditor}" />
+                            <mosaic:SideMenuParameter Key="ExampleType" Value="{x:Type example:XamlPlaygroundExample}" />
+                            <mosaic:SideMenuParameter Key="ImageSource" Value="/Assets/code-48.png" />
+                        </mosaic:SideMenuParameterCollection>
+                    </mosaic:SideMenuItem.ParameterCollection>
+                </mosaic:SideMenuItem>
+
             </mosaic:SideMenu.MenuItems>
         </mosaic:SideMenu>
 

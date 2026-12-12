@@ -51,6 +51,41 @@ namespace Mosaic.UI.Wpf.Controls
         }
 
         /// <summary>
+        /// The default brush used to render the label area background.
+        /// </summary>
+        private static readonly Brush DefaultLabelBackgroundBrush = CreateFrozenBrush(Color.FromRgb(0x55, 0x55, 0x55));
+
+        /// <summary>
+        /// Identifies the <see cref="LabelBackgroundBrush"/> dependency property.
+        /// </summary>
+        public static readonly DependencyProperty LabelBackgroundBrushProperty = DependencyProperty.Register(
+            nameof(LabelBackgroundBrush), typeof(Brush), typeof(Shield), new FrameworkPropertyMetadata(DefaultLabelBackgroundBrush));
+
+        /// <summary>
+        /// Gets or sets the background brush used to render the label area.
+        /// </summary>
+        public Brush LabelBackgroundBrush
+        {
+            get => (Brush)GetValue(LabelBackgroundBrushProperty);
+            set => SetValue(LabelBackgroundBrushProperty, value);
+        }
+
+        /// <summary>
+        /// Identifies the <see cref="LabelForegroundBrush"/> dependency property.
+        /// </summary>
+        public static readonly DependencyProperty LabelForegroundBrushProperty = DependencyProperty.Register(
+            nameof(LabelForegroundBrush), typeof(Brush), typeof(Shield), new FrameworkPropertyMetadata(Brushes.White));
+
+        /// <summary>
+        /// Gets or sets the brush used to paint the foreground of the label text.
+        /// </summary>
+        public Brush LabelForegroundBrush
+        {
+            get => (Brush)GetValue(LabelForegroundBrushProperty);
+            set => SetValue(LabelForegroundBrushProperty, value);
+        }
+
+        /// <summary>
         /// Identifies the <see cref="ValueBackgroundBrush"/> dependency property.
         /// </summary>
         public static readonly DependencyProperty ValueBackgroundBrushProperty = DependencyProperty.Register(
@@ -101,6 +136,17 @@ namespace Mosaic.UI.Wpf.Controls
         static Shield()
         {
             DefaultStyleKeyProperty.OverrideMetadata(typeof(Shield), new FrameworkPropertyMetadata(typeof(Shield)));
+        }
+
+        /// <summary>
+        /// Creates a frozen <see cref="SolidColorBrush"/> so it can be safely shared as a default value.
+        /// </summary>
+        /// <param name="color">The color of the brush.</param>
+        private static Brush CreateFrozenBrush(Color color)
+        {
+            var brush = new SolidColorBrush(color);
+            brush.Freeze();
+            return brush;
         }
     }
 }

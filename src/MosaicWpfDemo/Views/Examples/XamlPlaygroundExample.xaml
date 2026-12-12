@@ -1,0 +1,65 @@
+<UserControl
+    x:Class="MosaicWpfDemo.Views.Examples.XamlPlaygroundExample"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:Mosaic.UI.Wpf.Controls;assembly=Mosaic.UI.Wpf"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:theme="http://schemas.apexgate.net/wpf/mosaic-ui"
+    d:DesignHeight="600"
+    d:DesignWidth="1000"
+    mc:Ignorable="d">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock
+            Grid.Row="0"
+            Margin="0,0,0,8"
+            Text="Type XAML on the left and the preview on the right updates as you type, whenever the markup parses. The content is wrapped in a Grid that already declares the WPF default namespace plus the x:, mosaic:, and sys: prefixes, so you can use Mosaic controls directly. If the XAML is invalid, the last good preview stays in place and the error is shown below."
+            TextWrapping="Wrap" />
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MinWidth="200" />
+                <ColumnDefinition Width="5" />
+                <ColumnDefinition Width="*" MinWidth="200" />
+            </Grid.ColumnDefinitions>
+
+            <!--  XAML editor  -->
+            <controls:SyntaxEditor
+                x:Name="Editor"
+                Grid.Column="0"
+                FontFamily="Consolas"
+                FontSize="14"
+                Language="Xml" />
+
+            <GridSplitter
+                Grid.Column="1"
+                Width="5"
+                HorizontalAlignment="Stretch"
+                Background="Transparent" />
+
+            <!--  Live preview  -->
+            <Border
+                Grid.Column="2"
+                Background="{DynamicResource {x:Static theme:MosaicTheme.ControlBackgroundBrush}}"
+                BorderBrush="{DynamicResource {x:Static theme:MosaicTheme.ControlBorderBrush}}"
+                BorderThickness="1">
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                    <ContentPresenter x:Name="PreviewHost" Margin="10" />
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!--  Parse status  -->
+        <TextBlock
+            x:Name="StatusText"
+            Grid.Row="2"
+            Margin="0,8,0,0"
+            TextWrapping="Wrap" />
+    </Grid>
+</UserControl>

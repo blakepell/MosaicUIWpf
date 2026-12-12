@@ -17,12 +17,12 @@
                         <Border
                             Grid.Column="0"
                             Padding="2"
-                            Background="#555"
+                            Background="{TemplateBinding LabelBackgroundBrush}"
                             CornerRadius="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=CornerRadius, Converter={StaticResource CornerRadiusConverter}, ConverterParameter=Left}">
                             <TextBlock
                                 Margin="4,0"
                                 VerticalAlignment="Center"
-                                Foreground="White"
+                                Foreground="{TemplateBinding LabelForegroundBrush}"
                                 Text="{TemplateBinding Label}" />
                         </Border>
                         <Border

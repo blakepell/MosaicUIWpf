@@ -41,5 +41,37 @@
             <mosaic:VersionTextBlock />
         </mosaic:Shield>
 
+        <!--  Custom label colors  -->
+        <mosaic:Shield
+            Margin="0,5"
+            Label="Coverage"
+            LabelBackgroundBrush="#2D2D30"
+            LabelForegroundBrush="Gold"
+            ValueBackgroundBrush="SeaGreen"
+            ValueForegroundBrush="White"
+            Value="94%" />
+
+        <!--  Status indicators: a blank label renders as a thin colored sliver on the left  -->
+        <mosaic:Shield
+            Margin="0,5"
+            LabelBackgroundBrush="Green"
+            ValueBackgroundBrush="#555"
+            ValueForegroundBrush="White"
+            Value="Deployment completed successfully" />
+
+        <mosaic:Shield
+            Margin="0,5"
+            LabelBackgroundBrush="DodgerBlue"
+            ValueBackgroundBrush="#555"
+            ValueForegroundBrush="White"
+            Value="Deployment queued" />
+
+        <mosaic:Shield
+            Margin="0,5"
+            LabelBackgroundBrush="Firebrick"
+            ValueBackgroundBrush="#555"
+            ValueForegroundBrush="White"
+            Value="Deployment failed" />
+
     </StackPanel>
 </UserControl>
