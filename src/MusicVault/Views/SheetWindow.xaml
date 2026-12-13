@@ -123,6 +123,8 @@
                 <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                     <Button Content="_Save" Click="Save" />
                     <Button Content="Cancel" Click="CancelEdit" />
+                    <Button x:Name="LinkExisting" Content="_Link existing sheet…" Click="CancelEdit"
+                            Visibility="Collapsed" />
                 </StackPanel>
             </StackPanel>
             <TextBox x:Name="Source" AutomationProperties.Name="Chord sheet source" FontFamily="Consolas" FontSize="14"

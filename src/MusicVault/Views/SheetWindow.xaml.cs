@@ -87,6 +87,8 @@ public partial class SheetWindow : Window
         {
             LinkLabel.Text = $"Link selected sheet to “{_target.Title}”";
             await LoadAsync(null);
+            if (!string.IsNullOrWhiteSpace(_target.Title) && !string.IsNullOrWhiteSpace(_target.Artist))
+                BeginNew("", null);
         }
         else
         {
@@ -199,6 +201,8 @@ public partial class SheetWindow : Window
         LibraryButton.IsEnabled = false;
         Actions.Visibility = Welcome.Visibility = Visibility.Collapsed;
         Editor.Visibility = Visibility.Visible;
+        LinkExisting.Visibility = sheet.Id == 0 && _target != null && _library.Count > 0
+            ? Visibility.Visible : Visibility.Collapsed;
         Heading.Text = sheet.Id == 0 ? "New sheet" : "Edit sheet";
         _loading = true;
         SongTitle.Text = sheet.Title;
@@ -213,7 +217,9 @@ public partial class SheetWindow : Window
         _loading = false;
         SetPreferences(sheet);
         Preview();
-        Source.Focus();
+        // Opening a recording or importing temporarily disables the workspace.
+        if (_busy) _ = Dispatcher.InvokeAsync(() => Source.Focus());
+        else Source.Focus();
     }
 
     private void PreviewChanged(object sender, RoutedEventArgs e)
@@ -239,7 +245,6 @@ public partial class SheetWindow : Window
         if (picker.ShowDialog(this) != true) return;
         await RunAsync(async () => BeginNew(await File.ReadAllTextAsync(picker.FileName),
             Path.GetFileNameWithoutExtension(picker.FileName)));
-        Source.Focus();
     }
 
     private void SearchKey(object sender, KeyEventArgs e)
