@@ -29,6 +29,7 @@ public partial class VaultViewModel : ObservableObject, IDisposable
     private readonly CancellationTokenSource _lifetime = new();
     private readonly PlaybackEngine _player = new();
     private CatalogStore _store = null!;
+    internal CatalogStore SheetCatalog => _store;
     private AppSettings _settings = null!;
     private CancellationTokenSource? _pageRequest;
     private CancellationTokenSource? _indexRequest;

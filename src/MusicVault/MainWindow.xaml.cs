@@ -46,6 +46,7 @@ public partial class MainWindow : Window
     private readonly SideMenuItem _scripting;
     private readonly int _playlistStart;
     private readonly DispatcherTimer _clock;
+    private readonly DispatcherTimer _settingsFilterDebounce;
     private long? _seekTrackKey;
     private double _seekThumbOffset;
 
@@ -85,10 +86,42 @@ public partial class MainWindow : Window
         Navigation.MenuItems.Insert(optionsEnd + 1, _settings);
         Navigation.MenuItems.Insert(optionsEnd + 2, _database);
         Navigation.MenuItems.Insert(optionsEnd + 3, _scripting);
+        Navigation.MenuItems.Insert(optionsEnd + 4, new SideMenuItem("Chord Sheets",
+            command: new CommunityToolkit.Mvvm.Input.RelayCommand(OpenSheetLibrary))
+        {
+            IconTemplate = (DataTemplate)FindResource("SheetMenuIcon")
+        });
         _playlistStart = Navigation.MenuItems.Count;
         _clock = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(150) };
         _clock.Tick += (_, _) => _vault.Tick(_seekTrackKey.HasValue);
+        _settingsFilterDebounce = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(275) };
+        _settingsFilterDebounce.Tick += (_, _) =>
+        {
+            _settingsFilterDebounce.Stop();
+            ApplySettingsFilter();
+        };
         ThemeManager.ThemeChanged += SyncThemeSelection;
+    }
+
+    private void SettingsSearchTextChanged(object sender, TextChangedEventArgs e)
+    {
+        // Restart the debounce window on every keystroke so filtering runs once typing pauses.
+        _settingsFilterDebounce.Stop();
+        _settingsFilterDebounce.Start();
+    }
+
+    /// <summary>
+    /// Shows only the <see cref="SettingsItem"/> cards whose title contains the settings search text.
+    /// </summary>
+    private void ApplySettingsFilter()
+    {
+        var filter = SettingsSearch.Text.Trim();
+
+        foreach (var item in SettingsPanel.Children.OfType<SettingsItem>())
+        {
+            var match = filter.Length == 0 || (item.Title?.Contains(filter, StringComparison.OrdinalIgnoreCase) ?? false);
+            item.Visibility = match ? Visibility.Visible : Visibility.Collapsed;
+        }
     }
 
     private void CycleTheme(object sender, RoutedEventArgs e) => _themeManager.CycleTheme();
@@ -160,6 +193,10 @@ public partial class MainWindow : Window
     {
         switch (e.PropertyName)
         {
+            case nameof(VaultViewModel.CurrentTrack):
+            case nameof(VaultViewModel.IsReady):
+                RefreshSheetShortcut();
+                break;
             case nameof(VaultViewModel.IsQueueOpen):
                 UpdatePaneLimits();
                 break;

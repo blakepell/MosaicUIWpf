@@ -29,6 +29,7 @@
     <None Remove="Assets\zip-48.png" />
   </ItemGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="MusicVault.Tests" />
     <ProjectReference Include="..\Mosaic.UI.Wpf\Mosaic.UI.Wpf.csproj" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.12" />

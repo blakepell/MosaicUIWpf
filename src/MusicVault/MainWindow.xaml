@@ -30,6 +30,11 @@
     UseLayoutRounding="True"
     WindowStartupLocation="CenterScreen">
     <Window.Resources>
+        <Geometry x:Key="GuitarShape">F0 M 15,7 L 20,2 23,1 22,4 17,9 C 19,12 17,14 14,15 C 12,16 13,20 9,22 C 4,24 0,20 2,15 C 4,11 8,12 9,10 C 10,7 12,5 15,7 Z M 13,13 A 2,2 0 1 0 9,13 A 2,2 0 1 0 13,13 Z</Geometry>
+        <DataTemplate x:Key="SheetMenuIcon">
+            <Path Data="{StaticResource GuitarShape}" Stretch="Uniform" Width="20" Height="20"
+                  Fill="{DynamicResource {x:Static mosaic:MosaicTheme.ControlForegroundBrush}}" />
+        </DataTemplate>
         <BitmapImage x:Key="SettingsIcon" UriSource="/MusicVault;component/Assets/settings-48.png" />
         <BitmapImage x:Key="DatabaseIcon" UriSource="/MusicVault;component/Assets/database-search-48.png" />
         <BitmapImage x:Key="ScriptingIcon" UriSource="/MusicVault;component/Assets/javascript-48.png" />
@@ -855,7 +860,7 @@
                         HorizontalScrollBarVisibility="Disabled"
                         VerticalScrollBarVisibility="Auto"
                         Visibility="{Binding IsSettings, Converter={StaticResource BoolVisibility}}">
-                        <StackPanel>
+                        <StackPanel x:Name="SettingsPanel">
                             <DockPanel>
                                 <mosaic:Shield
                                     Margin="12,0,0,0"
@@ -871,6 +876,15 @@
                                 </StackPanel>
                             </DockPanel>
                             <Separator Margin="0,6,0,8" Background="{DynamicResource {x:Static mosaic:MosaicTheme.ControlSeparatorBrush}}" />
+                            <mosaic:SearchBox
+                                x:Name="SettingsSearch"
+                                Width="280"
+                                Margin="0,0,0,8"
+                                HorizontalAlignment="Right"
+                                AutomationProperties.Name="Filter settings"
+                                Style="{StaticResource VaultSearch}"
+                                TextChanged="SettingsSearchTextChanged"
+                                Watermark="Filter settings" />
                             <mosaic:SettingsItem
                                 Description="Contains Music Vault’s preferences and saved window layout."
                                 IconSource="/MusicVault;component/Assets/folder-documents-48.png"
@@ -1203,6 +1217,7 @@
                             <ColumnDefinition Width="59" />
                             <ColumnDefinition />
                             <ColumnDefinition Width="34" />
+                            <ColumnDefinition Width="34" />
                         </Grid.ColumnDefinitions>
                         <mosaic:ClipBorder
                             Width="49"
@@ -1229,8 +1244,13 @@
                                 Style="{StaticResource EntrySecondary}"
                                 Text="{Binding CurrentTrack.Album}" />
                         </StackPanel>
+                        <Button x:Name="SheetShortcut" Grid.Column="2" Click="OpenTrackSheets" Style="{StaticResource IconButton}"
+                                AutomationProperties.Name="Chord sheets for this recording" ToolTip="Chord sheets" IsEnabled="False">
+                            <Path x:Name="GuitarIcon" Data="{StaticResource GuitarShape}" Stretch="Uniform" Width="20" Height="20"
+                                  Fill="{DynamicResource {x:Static mosaic:MosaicTheme.ControlTextSecondaryForegroundBrush}}" />
+                        </Button>
                         <local:TrackFavoriteCheckBox
-                            Grid.Column="2"
+                            Grid.Column="3"
                             DataContext="{Binding CurrentTrack}"
                             IsChecked="{Binding IsFavorite, Mode=OneWay, FallbackValue=False}"
                             Style="{StaticResource TrackFavorite}"

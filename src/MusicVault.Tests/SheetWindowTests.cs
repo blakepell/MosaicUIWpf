@@ -1,0 +1,87 @@
+/*
+ * Mosaic UI for WPF
+ *
+ * @project lead      : Blake Pell
+ * @website           : https://www.blakepell.com
+ * @website           : https://www.apexgate.net
+ * @copyright         : Copyright (c), 2023-2026 All rights reserved.
+ * @license           : MIT - https://opensource.org/license/mit/
+ */
+
+using System.IO;
+using System.Windows;
+using System.Windows.Threading;
+using MusicVault.Chords;
+using Xunit;
+
+namespace MusicVault.Tests;
+
+public class SheetWindowTests
+{
+    [Fact]
+    public async Task ViewerLoadsAndPaginatesWithAppResources()
+    {
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                var app = new Application();
+                foreach (var resource in new[] { "Views/VaultStyles.xaml", "Chords/ChordSheetViewer.xaml" })
+                {
+                    app.Resources.MergedDictionaries.Add(new ResourceDictionary
+                    {
+                        Source = new Uri("/MusicVault;component/" + resource, UriKind.Relative)
+                    });
+                }
+                var file = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.db");
+                var store = new CatalogStore(file);
+                var window = new SheetWindow(store);
+                var dispatcher = Dispatcher.CurrentDispatcher;
+                dispatcher.InvokeAsync(async () =>
+                {
+                    try
+                    {
+                        await store.InitializeAsync(default);
+                        var id = await store.SaveSheetAsync(new Sheet(0, "Unrelated", "", "C", SheetFormat.Auto), []);
+                        var track = new Track(1, "demo.mp3", 0, "New song", "Artist", "", "", 0, 0, 0, false, false);
+                        await window.OpenAsync(track, null);
+                        Assert.Null(window.Sheets.SelectedItem);
+                        Assert.False(window.LinkButton.IsEnabled);
+                        Assert.Contains(track.Title, window.Welcome.Text);
+                        await window.OpenAsync(null, id);
+                        Assert.Equal("Unrelated", window.Heading.Text);
+                    }
+                    catch (Exception ex) { completion.TrySetException(ex); }
+                    finally { dispatcher.InvokeShutdown(); }
+                });
+                var viewer = window.Reader;
+                viewer.Document = ChordDocument.Parse(string.Join("\n", Enumerable.Repeat("C   G\nSome lyrics", 60)));
+                viewer.SideBySide = true;
+                viewer.Measure(new Size(530, 240));
+                viewer.Arrange(new Rect(0, 0, 530, 240));
+                viewer.UpdateLayout();
+                Assert.Contains("–", viewer.PageLabel);
+                Assert.True(viewer.NextPage.CanExecute(null));
+                viewer.NextPage.Execute(null);
+                Assert.True(viewer.PreviousPage.CanExecute(null));
+                viewer.RaiseKey.Execute(null);
+                Assert.Equal(1, viewer.Semitones);
+                viewer.SideBySide = false;
+                Assert.Empty(viewer.PageLabel);
+                Dispatcher.Run();
+                Microsoft.Data.Sqlite.SqliteConnection.ClearPool(new Microsoft.Data.Sqlite.SqliteConnection(
+                    new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder
+                    {
+                        DataSource = file, ForeignKeys = true, DefaultTimeout = 5
+                    }.ToString()));
+                File.Delete(file);
+                completion.TrySetResult();
+            }
+            catch (Exception ex) { completion.TrySetException(ex); }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        await completion.Task.WaitAsync(TimeSpan.FromSeconds(20));
+    }
+}

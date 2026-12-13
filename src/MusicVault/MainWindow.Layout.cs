@@ -120,6 +120,12 @@ public partial class MainWindow
             return;
         }
 
+        _sheetWindow?.Close();
+        if (_sheetWindow != null)
+        {
+            e.Cancel = true;
+            return;
+        }
         _appSettings.NavigationWidth = NavigationColumn.Width.Value;
         _appSettings.QueueWidth = QueueColumn.Width.Value;
         if (PresentationSource.FromVisual(this)?.CompositionTarget is { } target && RestoreBounds is { IsEmpty: false } restore)

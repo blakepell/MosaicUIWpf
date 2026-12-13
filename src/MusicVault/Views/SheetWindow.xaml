@@ -1,0 +1,135 @@
+<Window x:Class="MusicVault.SheetWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="clr-namespace:MusicVault.Chords"
+    xmlns:mosaic="http://schemas.apexgate.net/wpf/mosaic-ui"
+    Title="Chord Sheets · Music Vault" Width="1180" Height="800" MinWidth="820" MinHeight="570"
+    WindowStartupLocation="CenterOwner" Closing="CheckClosing"
+    Background="{DynamicResource {x:Static mosaic:MosaicTheme.WindowBackgroundBrush}}"
+    Foreground="{DynamicResource {x:Static mosaic:MosaicTheme.WindowForegroundBrush}}"
+    FontFamily="Segoe UI Variable Text" FontSize="13">
+    <Window.Resources>
+        <Style TargetType="Button" BasedOn="{StaticResource VaultButton}">
+            <Setter Property="Padding" Value="10,5" />
+            <Setter Property="Margin" Value="0,2,5,2" />
+        </Style>
+        <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="6,4" />
+        </Style>
+    </Window.Resources>
+    <DockPanel x:Name="Workspace" Margin="14">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <StackPanel x:Name="Actions" DockPanel.Dock="Right" Orientation="Horizontal" IsEnabled="False">
+                <Button Content="_Edit / Links" Click="Edit" />
+                <Button Content="E_xport ▾" Click="ShowExport">
+                    <Button.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="Text · displayed key" Click="Export" Tag="text" />
+                            <MenuItem Header="Text · original key" Click="Export" Tag="text-original" />
+                            <MenuItem Header="Markdown · displayed key" Click="Export" Tag="md" />
+                            <MenuItem Header="Markdown · original key" Click="Export" Tag="md-original" />
+                            <Separator />
+                            <MenuItem Header="Original source" Click="Export" Tag="source" />
+                        </ContextMenu>
+                    </Button.ContextMenu>
+                </Button>
+                <Button Content="Delete" Click="Delete" />
+            </StackPanel>
+            <Button x:Name="LibraryButton" Content="☰  _Library" Click="ToggleLibrary" />
+            <TextBlock x:Name="Heading" Margin="10,0" VerticalAlignment="Center" FontSize="20"
+                       FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="Chord Sheets" />
+        </DockPanel>
+        <DockPanel x:Name="Library" Width="255" Margin="0,0,14,0">
+            <StackPanel DockPanel.Dock="Top">
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="＋ _New" Click="NewSheet" />
+                    <Button Content="_Import…" Click="Import" />
+                </StackPanel>
+                <TextBlock Text="Search title or artist" Margin="0,10,0,4" Style="{StaticResource MutedText}" />
+                <TextBox x:Name="Filter" AutomationProperties.Name="Search sheets" TextChanged="FilterSheets" Margin="0,0,0,8" />
+                <Button x:Name="LinkButton" Visibility="Collapsed" Click="LinkCurrent" HorizontalContentAlignment="Left">
+                    <TextBlock x:Name="LinkLabel" TextWrapping="Wrap" />
+                </Button>
+            </StackPanel>
+            <ListBox x:Name="Sheets" AutomationProperties.Name="Chord sheets" Style="{StaticResource VaultList}"
+                     SelectionChanged="SelectSheet" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Margin="5">
+                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding Artist}" Style="{StaticResource MutedText}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+        <DockPanel x:Name="Editor" Width="390" Visibility="Collapsed" Margin="0,0,14,0">
+            <StackPanel DockPanel.Dock="Top">
+                <TextBlock Text="Title" />
+                <TextBox x:Name="SongTitle" AutomationProperties.Name="Title" Margin="0,3,0,6" />
+                <TextBlock Text="Artist" />
+                <TextBox x:Name="Artist" AutomationProperties.Name="Artist" Margin="0,3,0,6" />
+                <DockPanel Margin="0,2,0,6">
+                    <ComboBox DockPanel.Dock="Right" x:Name="Format" AutomationProperties.Name="Source format"
+                              Width="130" SelectionChanged="PreviewChanged" />
+                    <TextBlock x:Name="SourceLabel" VerticalAlignment="Center" Text="Source" />
+                </DockPanel>
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Bottom">
+                <TextBlock Text="Linked recordings" Margin="0,8,0,3" FontWeight="SemiBold" />
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Unlink" Click="Unlink" />
+                    <ComboBox x:Name="Linked" AutomationProperties.Name="Linked recordings" DisplayMemberPath="Path" Margin="0,2,6,2" />
+                </DockPanel>
+                <DockPanel Margin="0,4,0,0">
+                    <Button DockPanel.Dock="Right" Content="Search tracks" Click="FindTracks" />
+                    <TextBox x:Name="TrackQuery" AutomationProperties.Name="Track search" Margin="0,2,6,2" KeyDown="SearchKey" />
+                </DockPanel>
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Link" Click="Link" />
+                    <ComboBox x:Name="Matches" AutomationProperties.Name="Matching recordings" Margin="0,2,6,2">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock ToolTip="{Binding Path}" TextTrimming="CharacterEllipsis">
+                                    <Run Text="{Binding Title, Mode=OneWay}" /> · <Run Text="{Binding Artist, Mode=OneWay}" /> · <Run Text="{Binding Album, Mode=OneWay}" />
+                                </TextBlock>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </DockPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                    <Button Content="_Save" Click="Save" />
+                    <Button Content="Cancel" Click="CancelEdit" />
+                </StackPanel>
+            </StackPanel>
+            <TextBox x:Name="Source" AutomationProperties.Name="Chord sheet source" FontFamily="Consolas" FontSize="14"
+                     AcceptsTab="True" AcceptsReturn="True" TextWrapping="NoWrap" TextChanged="PreviewChanged"
+                     VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" />
+        </DockPanel>
+        <DockPanel>
+            <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8" DataContext="{Binding ElementName=Reader}">
+                <Button Command="{Binding LowerKey}" Content="−" AutomationProperties.Name="Down one semitone" />
+                <TextBlock Text="{Binding Semitones, StringFormat={}{0:+0;-0;0}}" Width="28" TextAlignment="Center" VerticalAlignment="Center" />
+                <Button Command="{Binding RaiseKey}" Content="+" AutomationProperties.Name="Up one semitone" />
+                <Button Command="{Binding ResetKey}" Content="Reset" />
+                <CheckBox Content="Flats" IsChecked="{Binding UseFlats, Mode=TwoWay}" />
+                <CheckBox Content="Sections" IsChecked="{Binding ShowSections, Mode=TwoWay}" />
+                <CheckBox Content="Comments" IsChecked="{Binding ShowComments, Mode=TwoWay}" />
+                <Button Content="A−" Click="Smaller" AutomationProperties.Name="Decrease font" />
+                <Button Content="A+" Click="Larger" AutomationProperties.Name="Increase font" />
+                <CheckBox Content="Side by side" IsChecked="{Binding SideBySide, Mode=TwoWay}" />
+                <StackPanel Orientation="Horizontal" Visibility="{Binding SideBySide, Converter={StaticResource BoolVisibility}}">
+                    <Button Command="{Binding PreviousPage}" Content="‹" AutomationProperties.Name="Previous pages" />
+                    <TextBlock Text="{Binding PageLabel}" VerticalAlignment="Center" Margin="3,0,8,0" />
+                    <Button Command="{Binding NextPage}" Content="›" AutomationProperties.Name="Next pages" />
+                </StackPanel>
+            </WrapPanel>
+            <Grid>
+                <c:ChordSheetViewer x:Name="Reader" AutomationProperties.Name="Chord sheet preview" />
+                <TextBlock x:Name="Welcome" HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Margin="24" MaxWidth="400" TextAlignment="Center" TextWrapping="Wrap" />
+            </Grid>
+        </DockPanel>
+    </DockPanel>
+</Window>

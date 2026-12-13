@@ -120,6 +120,18 @@ internal sealed partial class CatalogStore(string databasePath)
             favorite INTEGER NOT NULL DEFAULT 0, pinned INTEGER NOT NULL DEFAULT 0,
             last_played INTEGER, plays INTEGER NOT NULL DEFAULT 0
         );
+        CREATE TABLE IF NOT EXISTS chord_sheets (
+            id INTEGER PRIMARY KEY, title TEXT NOT NULL, artist TEXT NOT NULL, source TEXT NOT NULL,
+            format INTEGER NOT NULL, semitones INTEGER NOT NULL, flats INTEGER NOT NULL,
+            sections INTEGER NOT NULL, comments INTEGER NOT NULL,
+            created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, modified TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+        CREATE TABLE IF NOT EXISTS track_chord_sheets (
+            track_id INTEGER NOT NULL REFERENCES tracks(id) ON DELETE CASCADE,
+            sheet_id INTEGER NOT NULL REFERENCES chord_sheets(id) ON DELETE CASCADE,
+            PRIMARY KEY(track_id, sheet_id)
+        );
+        CREATE INDEX IF NOT EXISTS ix_chord_sheets_links ON track_chord_sheets(sheet_id);
         CREATE TABLE IF NOT EXISTS folder_tracks (
             folder_id INTEGER NOT NULL REFERENCES folders(id) ON DELETE CASCADE,
             track_id INTEGER NOT NULL REFERENCES tracks(id),

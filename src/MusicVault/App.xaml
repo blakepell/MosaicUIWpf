@@ -17,6 +17,7 @@
                     SystemColors="False"
                     Theme="Black" />
                 <ResourceDictionary Source="Views/VaultStyles.xaml" />
+                <ResourceDictionary Source="Chords/ChordSheetViewer.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>
