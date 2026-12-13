@@ -65,6 +65,7 @@
         <Setter Property="Background" Value="{DynamicResource {x:Static mosaic:MosaicTheme.ControlBackgroundLightBrush}}" />
         <Setter Property="Foreground" Value="{DynamicResource {x:Static mosaic:MosaicTheme.ControlForegroundBrush}}" />
         <Setter Property="BorderBrush" Value="{DynamicResource {x:Static mosaic:MosaicTheme.ControlBorderBrush}}" />
+        <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="13,7" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Template">
@@ -75,7 +76,7 @@
                         Padding="{TemplateBinding Padding}"
                         Background="{TemplateBinding Background}"
                         BorderBrush="{TemplateBinding BorderBrush}"
-                        BorderThickness="1"
+                        BorderThickness="{TemplateBinding BorderThickness}"
                         CornerRadius="7"
                         SnapsToDevicePixels="True">
                         <ContentPresenter
