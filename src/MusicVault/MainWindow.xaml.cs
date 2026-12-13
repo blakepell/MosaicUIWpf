@@ -89,7 +89,7 @@ public partial class MainWindow : Window
         Navigation.MenuItems.Insert(optionsEnd + 4, new SideMenuItem("Chord Sheets",
             command: new CommunityToolkit.Mvvm.Input.RelayCommand(OpenSheetLibrary))
         {
-            IconTemplate = (DataTemplate)FindResource("SheetMenuIcon")
+            ImageSource = (ImageSource)FindResource("SheetIcon")
         });
         _playlistStart = Navigation.MenuItems.Count;
         _clock = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(150) };
@@ -194,8 +194,10 @@ public partial class MainWindow : Window
         switch (e.PropertyName)
         {
             case nameof(VaultViewModel.CurrentTrack):
-            case nameof(VaultViewModel.IsReady):
                 RefreshSheetShortcut();
+                break;
+            case nameof(VaultViewModel.IsReady):
+                RefreshSheetLinks();
                 break;
             case nameof(VaultViewModel.IsQueueOpen):
                 UpdatePaneLimits();

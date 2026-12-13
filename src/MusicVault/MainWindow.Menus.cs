@@ -32,6 +32,8 @@ public partial class MainWindow
         menu.Items.Clear();
         if (_vault.CurrentTrack is { } track)
         {
+            AddSheetAction(menu, track);
+            menu.Items.Add(new Separator());
             AddSongArtworkActions(menu, track);
         }
     }
@@ -216,6 +218,7 @@ public partial class MainWindow
 
         if (entry is Track track)
         {
+            AddSheetAction(menu, track);
             AddAction(menu, track.IsFavorite ? "Remove from favorites" : "Add to favorites",
                 () => _vault.ToggleFavoriteAsync(track));
             if (showExplorer)

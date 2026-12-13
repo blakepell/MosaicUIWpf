@@ -30,6 +30,8 @@ public partial class VaultViewModel : ObservableObject, IDisposable
     private readonly PlaybackEngine _player = new();
     private CatalogStore _store = null!;
     internal CatalogStore SheetCatalog => _store;
+    [ObservableProperty]
+    private ILookup<long, SheetSummary>? _sheetLinks;
     private AppSettings _settings = null!;
     private CancellationTokenSource? _pageRequest;
     private CancellationTokenSource? _indexRequest;

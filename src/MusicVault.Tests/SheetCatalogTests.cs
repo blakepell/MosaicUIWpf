@@ -44,6 +44,9 @@ public class SheetCatalogTests
             await store.SaveSheetAsync(sheet, [1, 2, 2]);
             long second = await store.SaveSheetAsync(sheet with { Id = 0, Title = "Alternate" }, [1]);
             Assert.Equal(2, (await store.SheetsAsync(1)).Count);
+            var links = await store.SheetLinksAsync();
+            Assert.Equal(new[] { second, id }, links[1].Select(s => s.Id));
+            Assert.Equal(id, Assert.Single(links[2]).Id);
             Assert.Equal(2, (await store.LoadSheetAsync(id)).Tracks.Count);
             await Assert.ThrowsAsync<SqliteException>(() => store.SaveSheetAsync(sheet, [999]));
             Assert.Equal(2, (await store.LoadSheetAsync(id)).Tracks.Count);
@@ -54,6 +57,7 @@ public class SheetCatalogTests
             await store.InitializeAsync(default);
             Assert.Equal(sheet, (await store.LoadSheetAsync(id)).Sheet);
             await store.DeleteSheetAsync(second);
+            Assert.False((await store.SheetLinksAsync()).Contains(1));
             Assert.NotNull(await store.FindTrackAsync(1, default));
             command.CommandText = "DELETE FROM tracks WHERE id=2";
             command.ExecuteNonQuery();

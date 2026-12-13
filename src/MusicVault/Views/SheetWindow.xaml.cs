@@ -82,7 +82,7 @@ public partial class SheetWindow : Window
         _library = await _store.SheetsAsync();
         _target = track != null && id == null ? track : null;
         Library.Visibility = Visibility.Visible;
-        Filter.Clear();
+        ResetFilter();
         if (_target != null)
         {
             LinkLabel.Text = $"Link selected sheet to “{_target.Title}”";
@@ -120,8 +120,14 @@ public partial class SheetWindow : Window
         Heading.Text = _library.Find(s => s.Id == _sheet?.Id)?.Label ?? "Chord Sheets";
         Reader.Document = _sheet == null ? null : ChordDocument.Parse(_sheet.Source, _sheet.Format);
         SetPreferences(_sheet);
-        ApplyFilter();
+        SyncSelection();
         LinkButton.Visibility = _target == null ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private void ResetFilter()
+    {
+        if (Filter.Text.Length > 0) Filter.Clear();
+        else ApplyFilter();
     }
 
     private void FilterSheets(object sender, TextChangedEventArgs e) => ApplyFilter();
@@ -130,9 +136,16 @@ public partial class SheetWindow : Window
     {
         _loading = true;
         var filter = Filter.Text.Trim();
-        var matches = _library.Where(s => s.Label.Contains(filter, StringComparison.OrdinalIgnoreCase)).ToList();
-        Sheets.ItemsSource = matches;
-        Sheets.SelectedItem = matches.Find(s => s.Id == _sheet?.Id);
+        Sheets.ItemsSource = _library.Where(s => s.Label.Contains(filter, StringComparison.OrdinalIgnoreCase)).ToList();
+        SyncSelection();
+    }
+
+    private void SyncSelection()
+    {
+        _loading = true;
+        var selected = _library.Find(s => s.Id == _sheet?.Id);
+        Sheets.SelectedItem = selected != null && Sheets.Items.Contains(selected) ? selected : null;
+        if (Sheets.SelectedItem != null) Sheets.ScrollIntoView(Sheets.SelectedItem);
         LinkButton.IsEnabled = Sheets.SelectedItem != null && _tracks.All(t => t.Id != _target?.Id);
         _loading = false;
     }
@@ -297,7 +310,7 @@ public partial class SheetWindow : Window
         LinksChanged?.Invoke();
         _target = null;
         _library = await _store.SheetsAsync();
-        Filter.Clear();
+        ResetFilter();
         Library.Visibility = Visibility.Visible;
         await LoadAsync(id);
     }
@@ -311,7 +324,8 @@ public partial class SheetWindow : Window
             await _store.DeleteSheetAsync(_sheet.Id);
             LinksChanged?.Invoke();
             _library.RemoveAll(s => s.Id == _sheet.Id);
-            await LoadAsync(_library.FirstOrDefault()?.Id);
+            ApplyFilter();
+            await LoadAsync((Sheets.Items.Cast<SheetSummary>().FirstOrDefault())?.Id);
         });
     }
 

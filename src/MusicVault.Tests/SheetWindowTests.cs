@@ -51,6 +51,11 @@ public class SheetWindowTests
                         Assert.Contains(track.Title, window.Welcome.Text);
                         await window.OpenAsync(null, id);
                         Assert.Equal("Unrelated", window.Heading.Text);
+                        var list = window.Sheets.ItemsSource;
+                        window.Sheets.SelectedIndex = -1;
+                        window.Sheets.SelectedIndex = 0;
+                        while (!window.Workspace.IsEnabled) await Dispatcher.Yield(DispatcherPriority.Background);
+                        Assert.Same(list, window.Sheets.ItemsSource);
                     }
                     catch (Exception ex) { completion.TrySetException(ex); }
                     finally { dispatcher.InvokeShutdown(); }

@@ -17,6 +17,8 @@
     <None Remove="Assets\favorite-48.png" />
     <None Remove="Assets\favorite-grey-48.png" />
     <None Remove="Assets\folder-documents-48.png" />
+    <None Remove="Assets\guitar-48.png" />
+    <None Remove="Assets\guitar-disabled-48.png" />
     <None Remove="Assets\javascript-48.png" />
     <None Remove="Assets\numeric-counter-96.png" />
     <None Remove="Assets\picture-48.png" />
@@ -44,6 +46,8 @@
     <Resource Include="Assets\favorite-48.png" />
     <Resource Include="Assets\favorite-grey-48.png" />
     <Resource Include="Assets\folder-documents-48.png" />
+    <Resource Include="Assets\guitar-48.png" />
+    <Resource Include="Assets\guitar-disabled-48.png" />
     <Resource Include="Assets\javascript-48.png" />
     <Resource Include="Assets\numeric-counter-96.png" />
     <Resource Include="Assets\picture-48.png" />

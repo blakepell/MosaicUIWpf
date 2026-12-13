@@ -12,7 +12,7 @@ using MusicVault.Chords;
 
 namespace MusicVault;
 
-internal record SheetSummary(long Id, string Title, string Artist)
+public record SheetSummary(long Id, string Title, string Artist)
 {
     public string Label => string.IsNullOrWhiteSpace(Artist) ? Title : $"{Title} — {Artist}";
 }
@@ -22,6 +22,21 @@ internal record Sheet(long Id, string Title, string Artist, string Source, Sheet
 
 internal sealed partial class CatalogStore
 {
+    // One snapshot for all virtualized rows and the player, without loading sheet text.
+    internal Task<ILookup<long, SheetSummary>> SheetLinksAsync() => ReadAsync(db =>
+    {
+        using var query = Sql(db, """
+            SELECT l.track_id,s.id,s.title,s.artist
+            FROM track_chord_sheets l JOIN chord_sheets s ON s.id=l.sheet_id
+            ORDER BY s.title COLLATE NOCASE,s.artist COLLATE NOCASE,s.id
+            """);
+        using var rows = query.ExecuteReader();
+        var links = new List<(long TrackId, SheetSummary Sheet)>();
+        while (rows.Read())
+            links.Add((rows.GetInt64(0), new(rows.GetInt64(1), rows.GetString(2), rows.GetString(3))));
+        return links.ToLookup(link => link.TrackId, link => link.Sheet);
+    }, default);
+
     internal Task<List<SheetSummary>> SheetsAsync(long? trackId = null) => ReadAsync(db =>
     {
         using var query = Sql(db, """
