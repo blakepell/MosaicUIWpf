@@ -158,6 +158,20 @@ public partial class SheetWindow : Window
             await RunAsync(() => LoadAsync(item.Id));
     }
 
+    private async void EditSheet(object sender, MouseButtonEventArgs e)
+    {
+        // Ignore double clicks on the scroll bar or empty space.
+        if (e.ChangedButton != MouseButton.Left || e.OriginalSource is not DependencyObject source ||
+            ItemsControl.ContainerFromElement(Sheets, source) is not ListBoxItem { DataContext: SheetSummary item }) return;
+        e.Handled = true;
+        await RunAsync(async () =>
+        {
+            // The first click normally displays the sheet already.
+            if (_sheet?.Id != item.Id) await LoadAsync(item.Id);
+            if (_sheet != null) BeginEdit(_sheet, _tracks);
+        });
+    }
+
     private void ToggleLibrary(object sender, RoutedEventArgs e) =>
         Library.Visibility = Library.IsVisible ? Visibility.Collapsed : Visibility.Visible;
 

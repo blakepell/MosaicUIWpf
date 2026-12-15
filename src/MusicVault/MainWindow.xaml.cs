@@ -553,7 +553,7 @@ public partial class MainWindow : Window
 
     private async void HandleKey(object sender, KeyEventArgs e)
     {
-        if (_editor?.Content is ArtworkPicker)
+        if (_editor?.Content is ArtworkPicker or TrackPropertiesPanel)
         {
             return;
         }

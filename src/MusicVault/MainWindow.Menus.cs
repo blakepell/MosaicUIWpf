@@ -252,6 +252,12 @@ public partial class MainWindow
             }
             AddAction(menu, "Remove from playlist", () => _vault.RemovePlaylistEntryAsync(item));
         }
+
+        if (entry is Track properties)
+        {
+            menu.Items.Add(new Separator());
+            AddAction(menu, "Properties", () => ShowPropertiesAsync(properties), enabled: _editor is null);
+        }
     }
 
     private async Task OpenInExplorerAsync(string path)
@@ -401,6 +407,23 @@ public partial class MainWindow
             }
         }
     }
+
+    private Task ShowPropertiesAsync(Track track) => _vault.RunUiAsync(async () =>
+    {
+        var properties = await _vault.LoadTrackPropertiesAsync(track);
+        if (_editor is not null)
+        {
+            return;
+        }
+        await ShowEditorAsync(new ModalDialog
+        {
+            Title = "Properties",
+            Content = new TrackPropertiesPanel(properties,
+                (file, database) => _vault.SaveTrackPropertiesAsync(properties.Track, file, database)),
+            MaxWidth = 860,
+            BlurRadius = 6
+        });
+    });
 
     private async Task DeletePlaylistAsync(Playlist playlist)
     {

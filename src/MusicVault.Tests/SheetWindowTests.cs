@@ -10,6 +10,7 @@
 
 using System.IO;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Threading;
 using MusicVault.Chords;
 using Xunit;
@@ -67,6 +68,20 @@ public class SheetWindowTests
                         window.Sheets.SelectedIndex = 0;
                         while (!window.Workspace.IsEnabled) await Dispatcher.Yield(DispatcherPriority.Background);
                         Assert.Same(list, window.Sheets.ItemsSource);
+                        Assert.Equal(Visibility.Collapsed, window.Editor.Visibility);
+
+                        window.Workspace.Measure(new Size(1000, 600));
+                        window.Workspace.Arrange(new Rect(0, 0, 1000, 600));
+                        window.Workspace.UpdateLayout();
+                        var row = window.Sheets.ItemContainerGenerator.ContainerFromIndex(0);
+                        Assert.NotNull(row);
+                        DoubleClick(window.Sheets, window.Sheets);
+                        Assert.Equal(Visibility.Collapsed, window.Editor.Visibility);
+                        DoubleClick(window.Sheets, row);
+                        while (!window.Workspace.IsEnabled) await Dispatcher.Yield(DispatcherPriority.Background);
+                        Assert.Equal(Visibility.Visible, window.Editor.Visibility);
+                        Assert.Equal("Edit sheet", window.Heading.Text);
+                        Assert.Equal("Unrelated", window.SongTitle.Text);
                     }
                     catch (Exception ex) { completion.TrySetException(ex); }
                     finally { dispatcher.InvokeShutdown(); }
@@ -100,4 +115,10 @@ public class SheetWindowTests
         thread.Start();
         await completion.Task.WaitAsync(TimeSpan.FromSeconds(20));
     }
+
+    private static void DoubleClick(System.Windows.Controls.Control list, object source) => list.RaiseEvent(
+        new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)
+        {
+            RoutedEvent = System.Windows.Controls.Control.MouseDoubleClickEvent, Source = source
+        });
 }

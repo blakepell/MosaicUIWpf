@@ -66,7 +66,7 @@
             </StackPanel>
             <ListBox x:Name="Sheets" AutomationProperties.Name="Chord sheets" Style="{StaticResource VaultList}"
                      Background="{DynamicResource {x:Static mosaic:MosaicTheme.WindowBackgroundBrush}}"
-                     SelectionChanged="SelectSheet" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                     SelectionChanged="SelectSheet" MouseDoubleClick="EditSheet" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                 <ListBox.Template>
                     <ControlTemplate TargetType="ListBox">
                         <ScrollViewer Background="{TemplateBinding Background}" Focusable="False"
