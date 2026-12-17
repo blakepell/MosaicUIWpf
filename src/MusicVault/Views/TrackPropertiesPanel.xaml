@@ -4,6 +4,10 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:mosaic="http://schemas.apexgate.net/wpf/mosaic-ui"
     Width="800">
+    <UserControl.Resources>
+        <!--  Square corners for the copy buttons; the other buttons are already square.  -->
+        <CornerRadius x:Key="VaultButtonCornerRadius">0</CornerRadius>
+    </UserControl.Resources>
     <StackPanel>
         <TextBlock Text="{Binding FilePath}" TextWrapping="Wrap" />
         <TextBlock

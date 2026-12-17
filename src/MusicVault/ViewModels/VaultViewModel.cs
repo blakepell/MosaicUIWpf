@@ -152,6 +152,7 @@ public partial class VaultViewModel : ObservableObject, IDisposable
         AuditScriptTrackChanges = settings.AuditScriptTrackChanges;
         RecentlyPlayedLimit = settings.RecentlyPlayedLimit = Math.Max(0, settings.RecentlyPlayedLimit);
         ShowNowPlayingArtwork = !settings.HideNowPlayingArtwork;
+        ShowSpectrumBackground = settings.ShowSpectrumBackground;
         Volume = double.IsFinite(settings.Volume) ? Math.Clamp(settings.Volume, 0, 1) : 0.7;
         Shuffle = settings.Shuffle;
         Repeat = Enum.IsDefined(settings.Repeat) ? settings.Repeat : RepeatMode.Off;

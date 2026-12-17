@@ -41,7 +41,7 @@ public partial class VaultViewModel
     private QueueItem? _currentQueueItem;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(PlayIcon), nameof(PlayLabel))]
+    [NotifyPropertyChangedFor(nameof(PlayIcon), nameof(PlayLabel), nameof(IsSpectrumActive))]
     private bool _isPlaying;
 
     [ObservableProperty] private bool _isOpening;
@@ -63,6 +63,13 @@ public partial class VaultViewModel
 
     [ObservableProperty] private bool _isQueueOpen = true;
     [ObservableProperty] private bool _showNowPlayingArtwork = true;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsSpectrumActive))]
+    private bool _showSpectrumBackground = true;
+
+    // The analyzer captures all system audio, so it only listens while Music Vault is playing.
+    public bool IsSpectrumActive => ShowSpectrumBackground && IsPlaying;
 
     public Track? CurrentTrack => CurrentQueueItem?.Track;
 
@@ -129,6 +136,14 @@ public partial class VaultViewModel
         if (_settings is not null)
         {
             _settings.HideNowPlayingArtwork = !value;
+        }
+    }
+
+    partial void OnShowSpectrumBackgroundChanged(bool value)
+    {
+        if (_settings is not null)
+        {
+            _settings.ShowSpectrumBackground = value;
         }
     }
 

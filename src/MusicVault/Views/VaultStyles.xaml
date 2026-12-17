@@ -61,6 +61,7 @@
             </Trigger>
         </Style.Triggers>
     </Style>
+    <CornerRadius x:Key="VaultButtonCornerRadius">7</CornerRadius>
     <Style x:Key="VaultButton" TargetType="Button">
         <Setter Property="Background" Value="{DynamicResource {x:Static mosaic:MosaicTheme.ControlBackgroundLightBrush}}" />
         <Setter Property="Foreground" Value="{DynamicResource {x:Static mosaic:MosaicTheme.ControlForegroundBrush}}" />
@@ -77,7 +78,7 @@
                         Background="{TemplateBinding Background}"
                         BorderBrush="{TemplateBinding BorderBrush}"
                         BorderThickness="{TemplateBinding BorderThickness}"
-                        CornerRadius="7"
+                        CornerRadius="{DynamicResource VaultButtonCornerRadius}"
                         SnapsToDevicePixels="True">
                         <ContentPresenter
                             HorizontalAlignment="Center"

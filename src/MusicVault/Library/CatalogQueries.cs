@@ -8,12 +8,17 @@
  * @license           : MIT - https://opensource.org/license/mit/
  */
 
+using System.Text.RegularExpressions;
 using Microsoft.Data.Sqlite;
 
 namespace MusicVault;
 
 internal sealed partial class CatalogStore
 {
+    // A field name counts only at the start of a word, so values such as "Mission: Impossible" stay whole.
+    [GeneratedRegex(@"(?<!\S)(song|artist|album|exact)\s*:", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex SearchField();
+
     private const string TrackFields = """
         t.id,t.path,t.stamp,t.title,t.artist,t.album,t.album_artist,t.disc,t.track_number,t.duration,t.favorite,t.pinned,
         (SELECT revision FROM track_artwork WHERE track_id=t.id) AS artwork_revision,t.has_album_art
@@ -143,11 +148,11 @@ internal sealed partial class CatalogStore
         }
         if (query.Search.Length > 0)
         {
-            var (match, value) = PrepareSearch(db, query.Search);
+            var (match, values) = PrepareSearch(db, query.Search);
             if (match.Length > 0)
             {
                 filter += " AND " + match;
-                parameters.Add(("$search", value));
+                parameters.AddRange(values);
             }
         }
         using var command = Sql(db, $"""
@@ -159,7 +164,7 @@ internal sealed partial class CatalogStore
 
     private List<Album> ReadAlbums(SqliteConnection db, string search, bool pinned, int skip, int limit, CancellationToken token)
     {
-        var (match, value) = PrepareSearch(db, search);
+        var (match, values) = PrepareSearch(db, search);
         var searchClause = match.Length > 0 ? $"HAVING MAX({match})=1" : "";
         var pinClause = pinned ? """
             AND EXISTS (SELECT 1 FROM album_pins WHERE title=t.album COLLATE NOCASE AND artist=t.album_artist COLLATE NOCASE)
@@ -176,7 +181,7 @@ internal sealed partial class CatalogStore
             FROM albums a JOIN track_details t ON t.id=a.cover_id
             LEFT JOIN album_pins p ON p.title=a.title COLLATE NOCASE AND p.artist=a.artist COLLATE NOCASE
             ORDER BY a.title COLLATE NOCASE,a.artist COLLATE NOCASE,a.cover_id LIMIT $limit OFFSET $skip
-            """, null, ("$search", value), ("$skip", skip), ("$limit", limit));
+            """, null, [.. values, ("$skip", skip), ("$limit", limit)]);
         using var reader = command.ExecuteReader();
         var result = new List<Album>();
         while (!token.IsCancellationRequested && reader.Read())
@@ -212,27 +217,49 @@ internal sealed partial class CatalogStore
         HasAlbumArt = reader.GetBoolean(13)
     };
 
-    private static (string Match, string Value) PrepareSearch(SqliteConnection db, string text)
+    // Each field term must match the same track. Text before the first field name searches every field.
+    private static (string Match, List<(string, object)> Parameters) PrepareSearch(SqliteConnection db, string text)
     {
-        var colon = text.IndexOf(':');
-        var prefix = colon >= 0 ? text[..colon].Trim().ToUpperInvariant() : null;
-        var column = prefix switch
+        var fields = SearchField().Matches(text);
+        var terms = new List<(string Field, string Text)>
+        {
+            ("", text[..(fields.Count > 0 ? fields[0].Index : text.Length)])
+        };
+        for (var i = 0; i < fields.Count; i++)
+        {
+            var start = fields[i].Index + fields[i].Length;
+            var end = i + 1 < fields.Count ? fields[i + 1].Index : text.Length;
+            terms.Add((fields[i].Groups[1].Value.ToUpperInvariant(), text[start..end]));
+        }
+
+        var matches = new List<string>();
+        var parameters = new List<(string, object)>();
+        foreach (var (field, raw) in terms)
+        {
+            var term = raw.Trim();
+            // A field name with nothing after it yet is ignored while the user is still typing.
+            if (term.Length == 0)
+            {
+                continue;
+            }
+            var name = "$search" + parameters.Count;
+            var (match, value) = PrepareTerm(db, field, term);
+            matches.Add(match.Replace("$search", name));
+            parameters.Add((name, value));
+        }
+        return (string.Join(" AND ", matches), parameters);
+    }
+
+    private static (string Match, string Value) PrepareTerm(SqliteConnection db, string field, string text)
+    {
+        var column = field switch
         {
             "SONG" => "t.title",
             "ARTIST" => "t.artist",
             "ALBUM" => "t.album",
             _ => null
         };
-        var exact = prefix == "EXACT";
-        if (column is not null || exact)
-        {
-            text = text[(colon + 1)..].Trim();
-        }
-        if (text.Length == 0)
-        {
-            return ("", "");
-        }
-        if (exact)
+        if (field == "EXACT")
         {
             db.CreateCollation("vault_exact", StringComparer.OrdinalIgnoreCase.Compare);
             return ("""

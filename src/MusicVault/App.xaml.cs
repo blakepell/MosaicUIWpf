@@ -57,6 +57,11 @@ public sealed class AppSettings : IAppSettings
     public bool HideNowPlayingArtwork { get; set; }
 
     /// <summary>
+    /// Gets or sets a value that indicates whether the playback bar draws a spectrum analyzer behind its controls.
+    /// </summary>
+    public bool ShowSpectrumBackground { get; set; } = true;
+
+    /// <summary>
     /// Gets or sets a value that indicates whether script track edits are written to the audit ledger.
     /// </summary>
     public bool AuditScriptTrackChanges { get; set; }

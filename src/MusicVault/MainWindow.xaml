@@ -462,15 +462,16 @@
                             IsEnabled="{Binding IsReady}"
                             Style="{StaticResource VaultSearch}"
                             Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"
-                            ToolTip="Use song:, artist:, or album: to search one field. Use exact: to match a full song title, artist, or album name."
+                            ToolTip="Use song:, artist:, or album: to search one field. Use exact: to match a full song title, artist, or album name. Combine them to narrow results, such as artist:The Beatles song:I Will."
                             Watermark="Search songs, artists, albums" />
                     </DockPanel>
                     <ScrollViewer
                         Grid.Row="1"
+                        Margin="0,0,-25,0"
                         HorizontalScrollBarVisibility="Disabled"
                         VerticalScrollBarVisibility="Auto"
                         Visibility="{Binding IsHome, Converter={StaticResource BoolVisibility}}">
-                        <StackPanel Margin="0,0,4,0">
+                        <StackPanel Margin="0,0,25,0">
                             <Border
                                 Height="205"
                                 Background="{DynamicResource {x:Static mosaic:MosaicTheme.ControlBackgroundBrush}}"
@@ -871,10 +872,11 @@
 
                     <ScrollViewer
                         Grid.Row="1"
+                        Margin="0,0,-25,0"
                         HorizontalScrollBarVisibility="Disabled"
                         VerticalScrollBarVisibility="Auto"
                         Visibility="{Binding IsSettings, Converter={StaticResource BoolVisibility}}">
-                        <StackPanel x:Name="SettingsPanel">
+                        <StackPanel x:Name="SettingsPanel" Margin="0,0,25,0">
                             <DockPanel>
                                 <mosaic:Shield
                                     Margin="12,0,0,0"
@@ -978,6 +980,15 @@
                                     AutomationProperties.Name="Show Now Playing artwork"
                                     Focusable="True"
                                     IsChecked="{Binding ShowNowPlayingArtwork, Mode=TwoWay}" />
+                            </mosaic:SettingsItem>
+                            <mosaic:SettingsItem
+                                Description="Pulse soft color behind the playback bar while music plays. Reacts to all audio on the default output device."
+                                IconSource="/MusicVault;component/Assets/picture-48.png"
+                                Title="Show spectrum behind playback bar">
+                                <mosaic:ToggleButton
+                                    AutomationProperties.Name="Show spectrum behind playback bar"
+                                    Focusable="True"
+                                    IsChecked="{Binding ShowSpectrumBackground, Mode=TwoWay}" />
                             </mosaic:SettingsItem>
                             <mosaic:SettingsItem
                                 Description="Record before and after values when a script saves track metadata."
@@ -1212,173 +1223,184 @@
                 Background="{DynamicResource {x:Static mosaic:MosaicTheme.ControlBackgroundBrush}}"
                 BorderBrush="{DynamicResource {x:Static mosaic:MosaicTheme.ControlBorderBrush}}"
                 BorderThickness="0,.9,0,0">
-                <Grid Margin="15,3">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="1.05*" />
-                        <ColumnDefinition Width="2*" />
-                        <ColumnDefinition Width="0.8*" />
-                    </Grid.ColumnDefinitions>
-                    <Grid
-                        Margin="0,0,14,0"
-                        AutomationProperties.Name="Playback song"
+                <Grid>
+                    <mosaic:AudioPlayerSpectrumAnalyzer
+                        x:Name="PlaybackSpectrum"
                         Background="Transparent"
-                        ContextMenuOpening="ArtworkMenuOpening"
-                        Focusable="True">
-                        <Grid.ContextMenu>
-                            <ContextMenu Opened="PopulateArtworkMenu" />
-                        </Grid.ContextMenu>
+                        DisplayType="Acrylic"
+                        IntensityBrush="{DynamicResource {x:Static mosaic:MosaicTheme.AccentBrush}}"
+                        IsActive="{Binding IsSpectrumActive, Mode=OneWay}"
+                        IsHitTestVisible="False"
+                        Opacity=".5"
+                        Visibility="{Binding ShowSpectrumBackground, Converter={StaticResource BoolVisibility}}" />
+                    <Grid Margin="15,3">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="59" />
-                            <ColumnDefinition />
-                            <ColumnDefinition Width="34" />
-                            <ColumnDefinition Width="34" />
+                            <ColumnDefinition Width="1.05*" />
+                            <ColumnDefinition Width="2*" />
+                            <ColumnDefinition Width="0.8*" />
                         </Grid.ColumnDefinitions>
-                        <mosaic:ClipBorder
-                            Width="49"
-                            Height="49"
-                            HorizontalAlignment="Left"
-                            Background="{DynamicResource {x:Static mosaic:MosaicTheme.ControlBackgroundLightBrush}}"
-                            CornerRadius="6">
-                            <Grid>
-                                <TextBlock FontSize="19" Style="{StaticResource CoverPlaceholder}" />
-                                <local:CoverArt Stretch="UniformToFill" Track="{Binding CurrentTrack}" />
+                        <Grid
+                            Margin="0,0,14,0"
+                            AutomationProperties.Name="Playback song"
+                            Background="Transparent"
+                            ContextMenuOpening="ArtworkMenuOpening"
+                            Focusable="True">
+                            <Grid.ContextMenu>
+                                <ContextMenu Opened="PopulateArtworkMenu" />
+                            </Grid.ContextMenu>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="59" />
+                                <ColumnDefinition />
+                                <ColumnDefinition Width="34" />
+                                <ColumnDefinition Width="34" />
+                            </Grid.ColumnDefinitions>
+                            <mosaic:ClipBorder
+                                Width="49"
+                                Height="49"
+                                HorizontalAlignment="Left"
+                                Background="{DynamicResource {x:Static mosaic:MosaicTheme.ControlBackgroundLightBrush}}"
+                                CornerRadius="6">
+                                <Grid>
+                                    <TextBlock FontSize="19" Style="{StaticResource CoverPlaceholder}" />
+                                    <local:CoverArt Stretch="UniformToFill" Track="{Binding CurrentTrack}" />
+                                </Grid>
+                            </mosaic:ClipBorder>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock
+                                    FontWeight="SemiBold"
+                                    Style="{StaticResource EntryLabel}"
+                                    Text="{Binding CurrentTrack.Title, FallbackValue=Nothing playing}" />
+                                <TextBlock
+                                    FontSize="12"
+                                    Style="{StaticResource EntrySecondary}"
+                                    Text="{Binding CurrentTrack.Subtitle}" />
+                                <TextBlock
+                                    FontSize="11"
+                                    Style="{StaticResource EntrySecondary}"
+                                    Text="{Binding CurrentTrack.Album}" />
+                            </StackPanel>
+                            <Button x:Name="SheetShortcut" Grid.Column="2" Click="OpenTrackSheets" Style="{StaticResource SheetIconButton}"
+                                    AutomationProperties.Name="Chord sheets for this recording" ToolTip="Chord sheets" IsEnabled="False">
+                                <Image x:Name="GuitarIcon" Source="{StaticResource UnlinkedSheetIcon}" Width="22" Height="22" />
+                            </Button>
+                            <local:TrackFavoriteCheckBox
+                                Grid.Column="3"
+                                DataContext="{Binding CurrentTrack}"
+                                IsChecked="{Binding IsFavorite, Mode=OneWay, FallbackValue=False}"
+                                Style="{StaticResource TrackFavorite}"
+                                Toggled="ToggleFavorite" />
+                        </Grid>
+                        <Grid Grid.Column="1" VerticalAlignment="Center">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="43" />
+                                <RowDefinition Height="23" />
+                            </Grid.RowDefinitions>
+                            <StackPanel
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Orientation="Horizontal">
+                                <ToggleButton
+                                    AutomationProperties.Name="Shuffle"
+                                    Content="&#xE8B1;"
+                                    IsChecked="{Binding Shuffle}"
+                                    Style="{StaticResource TransportToggle}"
+                                    ToolTip="Shuffle" />
+                                <Button
+                                    Margin="5,0"
+                                    AutomationProperties.Name="Previous track"
+                                    Command="{Binding PreviousCommand}"
+                                    Content="&#xE892;"
+                                    Style="{StaticResource TransportButton}"
+                                    ToolTip="Previous track" />
+                                <Button
+                                    Width="42"
+                                    Height="36"
+                                    AutomationProperties.Name="{Binding PlayLabel}"
+                                    Command="{Binding TogglePlayCommand}"
+                                    Content="{Binding PlayIcon}"
+                                    FontSize="21"
+                                    Style="{StaticResource TransportButton}"
+                                    Tag="{Binding IsPlaying}"
+                                    ToolTip="{Binding PlayLabel}" />
+                                <Button
+                                    Margin="5,0"
+                                    AutomationProperties.Name="Next track"
+                                    Command="{Binding NextCommand}"
+                                    Content="&#xE893;"
+                                    Style="{StaticResource TransportButton}"
+                                    ToolTip="Next track" />
+                                <Button
+                                    AutomationProperties.Name="{Binding RepeatLabel}"
+                                    Command="{Binding CycleRepeatCommand}"
+                                    Content="{Binding RepeatIcon}"
+                                    Style="{StaticResource TransportButton}"
+                                    Tag="{Binding RepeatEnabled}"
+                                    ToolTip="{Binding RepeatLabel}" />
+                            </StackPanel>
+                            <Grid Grid.Row="1">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="47" />
+                                    <ColumnDefinition />
+                                    <ColumnDefinition Width="47" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock
+                                    Margin="0,0,7,0"
+                                    HorizontalAlignment="Right"
+                                    Style="{StaticResource ColumnLabel}"
+                                    Text="{Binding ElapsedText}" />
+                                <Slider
+                                    x:Name="SeekSlider"
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.Name="Playback position"
+                                    IsEnabled="{Binding CanSeek}"
+                                    LargeChange="15"
+                                    LostMouseCapture="CancelSeek"
+                                    Maximum="{Binding SeekLimit}"
+                                    Minimum="0"
+                                    PreviewKeyDown="KeyboardSeek"
+                                    PreviewMouseLeftButtonDown="BeginSeek"
+                                    PreviewMouseLeftButtonUp="EndSeek"
+                                    PreviewMouseMove="PreviewSeek"
+                                    SmallChange="5"
+                                    Style="{StaticResource VaultSlider}"
+                                    Value="{Binding Elapsed, Mode=OneWay}" />
+                                <TextBlock
+                                    Grid.Column="2"
+                                    Margin="7,0,0,0"
+                                    Style="{StaticResource ColumnLabel}"
+                                    Text="{Binding DurationText}" />
                             </Grid>
-                        </mosaic:ClipBorder>
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                            <TextBlock
-                                FontWeight="SemiBold"
-                                Style="{StaticResource EntryLabel}"
-                                Text="{Binding CurrentTrack.Title, FallbackValue=Nothing playing}" />
-                            <TextBlock
-                                FontSize="12"
-                                Style="{StaticResource EntrySecondary}"
-                                Text="{Binding CurrentTrack.Subtitle}" />
-                            <TextBlock
-                                FontSize="11"
-                                Style="{StaticResource EntrySecondary}"
-                                Text="{Binding CurrentTrack.Album}" />
-                        </StackPanel>
-                        <Button x:Name="SheetShortcut" Grid.Column="2" Click="OpenTrackSheets" Style="{StaticResource SheetIconButton}"
-                                AutomationProperties.Name="Chord sheets for this recording" ToolTip="Chord sheets" IsEnabled="False">
-                            <Image x:Name="GuitarIcon" Source="{StaticResource UnlinkedSheetIcon}" Width="22" Height="22" />
-                        </Button>
-                        <local:TrackFavoriteCheckBox
-                            Grid.Column="3"
-                            DataContext="{Binding CurrentTrack}"
-                            IsChecked="{Binding IsFavorite, Mode=OneWay, FallbackValue=False}"
-                            Style="{StaticResource TrackFavorite}"
-                            Toggled="ToggleFavorite" />
-                    </Grid>
-                    <Grid Grid.Column="1" VerticalAlignment="Center">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="43" />
-                            <RowDefinition Height="23" />
-                        </Grid.RowDefinitions>
+                        </Grid>
                         <StackPanel
-                            HorizontalAlignment="Center"
+                            Grid.Column="2"
+                            HorizontalAlignment="Right"
                             VerticalAlignment="Center"
                             Orientation="Horizontal">
-                            <ToggleButton
-                                AutomationProperties.Name="Shuffle"
-                                Content="&#xE8B1;"
-                                IsChecked="{Binding Shuffle}"
-                                Style="{StaticResource TransportToggle}"
-                                ToolTip="Shuffle" />
-                            <Button
-                                Margin="5,0"
-                                AutomationProperties.Name="Previous track"
-                                Command="{Binding PreviousCommand}"
-                                Content="&#xE892;"
-                                Style="{StaticResource TransportButton}"
-                                ToolTip="Previous track" />
-                            <Button
-                                Width="42"
-                                Height="36"
-                                AutomationProperties.Name="{Binding PlayLabel}"
-                                Command="{Binding TogglePlayCommand}"
-                                Content="{Binding PlayIcon}"
-                                FontSize="21"
-                                Style="{StaticResource TransportButton}"
-                                Tag="{Binding IsPlaying}"
-                                ToolTip="{Binding PlayLabel}" />
-                            <Button
-                                Margin="5,0"
-                                AutomationProperties.Name="Next track"
-                                Command="{Binding NextCommand}"
-                                Content="&#xE893;"
-                                Style="{StaticResource TransportButton}"
-                                ToolTip="Next track" />
-                            <Button
-                                AutomationProperties.Name="{Binding RepeatLabel}"
-                                Command="{Binding CycleRepeatCommand}"
-                                Content="{Binding RepeatIcon}"
-                                Style="{StaticResource TransportButton}"
-                                Tag="{Binding RepeatEnabled}"
-                                ToolTip="{Binding RepeatLabel}" />
-                        </StackPanel>
-                        <Grid Grid.Row="1">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="47" />
-                                <ColumnDefinition />
-                                <ColumnDefinition Width="47" />
-                            </Grid.ColumnDefinitions>
                             <TextBlock
-                                Margin="0,0,7,0"
-                                HorizontalAlignment="Right"
-                                Style="{StaticResource ColumnLabel}"
-                                Text="{Binding ElapsedText}" />
-                            <Slider
-                                x:Name="SeekSlider"
-                                Grid.Column="1"
                                 VerticalAlignment="Center"
-                                AutomationProperties.Name="Playback position"
-                                IsEnabled="{Binding CanSeek}"
-                                LargeChange="15"
-                                LostMouseCapture="CancelSeek"
-                                Maximum="{Binding SeekLimit}"
+                                FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                Foreground="{DynamicResource {x:Static mosaic:MosaicTheme.ControlTextSecondaryForegroundBrush}}"
+                                Text="&#xE767;" />
+                            <Slider
+                                Width="76"
+                                Margin="8,0,10,0"
+                                VerticalAlignment="Center"
+                                AutomationProperties.Name="Volume"
+                                LargeChange=".1"
+                                Maximum="1"
                                 Minimum="0"
-                                PreviewKeyDown="KeyboardSeek"
-                                PreviewMouseLeftButtonDown="BeginSeek"
-                                PreviewMouseLeftButtonUp="EndSeek"
-                                PreviewMouseMove="PreviewSeek"
-                                SmallChange="5"
+                                SmallChange=".05"
                                 Style="{StaticResource VaultSlider}"
-                                Value="{Binding Elapsed, Mode=OneWay}" />
-                            <TextBlock
-                                Grid.Column="2"
-                                Margin="7,0,0,0"
-                                Style="{StaticResource ColumnLabel}"
-                                Text="{Binding DurationText}" />
-                        </Grid>
+                                Value="{Binding Volume, Mode=TwoWay}" />
+                            <ToggleButton
+                                AutomationProperties.Name="Now playing queue"
+                                Content="&#xE8FD;"
+                                IsChecked="{Binding IsQueueOpen}"
+                                Style="{StaticResource TransportToggle}"
+                                ToolTip="Now playing queue" />
+                        </StackPanel>
                     </Grid>
-                    <StackPanel
-                        Grid.Column="2"
-                        HorizontalAlignment="Right"
-                        VerticalAlignment="Center"
-                        Orientation="Horizontal">
-                        <TextBlock
-                            VerticalAlignment="Center"
-                            FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                            Foreground="{DynamicResource {x:Static mosaic:MosaicTheme.ControlTextSecondaryForegroundBrush}}"
-                            Text="&#xE767;" />
-                        <Slider
-                            Width="76"
-                            Margin="8,0,10,0"
-                            VerticalAlignment="Center"
-                            AutomationProperties.Name="Volume"
-                            LargeChange=".1"
-                            Maximum="1"
-                            Minimum="0"
-                            SmallChange=".05"
-                            Style="{StaticResource VaultSlider}"
-                            Value="{Binding Volume, Mode=TwoWay}" />
-                        <ToggleButton
-                            AutomationProperties.Name="Now playing queue"
-                            Content="&#xE8FD;"
-                            IsChecked="{Binding IsQueueOpen}"
-                            Style="{StaticResource TransportToggle}"
-                            ToolTip="Now playing queue" />
-                    </StackPanel>
                 </Grid>
             </Border>
         </Grid>
