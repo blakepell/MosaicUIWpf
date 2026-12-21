@@ -342,6 +342,7 @@
                                     IsEnabled="{Binding DataContext.IsReady, RelativeSource={RelativeSource AncestorType=Window}}"
                                     KeyDown="ActivatePlaylistFromKeyboard"
                                     MenuItem="{Binding}"
+                                    PreviewMouseDoubleClick="PlayPlaylistFromMenu"
                                     SideMenu="{Binding RelativeSource={RelativeSource AncestorType=mosaic:SideMenu}}">
                                     <mosaic:SideMenuItemControl.ToolTip>
                                         <StackPanel>

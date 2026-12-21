@@ -1,6 +1,7 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <AssemblyVersion>2026.12.17.1</AssemblyVersion>
+    <AssemblyVersion>2026.12.21.1</AssemblyVersion>
+    <Version>$(AssemblyVersion)</Version>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
@@ -59,4 +60,21 @@
     <Resource Include="Assets\windows-96.png" />
     <Resource Include="Assets\zip-48.png" />
   </ItemGroup>
+  <!-- Run before assembly attributes are generated for any MusicVault publish profile. -->
+  <Target Name="UpdateMusicVaultPublishVersion" BeforeTargets="PrepareForBuild;PrepareForPublish" Condition="'$(DesignTimeBuild)' != 'true' and '$(MSBuildProjectName)' == 'MusicVault'                      and ('$(_IsPublishing)' == 'true' or '$(PublishProfileImported)' == 'true')">
+    <XmlPeek XmlInputPath="$(MSBuildProjectFullPath)" Query="/Project/PropertyGroup/AssemblyVersion/text()">
+      <Output TaskParameter="Result" PropertyName="_PreviousVersion" />
+    </XmlPeek>
+    <PropertyGroup>
+      <_Today>$([System.DateTime]::Now.ToString('yyyy.MM.dd'))</_Today>
+      <_Revision>1</_Revision>
+      <_Revision Condition="$(_PreviousVersion.StartsWith('$(_Today).'))">$([MSBuild]::Add($([System.Version]::Parse('$(_PreviousVersion)').Revision), 1))</_Revision>
+      <AssemblyVersion>$(_Today).$(_Revision)</AssemblyVersion>
+      <Version>$(AssemblyVersion)</Version>
+      <FileVersion>$(AssemblyVersion)</FileVersion>
+      <InformationalVersion>$(AssemblyVersion)</InformationalVersion>
+    </PropertyGroup>
+    <XmlPoke XmlInputPath="$(MSBuildProjectFullPath)" Query="/Project/PropertyGroup/AssemblyVersion" Value="$(AssemblyVersion)" />
+    <Message Importance="high" Text="Publishing MusicVault $(AssemblyVersion)" />
+  </Target>
 </Project>

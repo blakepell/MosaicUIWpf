@@ -282,6 +282,15 @@ public partial class MainWindow : Window
         }
     }
 
+    private async void PlayPlaylistFromMenu(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ChangedButton == MouseButton.Left && sender is SideMenuItemControl { MenuItem.Tag: Playlist playlist })
+        {
+            e.Handled = true;
+            await _vault.PlayPlaylistCommand.ExecuteAsync(playlist);
+        }
+    }
+
     private void ActivatePlaylistFromKeyboard(object sender, KeyEventArgs e)
     {
         if (e.Key is Key.Enter or Key.Space && sender is SideMenuItemControl { MenuItem: { } item })

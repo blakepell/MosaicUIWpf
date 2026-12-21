@@ -22,6 +22,9 @@ namespace MusicVault;
 /// </summary>
 public sealed record QueueItem(long Key, Track Track)
 {
+    // Only set when the whole playlist was loaded into Now Playing.
+    internal long? SourcePlaylistId { get; init; }
+
     public override string ToString() => Track.ToString();
 }
 
@@ -197,19 +200,30 @@ public partial class VaultViewModel
         {
             return;
         }
-        if (entry is Track track && Screen == VaultScreen.Album && Results.Contains(entry))
-        {
-            await StartCollectionAsync(FullCollectionQuery(), track);
-            return;
-        }
         if (entry is Track song)
         {
             var playlistId = song.PlaylistEntryId > 0 ? ActivePlaylist?.Id : null;
+            if (FindPlaylistItem(Queue, song, playlistId) is { } queued)
+            {
+                ++_playIntent;
+                await SelectAsync(queued);
+                return;
+            }
+            if (Screen == VaultScreen.Album && Results.Contains(entry) && !Queue.Any(item => item.SourcePlaylistId.HasValue))
+            {
+                await StartCollectionAsync(FullCollectionQuery(), song);
+                return;
+            }
             await ReplaceQueueAsync([song], song, ++_playIntent, playlistId);
             return;
         }
         await StartCollectionAsync(new(CatalogView.Album, "", null, (Album)entry));
     });
+
+    internal static QueueItem? FindPlaylistItem(IEnumerable<QueueItem> queue, Track song, long? playlistId) =>
+        queue.FirstOrDefault(item => item.SourcePlaylistId.HasValue && item.Track.Id == song.Id &&
+            (song.PlaylistEntryId == 0 || (item.SourcePlaylistId == playlistId &&
+                item.Track.PlaylistEntryId == song.PlaylistEntryId)));
 
     [RelayCommand(AllowConcurrentExecutions = true)]
     private Task PlayCollectionAsync(string? mode) => RunUiAsync(async () =>
@@ -292,7 +306,8 @@ public partial class VaultViewModel
         _queueKey += tracks.Count;
         var (items, selected) = await Task.Run(() =>
         {
-            var items = new ObservableCollection<QueueItem>(tracks.Select((track, index) => new QueueItem(startKey + index, track)));
+            var items = new ObservableCollection<QueueItem>(tracks.Select((track, index) =>
+                new QueueItem(startKey + index, track) { SourcePlaylistId = first is null ? playlistId : null }));
             var selected = first is null ? items[firstIndex] :
                 items.FirstOrDefault(item => first.PlaylistEntryId > 0
                     ? item.Track.PlaylistEntryId == first.PlaylistEntryId
