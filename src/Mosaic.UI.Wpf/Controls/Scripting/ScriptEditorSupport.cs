@@ -330,7 +330,7 @@ internal sealed class ScriptEditorSupport : IDisposable
             window.CompletionList.Style = listStyle;
         }
 
-        window.SetResourceReference(Control.BackgroundProperty, MosaicTheme.ControlTextBackgroundBrush);
+        window.SetResourceReference(Control.BackgroundProperty, MosaicTheme.PopupTextBackgroundBrush);
         window.SetResourceReference(Control.ForegroundProperty, MosaicTheme.ControlTextForegroundBrush);
         window.SetResourceReference(Control.BorderBrushProperty, MosaicTheme.ControlBorderBrush);
         foreach (var item in items)

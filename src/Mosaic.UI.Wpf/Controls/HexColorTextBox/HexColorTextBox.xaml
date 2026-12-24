@@ -99,7 +99,7 @@
                                 <Border
                                     MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
                                     Padding="2"
-                                    Background="{DynamicResource {x:Static themes:MosaicTheme.ControlTextBackgroundBrush}}"
+                                    Background="{DynamicResource {x:Static themes:MosaicTheme.PopupTextBackgroundBrush}}"
                                     BorderBrush="{DynamicResource {x:Static themes:MosaicTheme.ControlBorderBrush}}"
                                     BorderThickness="1"
                                     CornerRadius="3">

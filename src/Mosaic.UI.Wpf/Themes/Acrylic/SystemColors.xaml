@@ -1,0 +1,12 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/Mosaic.UI.Wpf;component/Themes/Dark/SystemColors.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <!--  In-window surfaces that are painted with system brushes. The matching color keys stay opaque.  -->
+    <SolidColorBrush x:Key="{x:Static SystemColors.WindowBrushKey}" Color="#59000000" />
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="#17FFFFFF" />
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlLightBrushKey}" Color="#1FFFFFFF" />
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlLightLightBrushKey}" Color="#29FFFFFF" />
+    <SolidColorBrush x:Key="{x:Static SystemColors.AppWorkspaceBrushKey}" Color="#33000000" />
+</ResourceDictionary>

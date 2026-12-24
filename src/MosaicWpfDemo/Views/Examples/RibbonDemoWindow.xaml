@@ -127,7 +127,7 @@
                     Content="&#xE793;"
                     FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
                     Style="{DynamicResource {x:Static themes:MosaicTheme.WindowTitleBarButtonStyle}}"
-                    ToolTip="Cycle themes (Light, Dark, Black, Blackest, Blue, High Contrast)" />
+                    ToolTip="Cycle themes (Light, Dark, Black, Blackest, Acrylic, Blue, High Contrast)" />
             </mosaic:WindowTitleBar.RightContent>
         </mosaic:WindowTitleBar>
 
@@ -135,9 +135,9 @@
         <mosaic:RibbonContainerPanel Grid.Row="1">
             <mosaic:Ribbon
                 x:Name="WriterRibbon"
-                Background="Black"
-                BodyBackground="Black"
-                BodyBorderBrush="#30343A"
+                Background="{DynamicResource {x:Static themes:MosaicTheme.SurfaceBackgroundBrush}}"
+                BodyBackground="{DynamicResource {x:Static themes:MosaicTheme.SurfaceBackgroundBrush}}"
+                BodyBorderBrush="{DynamicResource {x:Static themes:MosaicTheme.RibbonBorderBrush}}"
                 BodyBorderThickness="0,0,0,1"
                 BodyCornerRadius="0"
                 BodyMargin="0"
@@ -679,7 +679,7 @@
             </mosaic:Ribbon>
 
             <!--  Document canvas  -->
-            <Grid Background="{DynamicResource {x:Static themes:MosaicTheme.WindowBackgroundBrush}}">
+            <Grid Background="{DynamicResource {x:Static themes:MosaicTheme.SurfaceBackgroundBrush}}">
                 <Border
                     x:Name="Page"
                     MaxWidth="820"
@@ -711,7 +711,7 @@
         <Border
             Grid.Row="2"
             Padding="10,2"
-            Background="{DynamicResource {x:Static themes:MosaicTheme.WindowBackgroundBrush}}"
+            Background="{DynamicResource {x:Static themes:MosaicTheme.SurfaceBackgroundBrush}}"
             BorderBrush="{DynamicResource {x:Static themes:MosaicTheme.ControlBorderBrush}}"
             BorderThickness="0,1,0,0">
             <DockPanel>

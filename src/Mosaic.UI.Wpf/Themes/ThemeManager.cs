@@ -9,6 +9,7 @@
  */
 
 using Mosaic.UI.Wpf.Interfaces;
+using System.Windows.Media.Imaging;
 
 namespace Mosaic.UI.Wpf.Themes
 {
@@ -32,6 +33,8 @@ namespace Mosaic.UI.Wpf.Themes
         private bool _typography = true;
         private bool _controlTemplates = true;
         private bool _useRoundedButtons;
+        private ImageSource? _acrylicImage;
+        private AcrylicBackdropSource _acrylicSource;
 
         /// <summary>
         /// Gets or sets the active theme mode.
@@ -83,6 +86,7 @@ namespace Mosaic.UI.Wpf.Themes
         /// <remarks>
         /// Set this on the application theme manager to apply the treatment throughout the application.
         /// Native WPF buttons also require <see cref="Native"/>. High Contrast keeps its original colors.
+        /// Acrylic always uses its own rounded buttons, so this setting does not change them.
         /// </remarks>
         /// <value><see langword="true"/> to use rounded buttons. The default is <see langword="false"/>.</value>
         public bool UseRoundedButtons
@@ -167,6 +171,78 @@ namespace Mosaic.UI.Wpf.Themes
                 {
                     UpdateMergedDictionaries();
                 }
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets the image that the Acrylic theme blurs and darkens behind its windows. Other themes ignore it.
+        /// </summary>
+        /// <remarks>
+        /// When this is <see langword="null"/> or the image cannot be read, <see cref="AcrylicSource"/> supplies the
+        /// image. Accent colors are chosen from the image. A frozen image is analyzed only once.
+        /// </remarks>
+        /// <value>The image, or <see langword="null"/>. The default is <see langword="null"/>.</value>
+        public ImageSource? AcrylicImage
+        {
+            get => _acrylicImage;
+            set
+            {
+                if (ReferenceEquals(_acrylicImage, value))
+                {
+                    return;
+                }
+
+                if (_acrylicImage is BitmapSource { IsFrozen: false } previous)
+                {
+                    previous.DownloadCompleted -= this.AcrylicImage_OnDownloadCompleted;
+                }
+
+                _acrylicImage = value;
+
+                if (value is BitmapSource { IsFrozen: false, IsDownloading: true } downloading)
+                {
+                    downloading.DownloadCompleted += this.AcrylicImage_OnDownloadCompleted;
+                }
+
+                this.RefreshAcrylic();
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets where the Acrylic theme finds its image when <see cref="AcrylicImage"/> is not set.
+        /// </summary>
+        /// <value>One of the enumeration values. The default is <see cref="AcrylicBackdropSource.DesktopWallpaper"/>.</value>
+        public AcrylicBackdropSource AcrylicSource
+        {
+            get => _acrylicSource;
+            set
+            {
+                if (_acrylicSource == value)
+                {
+                    return;
+                }
+
+                _acrylicSource = value;
+                this.RefreshAcrylic();
+            }
+        }
+
+        /// <summary>
+        /// Rebuilds the theme when Acrylic is active. Call this to pick up a wallpaper that changed while the application was running.
+        /// </summary>
+        public void RefreshAcrylic()
+        {
+            if (!_initializing && Theme == MosaicThemeMode.Acrylic)
+            {
+                UpdateMergedDictionaries();
+            }
+        }
+
+        private void AcrylicImage_OnDownloadCompleted(object? sender, EventArgs e)
+        {
+            if (ReferenceEquals(sender, _acrylicImage))
+            {
+                this.RefreshAcrylic();
             }
         }
 
@@ -284,9 +360,15 @@ namespace Mosaic.UI.Wpf.Themes
             }
 
             dictionaries.Add(CreateDictionary(ThemeDictionaryUris.GetThemeUri(Theme)));
+
+            if (Theme == MosaicThemeMode.Acrylic)
+            {
+                dictionaries.Add(AcrylicBackdrop.Get(AcrylicImage, AcrylicSource).CreateResources());
+            }
+
             dictionaries.Add(CreateDictionary(ThemeDictionaryUris.WindowChrome));
 
-            if (UseRoundedButtons)
+            if (UseRoundedButtons && Theme != MosaicThemeMode.Acrylic)
             {
                 dictionaries.Add(CreateRoundedButtonDictionary());
             }
@@ -339,7 +421,7 @@ namespace Mosaic.UI.Wpf.Themes
                 MosaicThemeMode.Light => MosaicThemeMode.Dark,
                 MosaicThemeMode.Dark => MosaicThemeMode.Light,
                 MosaicThemeMode.Blue => MosaicThemeMode.Light,
-                MosaicThemeMode.Black or MosaicThemeMode.Blackest => MosaicThemeMode.Light,
+                MosaicThemeMode.Black or MosaicThemeMode.Blackest or MosaicThemeMode.Acrylic => MosaicThemeMode.Light,
                 MosaicThemeMode.HighContrast => MosaicThemeMode.Light,
                 _ => MosaicThemeMode.Light
             };
@@ -349,7 +431,7 @@ namespace Mosaic.UI.Wpf.Themes
         }
 
         /// <summary>
-        /// Cycles through Light, Dark, Black, Blackest, Blue, and HighContrast themes.
+        /// Cycles through Light, Dark, Black, Blackest, Acrylic, Blue, and HighContrast themes.
         /// </summary>
         public void CycleTheme()
         {
@@ -358,7 +440,8 @@ namespace Mosaic.UI.Wpf.Themes
                 MosaicThemeMode.Light => MosaicThemeMode.Dark,
                 MosaicThemeMode.Dark => MosaicThemeMode.Black,
                 MosaicThemeMode.Black => MosaicThemeMode.Blackest,
-                MosaicThemeMode.Blackest => MosaicThemeMode.Blue,
+                MosaicThemeMode.Blackest => MosaicThemeMode.Acrylic,
+                MosaicThemeMode.Acrylic => MosaicThemeMode.Blue,
                 MosaicThemeMode.Blue => MosaicThemeMode.HighContrast,
                 MosaicThemeMode.HighContrast => MosaicThemeMode.Light,
                 _ => MosaicThemeMode.Light

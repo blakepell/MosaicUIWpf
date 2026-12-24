@@ -86,6 +86,38 @@
 
         public static ComponentResourceKey WindowForegroundColor { get; } = new(typeof(MosaicTheme), "WindowForegroundColor");
 
+        // Surfaces and popups
+
+        /// <summary>
+        /// Gets the resource key for the brush behind panels that fill part of a window. It matches the window background, except in Acrylic, where it lets the window's backdrop show through.
+        /// </summary>
+        public static ComponentResourceKey SurfaceBackgroundBrush { get; } = new(typeof(MosaicTheme), "SurfaceBackgroundBrush");
+
+        /// <summary>
+        /// Gets the resource key for the opacity of surfaces that are colored from <see cref="WindowBackgroundColor"/> but sit inside a window. It is 1 in every opaque theme.
+        /// </summary>
+        public static ComponentResourceKey SurfaceOpacity { get; } = new(typeof(MosaicTheme), "SurfaceOpacity");
+
+        /// <summary>
+        /// Gets the resource key for the opaque brush behind drop-down lists and calendars.
+        /// </summary>
+        public static ComponentResourceKey PopupBackgroundBrush { get; } = new(typeof(MosaicTheme), "PopupBackgroundBrush");
+
+        /// <summary>
+        /// Gets the resource key for the opaque brush behind tooltips, pickers, dialogs, and other floating panels.
+        /// </summary>
+        public static ComponentResourceKey PopupControlBackgroundBrush { get; } = new(typeof(MosaicTheme), "PopupControlBackgroundBrush");
+
+        /// <summary>
+        /// Gets the resource key for the opaque brush behind suggestion and completion lists.
+        /// </summary>
+        public static ComponentResourceKey PopupTextBackgroundBrush { get; } = new(typeof(MosaicTheme), "PopupTextBackgroundBrush");
+
+        /// <summary>
+        /// Gets the resource key for an optional brush for the window title bar. When no dictionary defines it, the title bar uses <see cref="WindowBackgroundBrush"/>. Only Acrylic defines it.
+        /// </summary>
+        public static ComponentResourceKey WindowTitleBarBackgroundBrush { get; } = new(typeof(MosaicTheme), "WindowTitleBarBackgroundBrush");
+
         // Control
         public static ComponentResourceKey ControlBackgroundBrush { get; } = new(typeof(MosaicTheme), "ControlBackgroundBrush");
 

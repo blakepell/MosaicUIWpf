@@ -1970,7 +1970,14 @@
                                 PopupAnimation="Slide"
                                 StaysOpen="True">
                                 <AdornerDecorator>
-                                    <Decorator x:Name="PART_MinimizedPopupHost" />
+                                    <Grid>
+                                        <!--  Keeps the floating body opaque in themes where the ribbon background is translucent.  -->
+                                        <Border
+                                            Margin="{TemplateBinding BodyMargin}"
+                                            Background="{DynamicResource {x:Static themes:MosaicTheme.RibbonPopupBackgroundBrush}}"
+                                            CornerRadius="{TemplateBinding BodyCornerRadius}" />
+                                        <Decorator x:Name="PART_MinimizedPopupHost" />
+                                    </Grid>
                                 </AdornerDecorator>
                             </Popup>
                         </Grid>

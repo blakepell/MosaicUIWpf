@@ -5,7 +5,7 @@
     xmlns:themes="clr-namespace:Mosaic.UI.Wpf.Themes">
 
     <Style TargetType="{x:Type local:ModalDialog}">
-        <Setter Property="Background" Value="{DynamicResource {x:Static themes:MosaicTheme.ControlBackgroundBrush}}" />
+        <Setter Property="Background" Value="{DynamicResource {x:Static themes:MosaicTheme.PopupControlBackgroundBrush}}" />
         <Setter Property="Foreground" Value="{DynamicResource {x:Static themes:MosaicTheme.ControlTextForegroundBrush}}" />
         <Setter Property="BorderBrush" Value="{DynamicResource {x:Static themes:MosaicTheme.ControlBorderBrush}}" />
         <Setter Property="BorderThickness" Value="1" />

@@ -34,6 +34,7 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="190" />
@@ -56,6 +57,7 @@
                             <ComboBoxItem Content="Dark" Tag="Dark" />
                             <ComboBoxItem Content="Black" Tag="Black" />
                             <ComboBoxItem Content="Blackest" Tag="Blackest" />
+                            <ComboBoxItem Content="Acrylic" Tag="Acrylic" />
                             <ComboBoxItem Content="Blue" Tag="Blue" />
                             <ComboBoxItem Content="High Contrast" Tag="HighContrast" />
                         </ComboBox>
@@ -103,8 +105,35 @@
                             Content="Use rounded buttons"
                             ToolTip="Native WPF buttons use this setting when native styles are enabled." />
 
-                        <Border
+                        <TextBlock
                             Grid.Row="4"
+                            Grid.Column="0"
+                            Margin="0,8,0,0"
+                            VerticalAlignment="Center"
+                            Text="Acrylic Backdrop"
+                            Visibility="{Binding Visibility, ElementName=AcrylicOptions}" />
+                        <WrapPanel
+                            x:Name="AcrylicOptions"
+                            Grid.Row="4"
+                            Grid.Column="1"
+                            Margin="0,8,0,0">
+                            <ComboBox
+                                x:Name="AcrylicSourceSelector"
+                                Width="220"
+                                Margin="0,0,8,0"
+                                SelectionChanged="AcrylicSourceSelector_OnSelectionChanged">
+                                <ComboBoxItem Content="Desktop wallpaper" Tag="{x:Static mosaic:AcrylicBackdropSource.DesktopWallpaper}" />
+                                <ComboBoxItem Content="Windows accent color" Tag="{x:Static mosaic:AcrylicBackdropSource.SystemAccent}" />
+                                <ComboBoxItem x:Name="AcrylicImageItem" Content="Image" Visibility="Collapsed" />
+                            </ComboBox>
+                            <Button
+                                Padding="12,3"
+                                Click="ChooseAcrylicImage_OnClick"
+                                Content="Choose Image..." />
+                        </WrapPanel>
+
+                        <Border
+                            Grid.Row="5"
                             Grid.Column="0"
                             Grid.ColumnSpan="2"
                             Margin="0,10,0,0"

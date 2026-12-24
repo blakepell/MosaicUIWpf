@@ -160,7 +160,7 @@
         bold the parameter being typed.
     -->
     <Style x:Key="ScriptSignaturePopupStyle" TargetType="{x:Type Border}">
-        <Setter Property="Background" Value="{DynamicResource {x:Static themes:MosaicTheme.ControlTextBackgroundBrush}}" />
+        <Setter Property="Background" Value="{DynamicResource {x:Static themes:MosaicTheme.PopupTextBackgroundBrush}}" />
         <Setter Property="BorderBrush" Value="{DynamicResource {x:Static themes:MosaicTheme.ControlBorderBrush}}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="8,4" />
@@ -200,7 +200,7 @@
 
     <!--  Implicit styles do not cascade, so extend the shared completion tool tip rather than replace it.  -->
     <Style BasedOn="{StaticResource {x:Type ToolTip}}" TargetType="{x:Type ToolTip}">
-        <Setter Property="Background" Value="{DynamicResource {x:Static themes:MosaicTheme.ControlTextBackgroundBrush}}" />
+        <Setter Property="Background" Value="{DynamicResource {x:Static themes:MosaicTheme.PopupTextBackgroundBrush}}" />
         <Setter Property="MaxWidth" Value="500" />
         <Setter Property="ContentTemplate" Value="{StaticResource ScriptCompletionDescriptionTemplate}" />
     </Style>

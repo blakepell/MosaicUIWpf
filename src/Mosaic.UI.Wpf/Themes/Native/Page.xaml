@@ -4,7 +4,7 @@
     xmlns:themes="clr-namespace:Mosaic.UI.Wpf.Themes">
 
     <Style x:Key="{x:Type Page}" TargetType="{x:Type Page}">
-        <Setter Property="Background" Value="{DynamicResource {x:Static themes:MosaicTheme.WindowBackgroundBrush}}" />
+        <Setter Property="Background" Value="{DynamicResource {x:Static themes:MosaicTheme.SurfaceBackgroundBrush}}" />
         <Setter Property="Foreground" Value="{DynamicResource {x:Static themes:MosaicTheme.WindowForegroundBrush}}" />
         <Setter Property="FontFamily" Value="{DynamicResource {x:Static themes:MosaicTheme.FontFamily}}" />
         <Setter Property="FontSize" Value="{DynamicResource {x:Static themes:MosaicTheme.FontSizeNormal}}" />

@@ -245,7 +245,7 @@
                         MinWidth="250"
                         MaxWidth="500"
                         Padding="6"
-                        Background="{DynamicResource {x:Static themes:MosaicTheme.WindowBackgroundBrush}}"
+                        Background="{DynamicResource {x:Static themes:MosaicTheme.PopupBackgroundBrush}}"
                         BorderBrush="{DynamicResource {x:Static themes:MosaicTheme.ControlBorderBrush}}"
                         BorderThickness="1">
                         <!--  Reuse your existing editor control for the observable collection  -->
@@ -334,7 +334,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type local:PropertyGrid}">
                     <Border
-                        Background="{DynamicResource {x:Static themes:MosaicTheme.WindowBackgroundBrush}}"
+                        Background="{DynamicResource {x:Static themes:MosaicTheme.SurfaceBackgroundBrush}}"
                         BorderBrush="{DynamicResource {x:Static themes:MosaicTheme.ControlBorderBrush}}"
                         BorderThickness="{TemplateBinding BorderThickness}"
                         SnapsToDevicePixels="True"
@@ -417,7 +417,7 @@
                                                         Focusable="True">
                                                         <Border.Style>
                                                             <Style TargetType="Border">
-                                                                <Setter Property="Background" Value="{DynamicResource {x:Static themes:MosaicTheme.WindowBackgroundBrush}}" />
+                                                                <Setter Property="Background" Value="{DynamicResource {x:Static themes:MosaicTheme.SurfaceBackgroundBrush}}" />
                                                                 <Style.Triggers>
                                                                     <DataTrigger Binding="{Binding IsSelected}" Value="True">
                                                                         <Setter Property="Background" Value="{DynamicResource {x:Static themes:MosaicTheme.SelectionBackgroundBrush}}" />

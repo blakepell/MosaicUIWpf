@@ -13,10 +13,12 @@
     <convert:CornerRadiusToSurroundConverter x:Key="CornerRadiusToSurroundConverter" />
     <system:Double x:Key="RepeatButtonSize">6</system:Double>
     <Style x:Key="SliderThumbStyle" TargetType="{x:Type Thumb}">
+        <!--  The Tag is null unless the theme defines a solid thumb brush.  -->
+        <Setter Property="Tag" Value="{DynamicResource Slider.Thumb.Fill}" />
         <Setter Property="Width" Value="12" />
         <Setter Property="Height" Value="12" />
-        <Setter Property="Background" Value="{DynamicResource {x:Static themes:MosaicTheme.ControlBackgroundBrush}}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource {x:Static themes:MosaicTheme.AccentBrush}}" />
+        <Setter Property="Background" Value="{Binding Tag, RelativeSource={RelativeSource Self}}" />
+        <Setter Property="BorderBrush" Value="{Binding Tag, RelativeSource={RelativeSource Self}}" />
         <Setter Property="BorderThickness" Value="1.5" />
         <Setter Property="HorizontalAlignment" Value="Center" />
         <Setter Property="VerticalAlignment" Value="Center" />
@@ -70,6 +72,12 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+        <Style.Triggers>
+            <Trigger Property="Tag" Value="{x:Null}">
+                <Setter Property="Background" Value="{DynamicResource {x:Static themes:MosaicTheme.ControlBackgroundBrush}}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource {x:Static themes:MosaicTheme.AccentBrush}}" />
+            </Trigger>
+        </Style.Triggers>
     </Style>
 
     <Style x:Key="SliderRepeatButtonStyle" TargetType="{x:Type controls:SliderRepeatButton}">

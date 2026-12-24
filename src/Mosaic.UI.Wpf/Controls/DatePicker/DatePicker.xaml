@@ -42,48 +42,53 @@
                                 AllowsTransparency="True"
                                 StaysOpen="False"
                                 VerticalOffset="2">
+                                <!--  The outer background keeps the popup opaque in themes where the control background is translucent.  -->
                                 <Border
                                     x:Name="PopupBorder"
-                                    Padding="10"
-                                    Background="{TemplateBinding Background}"
+                                    Background="{DynamicResource {x:Static themes:MosaicTheme.PopupTextBackgroundBrush}}"
                                     BorderBrush="{DynamicResource {x:Static themes:MosaicTheme.ControlBorderBrush}}"
                                     BorderThickness="0"
                                     CornerRadius="4">
-                                    <Grid>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition />
-                                            <RowDefinition />
-                                            <RowDefinition />
-                                        </Grid.RowDefinitions>
+                                    <Border
+                                        Padding="10"
+                                        Background="{TemplateBinding Background}"
+                                        CornerRadius="4">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition />
+                                                <RowDefinition />
+                                                <RowDefinition />
+                                            </Grid.RowDefinitions>
 
-                                        <Grid Grid.Row="0">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition />
-                                                <ColumnDefinition />
-                                                <ColumnDefinition />
-                                            </Grid.ColumnDefinitions>
+                                            <Grid Grid.Row="0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition />
+                                                    <ColumnDefinition />
+                                                    <ColumnDefinition />
+                                                </Grid.ColumnDefinitions>
 
-                                            <controls:ChevronButton
-                                                x:Name="PART_Left"
-                                                Grid.Column="0"
-                                                Tag="Left" />
-                                            <TextBlock Grid.Column="1" Style="{StaticResource MonthStyle}" />
-                                            <controls:ChevronButton
-                                                x:Name="PART_Right"
-                                                Grid.Column="2"
-                                                Tag="Right" />
+                                                <controls:ChevronButton
+                                                    x:Name="PART_Left"
+                                                    Grid.Column="0"
+                                                    Tag="Left" />
+                                                <TextBlock Grid.Column="1" Style="{StaticResource MonthStyle}" />
+                                                <controls:ChevronButton
+                                                    x:Name="PART_Right"
+                                                    Grid.Column="2"
+                                                    Tag="Right" />
+                                            </Grid>
+                                            <UniformGrid Grid.Row="1" Columns="7">
+                                                <controls:DayOfWeek Grid.Column="0" Content="Su" />
+                                                <controls:DayOfWeek Grid.Column="1" Content="Mo" />
+                                                <controls:DayOfWeek Grid.Column="2" Content="Tu" />
+                                                <controls:DayOfWeek Grid.Column="3" Content="We" />
+                                                <controls:DayOfWeek Grid.Column="4" Content="Th" />
+                                                <controls:DayOfWeek Grid.Column="5" Content="Fr" />
+                                                <controls:DayOfWeek Grid.Column="6" Content="Sa" />
+                                            </UniformGrid>
+                                            <controls:CalendarBox x:Name="PART_ListBox" Grid.Row="2" />
                                         </Grid>
-                                        <UniformGrid Grid.Row="1" Columns="7">
-                                            <controls:DayOfWeek Grid.Column="0" Content="Su" />
-                                            <controls:DayOfWeek Grid.Column="1" Content="Mo" />
-                                            <controls:DayOfWeek Grid.Column="2" Content="Tu" />
-                                            <controls:DayOfWeek Grid.Column="3" Content="We" />
-                                            <controls:DayOfWeek Grid.Column="4" Content="Th" />
-                                            <controls:DayOfWeek Grid.Column="5" Content="Fr" />
-                                            <controls:DayOfWeek Grid.Column="6" Content="Sa" />
-                                        </UniformGrid>
-                                        <controls:CalendarBox x:Name="PART_ListBox" Grid.Row="2" />
-                                    </Grid>
+                                    </Border>
                                 </Border>
                             </Popup>
                         </Grid>

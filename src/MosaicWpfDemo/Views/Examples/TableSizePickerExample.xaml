@@ -94,6 +94,7 @@
                 <mosaic:TableSizePicker
                     x:Name="PopupPicker"
                     Margin="0,2,0,0"
+                    Background="{DynamicResource {x:Static themes:MosaicTheme.PopupControlBackgroundBrush}}"
                     RequestClose="PopupPicker_OnRequestClose"
                     TableSizeSelected="PopupPicker_OnTableSizeSelected" />
             </Popup>

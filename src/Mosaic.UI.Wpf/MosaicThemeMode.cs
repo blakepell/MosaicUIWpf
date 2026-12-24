@@ -28,6 +28,10 @@
         /// <summary>
         /// Uses near-black surfaces and higher-contrast borders for rounded buttons.
         /// </summary>
-        Blackest
+        Blackest,
+        /// <summary>
+        /// Uses dark, translucent surfaces over a blurred image. The image does not follow what is behind the window.
+        /// </summary>
+        Acrylic
     }
 }

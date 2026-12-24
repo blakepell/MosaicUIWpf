@@ -25,11 +25,17 @@
     <Color x:Key="{x:Static reskeys:ResourceKeys.ControlAccentColorKey}">#FF0078D4</Color>
     <SolidColorBrush x:Key="{x:Static reskeys:ResourceKeys.ControlAccentBrushKey}" Color="{DynamicResource {x:Static themes:MosaicTheme.AccentColor}}" />
 
-    <SolidColorBrush x:Key="{x:Static reskeys:ResourceKeys.Background}" Color="{DynamicResource {x:Static themes:MosaicTheme.WindowBackgroundColor}}" />
+    <SolidColorBrush
+        x:Key="{x:Static reskeys:ResourceKeys.Background}"
+        Opacity="{DynamicResource {x:Static themes:MosaicTheme.SurfaceOpacity}}"
+        Color="{DynamicResource {x:Static themes:MosaicTheme.WindowBackgroundColor}}" />
     <SolidColorBrush x:Key="{x:Static reskeys:ResourceKeys.PanelBorderBrush}" Color="{DynamicResource {x:Static themes:MosaicTheme.ControlBorderColor}}" />
     <SolidColorBrush x:Key="{x:Static reskeys:ResourceKeys.TabBackground}" Color="{DynamicResource {x:Static themes:MosaicTheme.DocumentTabStripBackgroundColor}}" />
 
-    <SolidColorBrush x:Key="{x:Static reskeys:ResourceKeys.AutoHideTabDefaultBackground}" Color="{DynamicResource {x:Static themes:MosaicTheme.WindowBackgroundColor}}" />
+    <SolidColorBrush
+        x:Key="{x:Static reskeys:ResourceKeys.AutoHideTabDefaultBackground}"
+        Opacity="{DynamicResource {x:Static themes:MosaicTheme.SurfaceOpacity}}"
+        Color="{DynamicResource {x:Static themes:MosaicTheme.WindowBackgroundColor}}" />
     <SolidColorBrush x:Key="{x:Static reskeys:ResourceKeys.AutoHideTabDefaultBorder}" Color="{DynamicResource {x:Static themes:MosaicTheme.ControlBorderColor}}" />
     <SolidColorBrush x:Key="{x:Static reskeys:ResourceKeys.AutoHideTabDefaultText}" Color="{DynamicResource {x:Static themes:MosaicTheme.ControlTextForegroundColor}}" />
     <SolidColorBrush x:Key="{x:Static reskeys:ResourceKeys.AutoHideTabHoveredBackground}" Color="{DynamicResource {x:Static themes:MosaicTheme.ControlHoverBackgroundColor}}" />

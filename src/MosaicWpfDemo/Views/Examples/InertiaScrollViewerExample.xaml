@@ -76,7 +76,7 @@
                             <DataTemplate>
                                 <Border
                                     Margin="0,5"
-                                    Background="{DynamicResource {x:Static themes:MosaicTheme.WindowBackgroundBrush}}"
+                                    Background="{DynamicResource {x:Static themes:MosaicTheme.SurfaceBackgroundBrush}}"
                                     BorderBrush="{DynamicResource {x:Static themes:MosaicTheme.ControlBorderBrush}}"
                                     BorderThickness="1"
                                     CornerRadius="5"

@@ -76,7 +76,7 @@
                 <Border
                     Width="{Binding ElementName=PART_MainBorder, Path=ActualWidth}"
                     MaxHeight="300"
-                    Background="{DynamicResource {x:Static theme:MosaicTheme.ControlBackgroundBrush}}"
+                    Background="{DynamicResource {x:Static theme:MosaicTheme.PopupControlBackgroundBrush}}"
                     BorderBrush="{DynamicResource {x:Static theme:MosaicTheme.AccentBorderBrush}}"
                     BorderThickness="1"
                     CornerRadius="2">

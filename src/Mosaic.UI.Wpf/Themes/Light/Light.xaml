@@ -91,6 +91,13 @@
     <Color x:Key="{x:Static themes:MosaicTheme.ControlTextBackgroundColor}">#FFFFFFFF</Color>
     <SolidColorBrush x:Key="{x:Static themes:MosaicTheme.ControlTextBackgroundBrush}" Color="{DynamicResource {x:Static themes:MosaicTheme.ControlTextBackgroundColor}}" />
 
+    <!--  Surfaces that sit inside a window, and surfaces that float over other content. Translucent themes separate these from the window and control brushes.  -->
+    <sys:Double x:Key="{x:Static themes:MosaicTheme.SurfaceOpacity}">1</sys:Double>
+    <SolidColorBrush x:Key="{x:Static themes:MosaicTheme.SurfaceBackgroundBrush}" Color="{DynamicResource {x:Static themes:MosaicTheme.WindowBackgroundColor}}" />
+    <SolidColorBrush x:Key="{x:Static themes:MosaicTheme.PopupBackgroundBrush}" Color="{DynamicResource {x:Static themes:MosaicTheme.WindowBackgroundColor}}" />
+    <SolidColorBrush x:Key="{x:Static themes:MosaicTheme.PopupControlBackgroundBrush}" Color="{DynamicResource {x:Static themes:MosaicTheme.ControlBackgroundColor}}" />
+    <SolidColorBrush x:Key="{x:Static themes:MosaicTheme.PopupTextBackgroundBrush}" Color="{DynamicResource {x:Static themes:MosaicTheme.ControlTextBackgroundColor}}" />
+
     <!--  ListViewItem alternating rows  -->
     <Color x:Key="{x:Static themes:MosaicTheme.ListViewItemBackgroundColor}">#FFFFFFFF</Color>
     <SolidColorBrush x:Key="{x:Static themes:MosaicTheme.ListViewItemBackgroundBrush}" Color="{DynamicResource {x:Static themes:MosaicTheme.ListViewItemBackgroundColor}}" />

@@ -197,7 +197,8 @@ namespace Mosaic.UI.Wpf.Controls
 
             double amount = Math.Clamp(strength, 0, 1);
 
-            return Color.FromRgb(
+            return Color.FromArgb(
+                baseColor.A,
                 (byte)Math.Round(baseColor.R + ((relit.R - baseColor.R) * amount)),
                 (byte)Math.Round(baseColor.G + ((relit.G - baseColor.G) * amount)),
                 (byte)Math.Round(baseColor.B + ((relit.B - baseColor.B) * amount)));

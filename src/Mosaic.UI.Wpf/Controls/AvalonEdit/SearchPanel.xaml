@@ -25,7 +25,7 @@
                         Margin="0,0,5,0"
                         HorizontalAlignment="Right"
                         VerticalAlignment="Top"
-                        Background="{DynamicResource {x:Static themes:MosaicTheme.ControlBackgroundBrush}}"
+                        Background="{DynamicResource {x:Static themes:MosaicTheme.PopupControlBackgroundBrush}}"
                         BorderBrush="{DynamicResource {x:Static themes:MosaicTheme.ControlTextBackgroundBrush}}"
                         BorderThickness="1,1,1,1"
                         Cursor="Arrow"

@@ -24,7 +24,7 @@
     <!--  Transparent margin leaves room for the soft drop shadow around the rounded dialog.  -->
     <controls:ClipBorder
         Margin="12"
-        Background="{DynamicResource {x:Static themes:MosaicTheme.MessageBoxFooterBackgroundBrush}}"
+        Background="{DynamicResource {x:Static themes:MosaicTheme.PopupControlBackgroundBrush}}"
         BorderBrush="{DynamicResource {x:Static themes:MosaicTheme.ControlBorderBrush}}"
         BorderThickness="1"
         CornerRadius="6"

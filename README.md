@@ -53,11 +53,22 @@ Or search for **MosaicUIWpf** in the Visual Studio NuGet Package Manager.
 </wpf:MosaicApp>
 ```
 
-Set `Theme` to `"Light"`, `"Dark"`, `"Black"`, `"Blackest"`, `"Blue"`, or `"HighContrast"`. Set `Native="True"` to restyle built-in WPF controls. Set `SystemColors="True"` to integrate with the OS accent color.
+Set `Theme` to `"Light"`, `"Dark"`, `"Black"`, `"Blackest"`, `"Acrylic"`, `"Blue"`, or `"HighContrast"`. Set `Native="True"` to restyle built-in WPF controls. Set `SystemColors="True"` to integrate with the OS accent color.
 
 Set `UseRoundedButtons="True"` on the application’s `ThemeManager` for subtly rounded buttons with a 3-DIP corner radius, a 1-DIP border, and gentle gradients on standard button surfaces. The option covers native buttons styled by Mosaic, Mosaic split buttons, and the shape of accent buttons. High Contrast keeps its existing palette. The default is `False`, and setting the property at runtime updates existing buttons.
 
 Dark and Black share the rounded button fills and borders. Blackest uses darker resting and disabled fills and brighter hover and pressed borders. The demo’s **Theme Settings** page lets you compare the palettes with the rounded button setting on or off.
+
+#### Acrylic
+
+`Theme="Acrylic"` puts dark, translucent controls over a blurred image. The image is a fixed material, so it does not change when the window moves. By default it comes from the desktop wallpaper, and accent colors are chosen from it. To use your own image or the Windows accent color instead:
+
+```xml
+<mosaic:ThemeManager Native="True" SystemColors="True" Theme="Acrylic" AcrylicImage="/Assets/backdrop.jpg" />
+<mosaic:ThemeManager Native="True" SystemColors="True" Theme="Acrylic" AcrylicSource="SystemAccent" />
+```
+
+Use `MosaicTheme.WindowBackgroundBrush` only for the window itself, because in this theme it paints the image. Use `SurfaceBackgroundBrush` for panels inside a window, and the opaque `PopupBackgroundBrush`, `PopupControlBackgroundBrush`, and `PopupTextBackgroundBrush` for anything that floats over other content. In the other themes these match the existing window and control colors. Call `ThemeManager.RefreshAcrylic()` to pick up a wallpaper that changed while your app was running.
 
 **2. Update `MainWindow.xaml`** to apply the window chrome behavior and Mosaic theme brushes:
 

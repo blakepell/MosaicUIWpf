@@ -94,7 +94,7 @@
                                 StaysOpen="False">
                                 <Border
                                     Margin="0,4,8,8"
-                                    Background="{DynamicResource {x:Static themes:MosaicTheme.ControlBackgroundBrush}}"
+                                    Background="{DynamicResource {x:Static themes:MosaicTheme.PopupControlBackgroundBrush}}"
                                     BorderBrush="{DynamicResource {x:Static themes:MosaicTheme.AccentBorderBrush}}"
                                     BorderThickness="1"
                                     CornerRadius="4">

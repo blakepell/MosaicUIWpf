@@ -17,7 +17,18 @@
         <converters:BoolToVisibilityConverter x:Key="BoolToVisibility" />
     </UserControl.Resources>
 
-    <Grid Background="{DynamicResource {x:Static themes:MosaicTheme.WindowBackgroundBrush}}" SizeChanged="OnTitleLayoutSizeChanged">
+    <Grid SizeChanged="OnTitleLayoutSizeChanged" Tag="{DynamicResource {x:Static themes:MosaicTheme.WindowTitleBarBackgroundBrush}}">
+        <Grid.Style>
+            <!--  The Tag is null unless the theme defines a title bar brush.  -->
+            <Style TargetType="{x:Type Grid}">
+                <Setter Property="Background" Value="{Binding Tag, RelativeSource={RelativeSource Self}}" />
+                <Style.Triggers>
+                    <Trigger Property="Tag" Value="{x:Null}">
+                        <Setter Property="Background" Value="{DynamicResource {x:Static themes:MosaicTheme.WindowBackgroundBrush}}" />
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+        </Grid.Style>
         <DockPanel LastChildFill="True">
 
             <!--  System Buttons (Right)  -->

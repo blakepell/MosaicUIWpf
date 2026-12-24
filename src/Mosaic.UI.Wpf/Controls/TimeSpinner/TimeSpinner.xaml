@@ -263,7 +263,7 @@
                                 <Border
                                     MinWidth="{Binding ActualWidth, ElementName=PART_Root}"
                                     Margin="8"
-                                    Background="{DynamicResource {x:Static themes:MosaicTheme.ControlBackgroundBrush}}"
+                                    Background="{DynamicResource {x:Static themes:MosaicTheme.PopupControlBackgroundBrush}}"
                                     BorderBrush="{DynamicResource {x:Static themes:MosaicTheme.ControlBorderBrush}}"
                                     BorderThickness="1"
                                     CornerRadius="4"

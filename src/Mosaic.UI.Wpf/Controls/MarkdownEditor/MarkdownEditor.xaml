@@ -382,6 +382,7 @@
             <controls:TableSizePicker
                 x:Name="TableSizePickerControl"
                 Margin="0,2,0,0"
+                Background="{DynamicResource {x:Static themes:MosaicTheme.PopupControlBackgroundBrush}}"
                 ColumnCount="10"
                 MouseEnter="InsertTableHoverTarget_MouseEnter"
                 MouseLeave="InsertTableHoverTarget_MouseLeave"

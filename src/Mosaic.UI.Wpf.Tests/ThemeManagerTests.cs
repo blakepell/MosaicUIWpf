@@ -13,6 +13,7 @@ using System.Runtime.ExceptionServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using Xunit;
 
 namespace Mosaic.UI.Wpf.Tests
@@ -194,6 +195,155 @@ namespace Mosaic.UI.Wpf.Tests
             });
         }
 
+        private static BitmapSource CreateImage(Color color)
+        {
+            var pixels = Enumerable.Range(0, 32 * 16).SelectMany(_ => new[] { color.B, color.G, color.R, (byte)255 }).ToArray();
+            var image = BitmapSource.Create(32, 16, 96, 96, PixelFormats.Bgra32, null, pixels, 32 * 4);
+            image.Freeze();
+            return image;
+        }
+
+        private static byte[] GetPixels(object brush)
+        {
+            var image = Assert.IsAssignableFrom<BitmapSource>(Assert.IsType<ImageBrush>(brush).ImageSource);
+            var pixels = new byte[image.PixelWidth * image.PixelHeight * 4];
+            image.CopyPixels(pixels, image.PixelWidth * 4, 0);
+            return pixels;
+        }
+
+        [Theory]
+        [InlineData("#FFFFFF")]
+        [InlineData("#FFE000")]
+        [InlineData("#2060FF")]
+        [InlineData("#000000")]
+        public void Acrylic_Stays_Dark_Enough_For_White_Text_Over_Any_Image(string color)
+        {
+            RunSta(() =>
+            {
+                var manager = CreateManager(MosaicThemeMode.Light);
+                manager.AcrylicImage = CreateImage((Color)ColorConverter.ConvertFromString(color));
+                manager.Theme = MosaicThemeMode.Acrylic;
+
+                foreach (var key in new[] { MosaicTheme.WindowBackgroundBrush, MosaicTheme.PopupBackgroundBrush, MosaicTheme.PopupControlBackgroundBrush, MosaicTheme.PopupTextBackgroundBrush })
+                {
+                    var pixels = GetPixels(manager[key]);
+                    for (int i = 0; i < pixels.Length; i += 4 * 97)
+                    {
+                        AssertReadable(Color.FromRgb(pixels[i + 2], pixels[i + 1], pixels[i]));
+                    }
+                }
+
+                AssertReadable((Color)manager[MosaicTheme.AccentColor]);
+                AssertReadable((Color)manager[MosaicTheme.SelectionBackgroundColor]);
+
+                static void AssertReadable(Color background) =>
+                    Assert.True(1.05 / (AcrylicBackdrop.RelativeLuminance(background) + 0.05) >= 4.5, background.ToString());
+            });
+        }
+
+        [Fact]
+        public void Acrylic_Follows_Its_Image_And_Leaves_Nothing_Behind()
+        {
+            RunSta(() =>
+            {
+                var manager = CreateManager(MosaicThemeMode.Dark);
+                var darkAccent = manager[MosaicTheme.AccentColor];
+                manager.AcrylicImage = CreateImage(Colors.Red);
+                Assert.IsType<SolidColorBrush>(manager[MosaicTheme.WindowBackgroundBrush]);
+
+                manager.Theme = MosaicThemeMode.Acrylic;
+                var red = (Color)manager[MosaicTheme.AccentColor];
+                Assert.True(red.R > red.B);
+
+                manager.AcrylicImage = CreateImage(Colors.Blue);
+                var blue = (Color)manager[MosaicTheme.AccentColor];
+                Assert.True(blue.B > blue.R);
+
+                // Neither source depends on a readable wallpaper.
+                manager.AcrylicImage = null;
+                Assert.IsType<ImageBrush>(manager[MosaicTheme.WindowBackgroundBrush]);
+                manager.AcrylicSource = AcrylicBackdropSource.SystemAccent;
+                Assert.IsType<ImageBrush>(manager[MosaicTheme.WindowBackgroundBrush]);
+
+                manager.Theme = MosaicThemeMode.Dark;
+                Assert.IsType<SolidColorBrush>(manager[MosaicTheme.WindowBackgroundBrush]);
+                Assert.Equal(darkAccent, manager[MosaicTheme.AccentColor]);
+                Assert.False(manager.Contains(MosaicTheme.WindowTitleBarBackgroundBrush));
+            });
+        }
+
+        [Fact]
+        public void Acrylic_Controls_Are_Translucent_And_Popups_Are_Opaque()
+        {
+            RunSta(() =>
+            {
+                var manager = CreateManager(MosaicThemeMode.Acrylic);
+
+                foreach (var key in new object[] { MosaicTheme.ControlBackgroundBrush, MosaicTheme.ControlTextBackgroundBrush, SystemColors.WindowBrushKey, "Button.Static.Background" })
+                {
+                    var host = new Border();
+                    host.Resources.MergedDictionaries.Add(manager);
+                    host.SetResourceReference(Border.BackgroundProperty, key);
+                    Assert.InRange(Assert.IsType<SolidColorBrush>(host.Background).Color.A, (byte)1, (byte)200);
+                    host.Resources.MergedDictionaries.Clear();
+                }
+
+                foreach (var key in new object[] { "Menu.Popup.Background", "ToolBarSubMenuBackground", MosaicTheme.RibbonPopupBackgroundBrush })
+                {
+                    Assert.Same(manager[MosaicTheme.PopupBackgroundBrush], manager[key]);
+                }
+            });
+        }
+
+        [Theory]
+        [InlineData(MosaicThemeMode.Light)]
+        [InlineData(MosaicThemeMode.Dark)]
+        [InlineData(MosaicThemeMode.Blue)]
+        [InlineData(MosaicThemeMode.HighContrast)]
+        [InlineData(MosaicThemeMode.Black)]
+        [InlineData(MosaicThemeMode.Blackest)]
+        public void Surface_And_Popup_Brushes_Match_The_Original_Brushes_In_Opaque_Themes(MosaicThemeMode theme)
+        {
+            RunSta(() =>
+            {
+                var host = new Border();
+                host.Resources.MergedDictionaries.Add(CreateManager(theme));
+
+                Assert.Equal(Resolve(MosaicTheme.WindowBackgroundBrush), Resolve(MosaicTheme.SurfaceBackgroundBrush));
+                Assert.Equal(Resolve(MosaicTheme.WindowBackgroundBrush), Resolve(MosaicTheme.PopupBackgroundBrush));
+                Assert.Equal(Resolve(MosaicTheme.ControlBackgroundBrush), Resolve(MosaicTheme.PopupControlBackgroundBrush));
+                Assert.Equal(Resolve(MosaicTheme.ControlTextBackgroundBrush), Resolve(MosaicTheme.PopupTextBackgroundBrush));
+                Assert.Equal(1.0, host.FindResource(MosaicTheme.SurfaceOpacity));
+
+                Color Resolve(object key)
+                {
+                    host.SetResourceReference(Border.BackgroundProperty, key);
+                    return Assert.IsType<SolidColorBrush>(host.Background).Color;
+                }
+            });
+        }
+
+        [Fact]
+        public void Title_Bar_Uses_The_Window_Brush_Unless_The_Theme_Defines_Its_Own()
+        {
+            RunSta(() =>
+            {
+                var manager = CreateManager(MosaicThemeMode.Dark);
+                var titleBar = new Controls.WindowTitleBar();
+                titleBar.Resources.MergedDictionaries.Add(manager);
+                var grid = Assert.IsType<Grid>(titleBar.Content);
+
+                titleBar.Resources[MosaicTheme.WindowBackgroundBrush] = Brushes.Green;
+                Assert.Equal(Colors.Green, Assert.IsType<SolidColorBrush>(grid.Background).Color);
+
+                manager.Theme = MosaicThemeMode.Acrylic;
+                Assert.Equal(Color.FromArgb(0x1F, 0, 0, 0), Assert.IsType<SolidColorBrush>(grid.Background).Color);
+
+                manager.Theme = MosaicThemeMode.Dark;
+                Assert.Equal(Colors.Green, Assert.IsType<SolidColorBrush>(grid.Background).Color);
+            });
+        }
+
         [Fact]
         public void CycleTheme_Visits_Every_Theme()
         {
@@ -209,7 +359,7 @@ namespace Mosaic.UI.Wpf.Tests
                 }
 
                 Assert.Equal(
-                    new[] { MosaicThemeMode.Dark, MosaicThemeMode.Black, MosaicThemeMode.Blackest, MosaicThemeMode.Blue, MosaicThemeMode.HighContrast, MosaicThemeMode.Light },
+                    new[] { MosaicThemeMode.Dark, MosaicThemeMode.Black, MosaicThemeMode.Blackest, MosaicThemeMode.Acrylic, MosaicThemeMode.Blue, MosaicThemeMode.HighContrast, MosaicThemeMode.Light },
                     visited);
             });
         }

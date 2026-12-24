@@ -10,6 +10,7 @@
 
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media.Imaging;
 using Argus.Memory;
 using Mosaic.UI.Wpf.Themes;
 using MosaicWpfDemo.Common;
@@ -56,6 +57,7 @@ namespace MosaicWpfDemo.Views
 
             manager.Theme = mode;
             PersistTheme(mode);
+            AcrylicOptions.Visibility = mode == MosaicMosaicThemeMode.Acrylic ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private void NativeStylesCheckBox_OnClick(object sender, RoutedEventArgs e)
@@ -98,6 +100,50 @@ namespace MosaicWpfDemo.Views
             }
         }
 
+        private void AcrylicSourceSelector_OnSelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!_syncingThemeControls && AcrylicSourceSelector.SelectedItem is ComboBoxItem { Tag: AcrylicBackdropSource source }
+                && AppServices.GetService<ThemeManager>() is { } manager)
+            {
+                manager.AcrylicSource = source;
+                manager.AcrylicImage = null;
+                SyncThemeEditorFromManager();
+            }
+        }
+
+        private void ChooseAcrylicImage_OnClick(object sender, RoutedEventArgs e)
+        {
+            var dialog = new Microsoft.Win32.OpenFileDialog
+            {
+                Title = "Choose a backdrop image",
+                Filter = "Images|*.jpg;*.jpeg;*.png;*.bmp;*.gif;*.tif;*.tiff|All files|*.*"
+            };
+
+            if (dialog.ShowDialog(Window.GetWindow(this)) != true || AppServices.GetService<ThemeManager>() is not { } manager)
+            {
+                return;
+            }
+
+            try
+            {
+                var image = new BitmapImage();
+                image.BeginInit();
+                image.CacheOption = BitmapCacheOption.OnLoad;
+                // The backdrop is heavily blurred, so a small decode is enough.
+                image.DecodePixelWidth = 480;
+                image.UriSource = new Uri(dialog.FileName);
+                image.EndInit();
+                image.Freeze();
+                manager.AcrylicImage = image;
+            }
+            catch (Exception ex) when (ex is NotSupportedException or System.IO.IOException or UnauthorizedAccessException or System.IO.FileFormatException)
+            {
+                MessageBox.Show($"The image could not be opened. {ex.Message}", "Acrylic Backdrop", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+
+            SyncThemeEditorFromManager();
+        }
+
         private void SyncThemeEditorFromManager()
         {
             var manager = AppServices.GetService<ThemeManager>();
@@ -111,6 +157,9 @@ namespace MosaicWpfDemo.Views
             NativeStylesCheckBox.IsChecked = manager.Native;
             SystemColorsCheckBox.IsChecked = manager.SystemColors;
             RoundedButtonsCheckBox.IsChecked = manager.UseRoundedButtons;
+            AcrylicOptions.Visibility = manager.Theme == MosaicMosaicThemeMode.Acrylic ? Visibility.Visible : Visibility.Collapsed;
+            AcrylicImageItem.Visibility = manager.AcrylicImage is null ? Visibility.Collapsed : Visibility.Visible;
+            AcrylicSourceSelector.SelectedIndex = manager.AcrylicImage is null ? (int)manager.AcrylicSource : 2;
 
             ComboBoxItem? selectedItem = null;
 

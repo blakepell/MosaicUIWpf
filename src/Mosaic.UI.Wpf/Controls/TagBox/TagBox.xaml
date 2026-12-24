@@ -108,7 +108,7 @@
                             <Border
                                 MinWidth="{Binding ActualWidth, ElementName=PART_Border}"
                                 Padding="2"
-                                Background="{DynamicResource {x:Static themes:MosaicTheme.ControlTextBackgroundBrush}}"
+                                Background="{DynamicResource {x:Static themes:MosaicTheme.PopupTextBackgroundBrush}}"
                                 BorderBrush="{DynamicResource {x:Static themes:MosaicTheme.ControlBorderBrush}}"
                                 BorderThickness="1"
                                 SnapsToDevicePixels="True">

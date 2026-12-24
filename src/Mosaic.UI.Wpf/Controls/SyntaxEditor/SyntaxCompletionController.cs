@@ -305,12 +305,12 @@ namespace Mosaic.UI.Wpf.Controls
                 // Fall through to the direct property assignments below.
             }
 
-            window.SetResourceReference(Control.BackgroundProperty, MosaicTheme.ControlTextBackgroundBrush);
+            window.SetResourceReference(Control.BackgroundProperty, MosaicTheme.PopupTextBackgroundBrush);
             window.SetResourceReference(Control.ForegroundProperty, MosaicTheme.ControlTextForegroundBrush);
             window.SetResourceReference(Control.BorderBrushProperty, MosaicTheme.ControlBorderBrush);
             window.BorderThickness = new Thickness(1);
 
-            window.CompletionList.SetResourceReference(Control.BackgroundProperty, MosaicTheme.ControlTextBackgroundBrush);
+            window.CompletionList.SetResourceReference(Control.BackgroundProperty, MosaicTheme.PopupTextBackgroundBrush);
             window.CompletionList.SetResourceReference(Control.ForegroundProperty, MosaicTheme.ControlTextForegroundBrush);
         }
 

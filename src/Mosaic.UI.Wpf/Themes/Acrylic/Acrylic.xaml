@@ -1,0 +1,236 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+    xmlns:themes="clr-namespace:Mosaic.UI.Wpf.Themes">
+
+    <!--
+        Acrylic theme: translucent surfaces over a blurred, darkened image.
+
+        This file holds the tints, which are the same for every image. AcrylicBackdrop creates the brushes
+        and accent colors that depend on the image, and ThemeManager merges them after this file. The opaque
+        window and popup colors below are what a consumer sees when only this file is loaded.
+    -->
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/Mosaic.UI.Wpf;component/Themes/Dark/Dark.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <!--  Inactive selection and placeholder text  -->
+    <Color x:Key="{x:Static themes:MosaicTheme.InactiveSelectionBackgroundColor}">#26FFFFFF</Color>
+    <Color x:Key="{x:Static themes:MosaicTheme.InactiveSelectionBorderColor}">#26FFFFFF</Color>
+    <Color x:Key="{x:Static themes:MosaicTheme.PlaceholderTextColor}">#A6FFFFFF</Color>
+
+    <!--  Window. These stay opaque because floating windows and gradients are built from them.  -->
+    <Color x:Key="{x:Static themes:MosaicTheme.WindowBackgroundColor}">#FF18181C</Color>
+    <Color x:Key="{x:Static themes:MosaicTheme.ControlBackgroundColor}">#FF202025</Color>
+    <Color x:Key="{x:Static themes:MosaicTheme.WindowForegroundColor}">#FFFFFFFF</Color>
+
+    <!--  Raised surfaces are light tints. Text inputs are dark insets, so the backdrop is quietest where people read and type.  -->
+    <Color x:Key="{x:Static themes:MosaicTheme.ControlBackgroundLightColor}">#1AFFFFFF</Color>
+    <Color x:Key="{x:Static themes:MosaicTheme.ControlForegroundColor}">#FFFFFFFF</Color>
+    <Color x:Key="{x:Static themes:MosaicTheme.MessageBoxHeaderBackgroundColor}">#00FFFFFF</Color>
+    <Color x:Key="{x:Static themes:MosaicTheme.MessageBoxFooterBackgroundColor}">#33000000</Color>
+    <Color x:Key="{x:Static themes:MosaicTheme.ControlBorderColor}">#29FFFFFF</Color>
+    <Color x:Key="{x:Static themes:MosaicTheme.ControlHoverBackgroundColor}">#21FFFFFF</Color>
+    <Color x:Key="{x:Static themes:MosaicTheme.ControlHoverBorderColor}">#59FFFFFF</Color>
+    <Color x:Key="{x:Static themes:MosaicTheme.ControlTextBackgroundColor}">#59000000</Color>
+    <Color x:Key="{x:Static themes:MosaicTheme.ListViewItemBackgroundColor}">#00FFFFFF</Color>
+    <Color x:Key="{x:Static themes:MosaicTheme.ListViewItemAlternateBackgroundColor}">#0FFFFFFF</Color>
+    <Color x:Key="{x:Static themes:MosaicTheme.ControlTextForegroundColor}">#FFFFFFFF</Color>
+    <Color x:Key="{x:Static themes:MosaicTheme.ControlTextSecondaryForegroundColor}">#BFFFFFFF</Color>
+    <Color x:Key="{x:Static themes:MosaicTheme.ControlDisabledBackgroundColor}">#0FFFFFFF</Color>
+    <Color x:Key="{x:Static themes:MosaicTheme.ControlDisabledForegroundColor}">#73FFFFFF</Color>
+    <Color x:Key="{x:Static themes:MosaicTheme.ControlDisabledBorderColor}">#17FFFFFF</Color>
+    <Color x:Key="{x:Static themes:MosaicTheme.ControlSeparatorColor}">#1FFFFFFF</Color>
+
+    <!--  Tabs and sidebar  -->
+    <Color x:Key="{x:Static themes:MosaicTheme.TabItemSelectedBackgroundColor}">#26FFFFFF</Color>
+    <Color x:Key="{x:Static themes:MosaicTheme.TabItemBackgroundColor}">#0AFFFFFF</Color>
+    <Color x:Key="{x:Static themes:MosaicTheme.TabItemBorderColor}">#24FFFFFF</Color>
+    <Color x:Key="{x:Static themes:MosaicTheme.TabItemForegroundColor}">#FFFFFFFF</Color>
+    <Color x:Key="{x:Static themes:MosaicTheme.DocumentTabStripBackgroundColor}">#33000000</Color>
+    <Color x:Key="{x:Static themes:MosaicTheme.DocumentTabBackgroundColor}">#0FFFFFFF</Color>
+    <Color x:Key="{x:Static themes:MosaicTheme.DocumentTabHoverBackgroundColor}">#21FFFFFF</Color>
+    <Color x:Key="{x:Static themes:MosaicTheme.DocumentTabSelectedBackgroundColor}">#2BFFFFFF</Color>
+    <Color x:Key="{x:Static themes:MosaicTheme.DocumentTabBorderColor}">#24FFFFFF</Color>
+    <Color x:Key="{x:Static themes:MosaicTheme.DocumentTabForegroundColor}">#FFFFFFFF</Color>
+    <Color x:Key="{x:Static themes:MosaicTheme.SidebarSelectedBackgroundColor}">#26FFFFFF</Color>
+
+    <!--  Ribbon  -->
+    <Color x:Key="{x:Static themes:MosaicTheme.RibbonTabStripBackgroundColor}">#00FFFFFF</Color>
+    <Color x:Key="{x:Static themes:MosaicTheme.RibbonBackgroundColor}">#14FFFFFF</Color>
+    <Color x:Key="{x:Static themes:MosaicTheme.RibbonBorderColor}">#1FFFFFFF</Color>
+    <Color x:Key="{x:Static themes:MosaicTheme.RibbonItemHoverBackgroundColor}">#21FFFFFF</Color>
+    <Color x:Key="{x:Static themes:MosaicTheme.RibbonItemPressedBackgroundColor}">#33FFFFFF</Color>
+    <Color x:Key="{x:Static themes:MosaicTheme.RibbonItemCheckedBackgroundColor}">#33FFFFFF</Color>
+    <Color x:Key="{x:Static themes:MosaicTheme.RibbonItemCheckedBorderColor}">#4DFFFFFF</Color>
+    <Color x:Key="{x:Static themes:MosaicTheme.RibbonPopupBorderColor}">#33FFFFFF</Color>
+    <Color x:Key="{x:Static themes:MosaicTheme.RibbonBackstageNavigationBackgroundColor}">#40000000</Color>
+    <Color x:Key="{x:Static themes:MosaicTheme.RibbonKeyTipBackgroundColor}">#FF2B2B31</Color>
+    <Color x:Key="{x:Static themes:MosaicTheme.RibbonKeyTipBorderColor}">#59FFFFFF</Color>
+
+    <!--  In-window surfaces. The control brush is translucent although its color token is opaque.  -->
+    <SolidColorBrush x:Key="{x:Static themes:MosaicTheme.ControlBackgroundBrush}" Color="#17FFFFFF" />
+    <SolidColorBrush x:Key="{x:Static themes:MosaicTheme.SurfaceBackgroundBrush}" Color="Transparent" />
+    <sys:Double x:Key="{x:Static themes:MosaicTheme.SurfaceOpacity}">0</sys:Double>
+    <SolidColorBrush x:Key="{x:Static themes:MosaicTheme.WindowTitleBarBackgroundBrush}" Color="#1F000000" />
+    <SolidColorBrush x:Key="{x:Static themes:MosaicTheme.WindowBorderBrush}" Color="#FF3A3A40" />
+
+    <!--  Floating surfaces are opaque so the content beneath them never shows through.  -->
+    <SolidColorBrush x:Key="{x:Static themes:MosaicTheme.PopupBackgroundBrush}" Color="{DynamicResource {x:Static themes:MosaicTheme.ControlBackgroundColor}}" />
+    <SolidColorBrush x:Key="{x:Static themes:MosaicTheme.PopupControlBackgroundBrush}" Color="{DynamicResource {x:Static themes:MosaicTheme.ControlBackgroundColor}}" />
+    <SolidColorBrush x:Key="{x:Static themes:MosaicTheme.PopupTextBackgroundBrush}" Color="{DynamicResource {x:Static themes:MosaicTheme.ControlBackgroundColor}}" />
+    <SolidColorBrush x:Key="{x:Static themes:MosaicTheme.RibbonPopupBackgroundBrush}" Color="{DynamicResource {x:Static themes:MosaicTheme.ControlBackgroundColor}}" />
+    <SolidColorBrush x:Key="{x:Static themes:MosaicTheme.RibbonBackstageContentBackgroundBrush}" Color="{DynamicResource {x:Static themes:MosaicTheme.ControlBackgroundColor}}" />
+
+    <!--  Button shape  -->
+    <Thickness x:Key="{x:Static themes:MosaicTheme.ButtonBorderThickness}">1</Thickness>
+    <CornerRadius x:Key="{x:Static themes:MosaicTheme.ButtonCornerRadius}">4</CornerRadius>
+
+    <!--  Button  -->
+    <SolidColorBrush x:Key="Button.Static.Background" Color="#1AFFFFFF" />
+    <SolidColorBrush x:Key="Button.Static.Border" Color="#1FFFFFFF" />
+    <SolidColorBrush x:Key="Button.MouseOver.Background" Color="#2EFFFFFF" />
+    <SolidColorBrush x:Key="Button.MouseOver.Border" Color="#40FFFFFF" />
+    <SolidColorBrush x:Key="Button.Pressed.Background" Color="#40FFFFFF" />
+    <SolidColorBrush x:Key="Button.Pressed.Border" Color="#4DFFFFFF" />
+    <SolidColorBrush x:Key="SplitButton.Open.Background" Color="#40FFFFFF" />
+    <SolidColorBrush x:Key="SplitButton.Open.Border" Color="#4DFFFFFF" />
+    <SolidColorBrush x:Key="Button.Disabled.Background" Color="#0DFFFFFF" />
+    <SolidColorBrush x:Key="Button.Disabled.Border" Color="#12FFFFFF" />
+    <SolidColorBrush x:Key="Button.Disabled.Foreground" Color="#73FFFFFF" />
+
+    <!--  ScrollBar  -->
+    <SolidColorBrush x:Key="ScrollBar.Static.Background" Color="#00FFFFFF" />
+    <SolidColorBrush x:Key="ScrollBar.Static.Border" Color="#00FFFFFF" />
+    <SolidColorBrush x:Key="ScrollBar.MouseOver.Background" Color="#00FFFFFF" />
+    <SolidColorBrush x:Key="ScrollBar.MouseOver.Border" Color="#00FFFFFF" />
+    <SolidColorBrush x:Key="ScrollBar.Pressed.Background" Color="#00FFFFFF" />
+    <SolidColorBrush x:Key="ScrollBar.Pressed.Border" Color="#00FFFFFF" />
+    <SolidColorBrush x:Key="ScrollBar.Disabled.Background" Color="#00FFFFFF" />
+    <SolidColorBrush x:Key="ScrollBar.Disabled.Border" Color="#00FFFFFF" />
+    <SolidColorBrush x:Key="ScrollBar.Static.Glyph" Color="#8CFFFFFF" />
+    <SolidColorBrush x:Key="ScrollBar.MouseOver.Glyph" Color="#D9FFFFFF" />
+    <SolidColorBrush x:Key="ScrollBar.Pressed.Glyph" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="ScrollBar.Disabled.Glyph" Color="#40FFFFFF" />
+    <SolidColorBrush x:Key="ScrollBar.Static.Thumb" Color="#40FFFFFF" />
+    <SolidColorBrush x:Key="ScrollBar.MouseOver.Thumb" Color="#66FFFFFF" />
+    <SolidColorBrush x:Key="ScrollBar.Pressed.Thumb" Color="#8CFFFFFF" />
+    <SolidColorBrush x:Key="ScrollBar.Disabled.Thumb" Color="#1AFFFFFF" />
+    <SolidColorBrush x:Key="ScrollBar.SeparatorBrush" Color="#14FFFFFF" />
+
+    <!--  ComboBox  -->
+    <SolidColorBrush x:Key="ComboBox.Static.Background" Color="#59000000" />
+    <SolidColorBrush x:Key="ComboBox.Static.Glyph" Color="#A6FFFFFF" />
+    <SolidColorBrush x:Key="ComboBox.Static.Editable.Background" Color="#59000000" />
+    <SolidColorBrush x:Key="ComboBox.Static.Editable.Border" Color="#29FFFFFF" />
+    <SolidColorBrush x:Key="ComboBox.MouseOver.Background" Color="#1FFFFFFF" />
+    <SolidColorBrush x:Key="ComboBox.MouseOver.Border" Color="#59FFFFFF" />
+    <SolidColorBrush x:Key="ComboBox.MouseOver.Glyph" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="ComboBox.MouseOver.Editable.Background" Color="#59000000" />
+    <SolidColorBrush x:Key="ComboBox.MouseOver.Editable.Border" Color="#59FFFFFF" />
+    <SolidColorBrush x:Key="ComboBox.MouseOver.Editable.Button.Background" Color="#1FFFFFFF" />
+    <SolidColorBrush x:Key="ComboBox.MouseOver.Editable.Button.Border" Color="#00FFFFFF" />
+    <SolidColorBrush x:Key="ComboBox.Pressed.Background" Color="#33FFFFFF" />
+    <SolidColorBrush x:Key="ComboBox.Pressed.Border" Color="#73FFFFFF" />
+    <SolidColorBrush x:Key="ComboBox.Pressed.Editable.Background" Color="#59000000" />
+    <SolidColorBrush x:Key="ComboBox.Pressed.Editable.Border" Color="#73FFFFFF" />
+    <SolidColorBrush x:Key="ComboBox.Pressed.Editable.Button.Background" Color="#33FFFFFF" />
+    <SolidColorBrush x:Key="ComboBox.Pressed.Editable.Button.Border" Color="#00FFFFFF" />
+    <SolidColorBrush x:Key="ComboBox.Disabled.Background" Color="#0DFFFFFF" />
+    <SolidColorBrush x:Key="ComboBox.Disabled.Border" Color="#17FFFFFF" />
+    <SolidColorBrush x:Key="ComboBox.Disabled.Foreground" Color="#73FFFFFF" />
+    <SolidColorBrush x:Key="ComboBox.Disabled.Glyph" Color="#59FFFFFF" />
+    <SolidColorBrush x:Key="ComboBox.Disabled.Editable.Background" Color="#0DFFFFFF" />
+    <SolidColorBrush x:Key="ComboBox.Disabled.Editable.Border" Color="#17FFFFFF" />
+    <SolidColorBrush x:Key="ComboBox.Disabled.Editable.Button.Background" Color="#00FFFFFF" />
+    <SolidColorBrush x:Key="ComboBox.Disabled.Editable.Button.Border" Color="#00FFFFFF" />
+    <SolidColorBrush x:Key="ComboBoxItem.Items.Hover.Background" Color="#1FFFFFFF" />
+    <SolidColorBrush x:Key="ComboBoxItem.Items.Hover.Border" Color="#00FFFFFF" />
+    <SolidColorBrush x:Key="ComboBoxItem.Items.Selected.Background" Color="{DynamicResource {x:Static themes:MosaicTheme.AccentColor}}" />
+    <SolidColorBrush x:Key="ComboBoxItem.Items.Selected.Border" Color="{DynamicResource {x:Static themes:MosaicTheme.AccentColor}}" />
+    <SolidColorBrush x:Key="ComboBoxItem.Items.SelectedHover.Background" Color="{DynamicResource {x:Static themes:MosaicTheme.AccentHoverColor}}" />
+    <SolidColorBrush x:Key="ComboBoxItem.Items.SelectedHover.Border" Color="{DynamicResource {x:Static themes:MosaicTheme.AccentHoverColor}}" />
+    <SolidColorBrush x:Key="ComboBoxItem.Items.SelectedNoFocus.Background" Color="#26FFFFFF" />
+    <SolidColorBrush x:Key="ComboBoxItem.Items.SelectedNoFocus.Border" Color="#00FFFFFF" />
+    <SolidColorBrush x:Key="ComboBoxItem.Items.Focus.Border" Color="#59FFFFFF" />
+    <SolidColorBrush x:Key="ComboBoxItem.Items.HoverFocus.Background" Color="#26FFFFFF" />
+    <SolidColorBrush x:Key="ComboBoxItem.Items.HoverFocus.Border" Color="#59FFFFFF" />
+    <SolidColorBrush x:Key="ComboBoxItem.Items.Disabled.Background" Color="#00FFFFFF" />
+    <SolidColorBrush x:Key="ComboBoxItem.Items.Disabled.Border" Color="#00FFFFFF" />
+    <SolidColorBrush x:Key="ComboBoxItem.Items.Disabled.Foreground" Color="#73FFFFFF" />
+
+    <!--  ListBox, ListView and TreeView  -->
+    <SolidColorBrush x:Key="Item.MouseOver.Background" Color="#1AFFFFFF" />
+    <SolidColorBrush x:Key="Item.MouseOver.Border" Color="#00FFFFFF" />
+    <SolidColorBrush x:Key="Item.SelectedActive.Background" Color="{DynamicResource {x:Static themes:MosaicTheme.AccentColor}}" />
+    <SolidColorBrush x:Key="Item.SelectedActive.Border" Color="{DynamicResource {x:Static themes:MosaicTheme.AccentColor}}" />
+    <SolidColorBrush x:Key="Item.SelectedActive.Foreground" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="Item.SelectedInactive.Background" Color="#2EFFFFFF" />
+    <SolidColorBrush x:Key="Item.SelectedInactive.Border" Color="#00FFFFFF" />
+    <SolidColorBrush x:Key="Item.SelectedInactive.Foreground" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="ListBox.Static.Background" Color="#59000000" />
+    <SolidColorBrush x:Key="ListBox.Static.Border" Color="#29FFFFFF" />
+    <SolidColorBrush x:Key="ListBox.MouseOver.Background" Color="#59000000" />
+    <SolidColorBrush x:Key="ListBox.MouseOver.Border" Color="#59FFFFFF" />
+    <SolidColorBrush x:Key="ListBox.Disabled.Background" Color="#0DFFFFFF" />
+    <SolidColorBrush x:Key="ListBox.Disabled.Border" Color="#17FFFFFF" />
+    <SolidColorBrush x:Key="GridViewColumnHeader.Background" Color="#14FFFFFF" />
+    <SolidColorBrush x:Key="GridViewColumnHeader.BorderBrush" Color="#24FFFFFF" />
+    <SolidColorBrush x:Key="GridViewColumnHeader.MouseOver.Border" Color="#40FFFFFF" />
+    <SolidColorBrush x:Key="GridViewColumnHeader.MouseOver.Background" Color="#26FFFFFF" />
+    <SolidColorBrush x:Key="GridViewColumnHeader.Pressed.Border" Color="#59FFFFFF" />
+    <SolidColorBrush x:Key="GridViewColumnHeader.Pressed.Background" Color="#33FFFFFF" />
+    <SolidColorBrush x:Key="GridViewColumnHeaderGripper.LineBrush" Color="#33FFFFFF" />
+
+    <!--  Slider. The thumb is solid so the track does not show through it.  -->
+    <SolidColorBrush x:Key="Slider.Thumb.Fill" Color="{DynamicResource {x:Static themes:MosaicTheme.ControlSelectedBorderColor}}" />
+
+    <!--  ToolBar  -->
+    <SolidColorBrush x:Key="ToolBarDarkFill" Color="#1AFFFFFF" />
+    <SolidColorBrush x:Key="ToolBarDisabledFill" Color="#0DFFFFFF" />
+    <SolidColorBrush x:Key="ToolBarDisabledBorder" Color="#17FFFFFF" />
+    <SolidColorBrush x:Key="ToolBarSeparatorFill" Color="#29FFFFFF" />
+    <SolidColorBrush x:Key="ToolBarButtonHover" Color="#2BFFFFFF" />
+    <SolidColorBrush x:Key="ToolBarButtonHoverBorder" Color="#40FFFFFF" />
+    <SolidColorBrush x:Key="ToolBarButtonChecked" Color="#33FFFFFF" />
+    <SolidColorBrush x:Key="ToolBarButtonPressed" Color="#40FFFFFF" />
+    <SolidColorBrush x:Key="ToolBarButtonPressedBorder" Color="#59FFFFFF" />
+    <SolidColorBrush x:Key="ToolBarMenuBorder" Color="#33FFFFFF" />
+    <SolidColorBrush x:Key="ToolBarSubMenuBackground" Color="{DynamicResource {x:Static themes:MosaicTheme.ControlBackgroundColor}}" />
+    <SolidColorBrush x:Key="ToolBarMenuCheckFill" Color="{DynamicResource {x:Static themes:MosaicTheme.AccentColor}}" />
+    <SolidColorBrush x:Key="ToolBarOpenHeaderBackground" Color="#26FFFFFF" />
+    <SolidColorBrush x:Key="ToolBarTrayBackground" Color="#26000000" />
+    <SolidColorBrush x:Key="ToolBarHorizontalBackground" Color="#0FFFFFFF" />
+    <SolidColorBrush x:Key="ToolBarVerticalBackground" Color="#0FFFFFFF" />
+    <SolidColorBrush x:Key="ToolBarGripper" Color="#40FFFFFF" />
+    <SolidColorBrush x:Key="ToolBarToggleButtonHorizontalBackground" Color="#0FFFFFFF" />
+    <SolidColorBrush x:Key="ToolBarToggleButtonVerticalBackground" Color="#0FFFFFFF" />
+
+    <!--  Menu  -->
+    <SolidColorBrush x:Key="Menu.BarBackground.Background" Color="#26000000" />
+    <SolidColorBrush x:Key="Menu.BarBackground.Border" Color="#14FFFFFF" />
+    <SolidColorBrush x:Key="Menu.BarItem.Normal.Foreground" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="Menu.BarItem.Hot.Background" Color="#21FFFFFF" />
+    <SolidColorBrush x:Key="Menu.BarItem.Hot.Border" Color="#00FFFFFF" />
+    <SolidColorBrush x:Key="Menu.BarItem.Pressed.Background" Color="#33FFFFFF" />
+    <SolidColorBrush x:Key="Menu.BarItem.Pressed.Border" Color="#00FFFFFF" />
+    <SolidColorBrush x:Key="Menu.BarItem.Disabled.Foreground" Color="#73FFFFFF" />
+    <SolidColorBrush x:Key="Menu.Popup.Background" Color="{DynamicResource {x:Static themes:MosaicTheme.ControlBackgroundColor}}" />
+    <SolidColorBrush x:Key="Menu.Popup.Border" Color="#33FFFFFF" />
+    <SolidColorBrush x:Key="Menu.PopupItem.Normal.Foreground" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="Menu.PopupItem.Selected.Background" Color="#26FFFFFF" />
+    <SolidColorBrush x:Key="Menu.PopupItem.Selected.Border" Color="#00FFFFFF" />
+    <SolidColorBrush x:Key="Menu.PopupItem.Hot.Background" Color="#29FFFFFF" />
+    <SolidColorBrush x:Key="Menu.PopupItem.Hot.Border" Color="#00FFFFFF" />
+    <SolidColorBrush x:Key="Menu.PopupItem.Disabled.Foreground" Color="#73FFFFFF" />
+    <SolidColorBrush x:Key="Menu.PopupSeparator" Color="#24FFFFFF" />
+    <SolidColorBrush x:Key="Menu.PopupGutter.Background" Color="#00FFFFFF" />
+    <SolidColorBrush x:Key="Menu.PopupGutter.Border" Color="#00FFFFFF" />
+    <SolidColorBrush x:Key="Menu.PopupCheckBackground.Normal.Background" Color="#29FFFFFF" />
+    <SolidColorBrush x:Key="Menu.PopupCheckBackground.Normal.Border" Color="#00FFFFFF" />
+    <SolidColorBrush x:Key="Menu.PopupCheck.Normal.Foreground" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="Menu.PopupSubmenu.Normal.Foreground" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="Menu.PopupSubmenu.Disabled.Foreground" Color="#73FFFFFF" />
+</ResourceDictionary>

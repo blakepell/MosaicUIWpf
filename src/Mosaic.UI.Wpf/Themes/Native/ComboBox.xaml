@@ -115,7 +115,7 @@
                     Color="Transparent">
                     <Border
                         x:Name="dropDownBorder"
-                        Background="{DynamicResource {x:Static themes:MosaicTheme.WindowBackgroundBrush}}"
+                        Background="{DynamicResource {x:Static themes:MosaicTheme.PopupBackgroundBrush}}"
                         BorderBrush="{DynamicResource {x:Static themes:MosaicTheme.ControlBorderBrush}}"
                         BorderThickness="1">
                         <ScrollViewer x:Name="DropDownScrollViewer">
@@ -213,7 +213,7 @@
                     Color="Transparent">
                     <Border
                         x:Name="dropDownBorder"
-                        Background="{DynamicResource {x:Static themes:MosaicTheme.WindowBackgroundBrush}}"
+                        Background="{DynamicResource {x:Static themes:MosaicTheme.PopupBackgroundBrush}}"
                         BorderBrush="{DynamicResource {x:Static themes:MosaicTheme.ControlBorderBrush}}"
                         BorderThickness="1">
                         <ScrollViewer x:Name="DropDownScrollViewer">

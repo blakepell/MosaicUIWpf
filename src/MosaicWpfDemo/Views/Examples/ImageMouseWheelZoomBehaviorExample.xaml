@@ -72,7 +72,7 @@
                     Margin="16"
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center"
-                    Background="{DynamicResource {x:Static themes:MosaicTheme.WindowBackgroundBrush}}">
+                    Background="{DynamicResource {x:Static themes:MosaicTheme.SurfaceBackgroundBrush}}">
                     <Image
                         MaxWidth="640"
                         MaxHeight="420"

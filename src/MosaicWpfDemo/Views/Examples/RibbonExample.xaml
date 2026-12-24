@@ -1212,7 +1212,7 @@
                 </mosaic:Ribbon>
 
                 <!--  Document. Its logic stays outside the Ribbon; Ribbon commands route to it through the focus scope.  -->
-                <Grid Background="{DynamicResource {x:Static themes:MosaicTheme.WindowBackgroundBrush}}">
+                <Grid Background="{DynamicResource {x:Static themes:MosaicTheme.SurfaceBackgroundBrush}}">
                     <Border
                         x:Name="Page"
                         MaxWidth="820"
