@@ -17,6 +17,7 @@ using Launcher.Views;
 using Microsoft.Win32;
 using Mosaic.UI.Wpf.Controls;
 using Mosaic.UI.Wpf.Themes;
+using MessageBox = Mosaic.UI.Wpf.Controls.MessageBox;
 
 namespace Launcher;
 
@@ -38,6 +39,7 @@ public partial class MainWindow : Window, IDisposable
     private (string, DateTime) _wallpaper;
     private Action? _noticeAction;
     private int _dialogCount;
+    private bool _isAdding;
     private bool _isDisposed;
 
     private AppSettings Settings => _viewModel.Settings;
@@ -377,8 +379,39 @@ public partial class MainWindow : Window, IDisposable
         this.SaveSoon();
     }
 
-    private void AddItems(IEnumerable<LaunchItem> items, ObservableCollection<LaunchItem>? parent = null, int index = int.MaxValue)
+    /// <summary>
+    /// Adds items, after asking about those that are already in the launcher.
+    /// </summary>
+    /// <returns>The items that were added, which is none when the user canceled.</returns>
+    private async Task<IReadOnlyList<LaunchItem>> AddItemsAsync(IReadOnlyList<LaunchItem> items, ObservableCollection<LaunchItem>? parent = null, int index = int.MaxValue)
     {
+        if (_isAdding)
+        {
+            return [];
+        }
+
+        _isAdding = true;
+        _dialogCount++;
+
+        try
+        {
+            var duplicates = await DuplicateFinder.FindAsync(_viewModel.Items, items);
+            if (duplicates.Count > 0)
+            {
+                items = this.ConfirmDuplicates(items, duplicates);
+            }
+        }
+        finally
+        {
+            _dialogCount--;
+            _isAdding = false;
+        }
+
+        if (items.Count == 0)
+        {
+            return items;
+        }
+
         parent ??= _viewModel.Items;
         index = Math.Min(index, parent.Count);
 
@@ -388,6 +421,41 @@ public partial class MainWindow : Window, IDisposable
         }
 
         this.ItemsChanged();
+        return items;
+    }
+
+    /// <summary>
+    /// Asks whether to add items that are already in the launcher.
+    /// </summary>
+    /// <returns>The items to add.</returns>
+    private IReadOnlyList<LaunchItem> ConfirmDuplicates(IReadOnlyList<LaunchItem> items, IReadOnlyList<LaunchItem> duplicates)
+    {
+        const int maxNames = 6;
+        var names = string.Join("\n", duplicates.Take(maxNames).Select(x => $"\u2022 {x.Name}"));
+        if (duplicates.Count > maxNames)
+        {
+            names += $"\n\u2022 {duplicates.Count - maxNames} more";
+        }
+
+        var message = duplicates.Count == 1
+            ? $"{duplicates[0].Name} is already in the launcher with the same program and arguments."
+            : $"These are already in the launcher with the same program and arguments:\n\n{names}";
+        var hasOthers = duplicates.Count < items.Count;
+        message += hasOthers
+            ? "\n\nAdd it all anyway? Choose No to add only what is new."
+            : duplicates.Count == 1 ? "\n\nAdd it again?" : "\n\nAdd them again?";
+
+        WindowsIntegration.BringToFront(new WindowInteropHelper(this).Handle);
+        var answer = MessageBox.Show(this, message, "Already in Launcher", hasOthers ? MessageBoxButton.YesNoCancel : MessageBoxButton.OKCancel,
+            MessageBoxImage.Question, MessageBoxResult.Cancel);
+        this.Activate();
+
+        return answer switch
+        {
+            MessageBoxResult.OK or MessageBoxResult.Yes => items,
+            MessageBoxResult.No => items.Except(duplicates).ToList(),
+            _ => []
+        };
     }
 
     private void AddButton_OnClick(object sender, RoutedEventArgs e)
@@ -403,7 +471,7 @@ public partial class MainWindow : Window, IDisposable
 
     private void AddFiles_OnClick(object sender, RoutedEventArgs e) => this.BrowseForFiles();
 
-    private void BrowseForFiles()
+    private async void BrowseForFiles()
     {
         var dialog = new OpenFileDialog
         {
@@ -417,16 +485,16 @@ public partial class MainWindow : Window, IDisposable
 
         if (this.ShowDialog(dialog))
         {
-            this.AddItems(dialog.FileNames.Select(ShortcutReader.FromPath).ToList());
+            await this.AddItemsAsync(dialog.FileNames.Select(ShortcutReader.FromPath).ToList());
         }
     }
 
-    private void BrowseForDirectories()
+    private async void BrowseForDirectories()
     {
         var dialog = new OpenFolderDialog { Title = "Add to Launcher", Multiselect = true };
         if (this.ShowDialog(dialog))
         {
-            this.AddItems(dialog.FolderNames.Select(ShortcutReader.FromPath).ToList());
+            await this.AddItemsAsync(dialog.FolderNames.Select(ShortcutReader.FromPath).ToList());
         }
     }
 
@@ -766,9 +834,14 @@ public partial class MainWindow : Window, IDisposable
     private void ShowAppPicker()
     {
         var panel = new AppPickerPanel();
-        panel.Chosen += (_, items) =>
+        panel.Chosen += async (_, items) =>
         {
-            this.AddItems(items);
+            // After a cancel the panel stays open with the same apps selected.
+            if ((await this.AddItemsAsync(items)).Count == 0)
+            {
+                return;
+            }
+
             this.CloseSheet();
             PinnedGrid.PageIndex = PinnedGrid.PageCount - 1;
         };

@@ -343,7 +343,7 @@ public partial class MainWindow
 
     private void Window_OnDragLeave(object sender, DragEventArgs e) => this.ClearDropMarks();
 
-    private void Window_OnDrop(object sender, DragEventArgs e)
+    private async void Window_OnDrop(object sender, DragEventArgs e)
     {
         e.Handled = true;
         this.ClearDropMarks();
@@ -358,16 +358,17 @@ public partial class MainWindow
         e.Effects = GetEffect(e);
 
         var (grid, intent) = this.GetDropIntent(e);
-        if (intent.Action == DropAction.Combine)
-        {
-            this.AddItems(items, ((LaunchItem)grid.Items[intent.Index]!).Items);
-        }
-        else
-        {
-            this.AddItems(items, (ObservableCollection<LaunchItem>)grid.ItemsSource, intent.Index);
-        }
+        var isCombining = intent.Action == DropAction.Combine;
+        var parent = isCombining ? ((LaunchItem)grid.Items[intent.Index]!).Items : (ObservableCollection<LaunchItem>)grid.ItemsSource;
 
-        this.ShowNotice(items.Count == 1 ? $"Added {items[0].Name}" : $"Added {items.Count} items");
+        // The program the files came from waits until this method returns, so no question can be asked before then.
+        await Dispatcher.Yield(DispatcherPriority.Background);
+        var added = await this.AddItemsAsync(items, parent, isCombining ? int.MaxValue : intent.Index);
+
+        if (added.Count > 0)
+        {
+            this.ShowNotice(added.Count == 1 ? $"Added {added[0].Name}" : $"Added {added.Count} items");
+        }
     }
 
     /// <summary>

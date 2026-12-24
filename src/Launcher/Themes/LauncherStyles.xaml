@@ -13,6 +13,7 @@
     <SolidColorBrush x:Key="ButtonBorder" Color="#24FFFFFF" />
     <SolidColorBrush x:Key="FolderPlate" Color="#26FFFFFF" />
     <SolidColorBrush x:Key="BarBackground" Color="#47000000" />
+    <SolidColorBrush x:Key="InputFocusBorder" Color="#70FFFFFF" />
     <SolidColorBrush x:Key="InsetBackground" Color="#4D000000" />
     <SolidColorBrush x:Key="PanelBorder" Color="#33FFFFFF" />
     <SolidColorBrush x:Key="PrimaryText" Color="White" />
@@ -493,7 +494,7 @@
         <Setter Property="Foreground" Value="{StaticResource PrimaryText}" />
         <Setter Property="CaretBrush" Value="{StaticResource PrimaryText}" />
         <Setter Property="BorderBrush" Value="{StaticResource ButtonBorder}" />
-        <Setter Property="SelectedBorderBrush" Value="{DynamicResource {x:Static mosaic:MosaicTheme.ControlSelectedBorderBrush}}" />
+        <Setter Property="SelectedBorderBrush" Value="{StaticResource InputFocusBorder}" />
         <Setter Property="ClearTextOnEnter" Value="False" />
         <Setter Property="Template">
             <Setter.Value>
@@ -503,7 +504,7 @@
                         Background="{TemplateBinding Background}"
                         BorderBrush="{TemplateBinding BorderBrush}"
                         BorderThickness="1"
-                        CornerRadius="20">
+                        CornerRadius="10">
                         <DockPanel>
                             <TextBlock
                                 Width="42"

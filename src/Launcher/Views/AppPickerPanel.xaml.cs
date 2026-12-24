@@ -18,8 +18,8 @@ namespace Launcher.Views;
 /// </summary>
 public partial class AppPickerPanel : UserControl
 {
-    private readonly HashSet<LaunchItem> _chosen = [];
-    private IReadOnlyList<LaunchItem> _apps = [];
+    private readonly HashSet<InstalledApp> _chosen = [];
+    private IReadOnlyList<InstalledApp> _apps = [];
     private bool _isFiltering;
 
     public AppPickerPanel()
@@ -58,7 +58,7 @@ public partial class AppPickerPanel : UserControl
     private void Filter()
     {
         var text = FilterInput.Text.Trim();
-        var apps = _apps.Where(x => (DesktopApps.IsChecked == true || AppCatalog.IsPackaged(x.Target))
+        var apps = _apps.Where(x => (DesktopApps.IsChecked == true || AppCatalog.IsPackaged(x.Item.Target))
                                     && x.Name.Contains(text, StringComparison.CurrentCultureIgnoreCase)).ToList();
         _isFiltering = true;
         AppsList.ItemsSource = apps;
@@ -89,15 +89,15 @@ public partial class AppPickerPanel : UserControl
             return;
         }
 
-        _chosen.ExceptWith(e.RemovedItems.Cast<LaunchItem>());
-        _chosen.UnionWith(e.AddedItems.Cast<LaunchItem>());
+        _chosen.ExceptWith(e.RemovedItems.Cast<InstalledApp>());
+        _chosen.UnionWith(e.AddedItems.Cast<InstalledApp>());
         this.UpdateStatus();
     }
 
     private void AppsList_OnMouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
         // The two clicks selected the app and cleared it again.
-        if ((e.OriginalSource as FrameworkElement)?.DataContext is LaunchItem app)
+        if ((e.OriginalSource as FrameworkElement)?.DataContext is InstalledApp app)
         {
             _chosen.Add(app);
             this.Add();
@@ -108,7 +108,7 @@ public partial class AppPickerPanel : UserControl
 
     private void Add()
     {
-        var items = _apps.Where(_chosen.Contains).ToList();
+        var items = _apps.Where(_chosen.Contains).Select(x => x.Item).ToList();
         foreach (var item in items)
         {
             item.DateAdded = DateTimeOffset.Now;

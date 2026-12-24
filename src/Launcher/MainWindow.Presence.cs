@@ -107,6 +107,12 @@ public partial class MainWindow
 
     private void ToggleLauncher()
     {
+        // A dialog belongs to the launcher and would disappear with it while still waiting for an answer.
+        if (_dialogCount > 0)
+        {
+            return;
+        }
+
         if (_isOpen)
         {
             this.CloseLauncher();

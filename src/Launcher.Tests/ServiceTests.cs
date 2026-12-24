@@ -120,7 +120,8 @@ public class ServiceTests
 
         var apps = await AppCatalog.GetAppsAsync();
         Assert.NotEmpty(apps);
-        Assert.NotNull(await IconService.GetIconAsync(apps[0].Kind, apps[0].Target, null, null));
+        Assert.NotNull(await IconService.GetIconAsync(apps[0].Item.Kind, apps[0].Item.Target, null, null));
+        Assert.All(apps.Where(x => AppCatalog.IsPackaged(x.Item.Target)), x => Assert.True(Path.IsPathFullyQualified(x.Folder!)));
     }
 
     [Theory]
