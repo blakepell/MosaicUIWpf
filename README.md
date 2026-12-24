@@ -61,14 +61,9 @@ Dark and Black share the rounded button fills and borders. Blackest uses darker 
 
 #### Acrylic
 
-`Theme="Acrylic"` puts dark, translucent controls over a blurred image. The image is a fixed material, so it does not change when the window moves. By default it comes from the desktop wallpaper, and accent colors are chosen from it. To use your own image or the Windows accent color instead:
+`Theme="Acrylic"` puts dark, translucent controls over a blurred image. The image is a fixed material, so it does not change when the window moves. By default it comes from the desktop wallpaper, and you can use your own image or the Windows accent color instead.
 
-```xml
-<mosaic:ThemeManager Native="True" SystemColors="True" Theme="Acrylic" AcrylicImage="/Assets/backdrop.jpg" />
-<mosaic:ThemeManager Native="True" SystemColors="True" Theme="Acrylic" AcrylicSource="SystemAccent" />
-```
-
-Use `MosaicTheme.WindowBackgroundBrush` only for the window itself, because in this theme it paints the image. Use `SurfaceBackgroundBrush` for panels inside a window, and the opaque `PopupBackgroundBrush`, `PopupControlBackgroundBrush`, and `PopupTextBackgroundBrush` for anything that floats over other content. In the other themes these match the existing window and control colors. Call `ThemeManager.RefreshAcrylic()` to pick up a wallpaper that changed while your app was running.
+See [Acrylic Theme](./docs/AcrylicTheme.md) for setup, image options, and which brushes to use in your own views.
 
 **2. Update `MainWindow.xaml`** to apply the window chrome behavior and Mosaic theme brushes:
 
