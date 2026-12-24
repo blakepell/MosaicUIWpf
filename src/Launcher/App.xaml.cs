@@ -8,7 +8,9 @@
  * @license           : MIT - https://opensource.org/license/mit/
  */
 
+using Argus.Memory;
 using Mosaic.UI.Wpf;
+using Mosaic.UI.Wpf.Common;
 
 namespace Launcher;
 
@@ -28,6 +30,21 @@ public partial class App : MosaicApp<AppSettings, LauncherViewModel>
     private EventWaitHandle? _openRequest;
     private RegisteredWaitHandle? _openRequestWait;
     private MainWindow? _window;
+
+    /// <summary>
+    /// Gets the folder that holds the launcher's settings file.
+    /// </summary>
+    public static string SettingsFolder => AppServices.GetRequiredService<LocalSettings>().DocumentsFolder ?? "";
+
+    /// <summary>
+    /// Saves the settings, then copies them to a dated file in the same folder.
+    /// </summary>
+    /// <returns>The path of the backup.</returns>
+    public static string BackUpSettings()
+    {
+        SaveAppSettingsOrThrow();
+        return SettingsBackup.Create(SettingsFolder, DateTime.Today);
+    }
 
     private void App_OnStartup(object sender, StartupEventArgs e)
     {

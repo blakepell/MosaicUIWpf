@@ -129,6 +129,12 @@
                 IconSource="/Assets/text-48.png">
                 <mosaic:ToggleSwitch AutomationProperties.Name="Show names" IsOn="{Binding ShowLabels}" />
             </mosaic:SettingsItem>
+            <mosaic:SettingsItem
+                Title="Show cards"
+                Description="When off, the card around an icon appears only when you point to it"
+                IconSource="/Assets/button-48.png">
+                <mosaic:ToggleSwitch AutomationProperties.Name="Show cards" IsOn="{Binding ShowCards}" />
+            </mosaic:SettingsItem>
 
             <TextBlock Style="{StaticResource GroupTitle}" Text="Acrylic backdrop" />
             <mosaic:SettingsItem
@@ -166,6 +172,28 @@
                         Value="{Binding BackdropShade}" />
                     <TextBlock Style="{StaticResource SliderValue}" Text="{Binding BackdropShade, StringFormat=P0}" />
                 </StackPanel>
+            </mosaic:SettingsItem>
+
+            <TextBlock Style="{StaticResource GroupTitle}" Text="Settings file" />
+            <mosaic:SettingsItem
+                Title="Settings folder"
+                Description="Where your tiles and settings are saved"
+                IconSource="/Assets/folder2-open-48.png">
+                <Button
+                    AutomationProperties.Name="Open settings folder"
+                    Click="OpenFolder_OnClick"
+                    Content="Open"
+                    Style="{StaticResource LauncherButton}" />
+            </mosaic:SettingsItem>
+            <mosaic:SettingsItem
+                Title="Back up settings"
+                Description="Saves a copy with today's date in the settings folder"
+                IconSource="/Assets/files-48.png">
+                <Button
+                    AutomationProperties.Name="Back up settings"
+                    Click="BackUp_OnClick"
+                    Content="Back up"
+                    Style="{StaticResource LauncherButton}" />
             </mosaic:SettingsItem>
         </StackPanel>
     </ScrollViewer>

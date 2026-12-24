@@ -22,6 +22,16 @@ public partial class SettingsPanel : UserControl
     private readonly Func<CommonDialog, bool> _showDialog;
     private bool _isLoading = true;
 
+    /// <summary>
+    /// Occurs when the user asks to open the folder that holds the settings file.
+    /// </summary>
+    public event EventHandler? FolderRequested;
+
+    /// <summary>
+    /// Occurs when the user asks for a backup of the settings file.
+    /// </summary>
+    public event EventHandler? BackupRequested;
+
     /// <param name="settings">The settings to edit.</param>
     /// <param name="showDialog">Shows a Windows dialog over the launcher and returns whether the user confirmed it.</param>
     public SettingsPanel(AppSettings settings, Func<CommonDialog, bool> showDialog)
@@ -58,6 +68,10 @@ public partial class SettingsPanel : UserControl
             _isLoading = false;
         }
     }
+
+    private void OpenFolder_OnClick(object sender, RoutedEventArgs e) => this.FolderRequested?.Invoke(this, EventArgs.Empty);
+
+    private void BackUp_OnClick(object sender, RoutedEventArgs e) => this.BackupRequested?.Invoke(this, EventArgs.Empty);
 
     private void ChooseImage_OnClick(object sender, RoutedEventArgs e)
     {

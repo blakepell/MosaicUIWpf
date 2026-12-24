@@ -66,6 +66,7 @@ public partial class MainWindow : Window, IDisposable
 
         _wallpaper = WindowsIntegration.GetWallpaperStamp();
         this.ApplyTileSize();
+        this.ApplyCards();
         this.ApplyBackdrop();
         this.ApplyOpenKey();
     }
@@ -121,6 +122,9 @@ public partial class MainWindow : Window, IDisposable
                 this.ApplyTileSize();
                 this.PlaceWindow();
                 break;
+            case nameof(AppSettings.ShowCards):
+                this.ApplyCards();
+                break;
             case nameof(AppSettings.Columns) or nameof(AppSettings.Rows) or nameof(AppSettings.Position):
                 this.PlaceWindow();
                 break;
@@ -144,6 +148,11 @@ public partial class MainWindow : Window, IDisposable
         var resources = Application.Current.Resources;
         resources["TileIconSize"] = icon;
         resources["TileLabelVisibility"] = this.Settings.ShowLabels ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void ApplyCards()
+    {
+        Application.Current.Resources["TileCardOpacity"] = this.Settings.ShowCards ? 1d : 0d;
     }
 
     private void ApplyOpenKey()
@@ -814,7 +823,43 @@ public partial class MainWindow : Window, IDisposable
 
     private void Settings_OnClick(object sender, RoutedEventArgs e) => this.ShowSettings();
 
-    private void ShowSettings() => this.ShowSheet("Settings", new SettingsPanel(this.Settings, this.ShowDialog));
+    private void ShowSettings()
+    {
+        var panel = new SettingsPanel(this.Settings, this.ShowDialog);
+        panel.FolderRequested += (_, _) => this.OpenSettingsFolder();
+        panel.BackupRequested += (_, _) => this.BackUpSettings();
+        this.ShowSheet("Settings", panel);
+    }
+
+    private void OpenSettingsFolder()
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(App.SettingsFolder) { UseShellExecute = true })?.Dispose();
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or IOException)
+        {
+            this.ShowNotice($"The settings folder could not be opened. {ex.Message}");
+            return;
+        }
+
+        if (!_viewModel.IsPinned)
+        {
+            this.CloseLauncher();
+        }
+    }
+
+    private void BackUpSettings()
+    {
+        try
+        {
+            this.ShowNotice($"Saved {Path.GetFileName(App.BackUpSettings())}");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            this.ShowNotice($"The settings could not be backed up. {ex.Message}");
+        }
+    }
 
     private void ShowProperties(LaunchItem item)
     {

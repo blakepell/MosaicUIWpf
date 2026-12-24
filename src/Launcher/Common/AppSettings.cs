@@ -115,6 +115,12 @@ public sealed class AppSettings : ObservableObject, IAppSettings
 
     public bool ShowLabels { get; set => this.SetProperty(ref field, value); } = true;
 
+    /// <summary>
+    /// Gets or sets a value that indicates whether every tile shows its card. When <see langword="false"/>, a tile's
+    /// card appears only while the pointer is over it.
+    /// </summary>
+    public bool ShowCards { get; set => this.SetProperty(ref field, value); } = true;
+
     public LauncherBackdrop Backdrop { get; set => this.SetProperty(ref field, value); }
 
     /// <summary>

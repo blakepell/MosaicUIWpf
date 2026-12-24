@@ -25,9 +25,10 @@
     <FontFamily x:Key="TitleFont">Segoe UI Variable Display, Segoe UI</FontFamily>
     <CornerRadius x:Key="LauncherButtonCornerRadius">8</CornerRadius>
 
-    <!--  MainWindow replaces these when the tile size or label settings change.  -->
+    <!--  MainWindow replaces these when the tile size, label or card settings change.  -->
     <sys:Double x:Key="TileIconSize">44</sys:Double>
     <Visibility x:Key="TileLabelVisibility">Visible</Visibility>
+    <sys:Double x:Key="TileCardOpacity">1</sys:Double>
 
     <BooleanToVisibilityConverter x:Key="BoolVisibility" />
 
@@ -264,7 +265,8 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="1"
-                            CornerRadius="10" />
+                            CornerRadius="10"
+                            Opacity="{DynamicResource TileCardOpacity}" />
                         <Border
                             x:Name="Halo"
                             Background="White"
@@ -303,6 +305,11 @@
                                             Storyboard.TargetProperty="Opacity"
                                             To=".1"
                                             Duration="0:0:0.1" />
+                                        <DoubleAnimation
+                                            Storyboard.TargetName="Plate"
+                                            Storyboard.TargetProperty="Opacity"
+                                            To="1"
+                                            Duration="0:0:0.1" />
                                     </Storyboard>
                                 </BeginStoryboard>
                             </Trigger.EnterActions>
@@ -313,6 +320,12 @@
                                             Storyboard.TargetName="Halo"
                                             Storyboard.TargetProperty="Opacity"
                                             To="0"
+                                            Duration="0:0:0.2" />
+                                        <!--  Without To, this fades back to whatever the card setting asks for.  -->
+                                        <DoubleAnimation
+                                            FillBehavior="Stop"
+                                            Storyboard.TargetName="Plate"
+                                            Storyboard.TargetProperty="Opacity"
                                             Duration="0:0:0.2" />
                                     </Storyboard>
                                 </BeginStoryboard>
@@ -358,6 +371,7 @@
                         <DataTrigger Binding="{Binding IsDropTarget}" Value="True">
                             <Setter TargetName="Plate" Property="BorderBrush" Value="{DynamicResource {x:Static mosaic:MosaicTheme.ControlSelectedBorderBrush}}" />
                             <Setter TargetName="Plate" Property="BorderThickness" Value="2" />
+                            <Setter TargetName="Plate" Property="Opacity" Value="1" />
                             <Setter TargetName="Plate" Property="Background" Value="{StaticResource FolderPlate}" />
                             <DataTrigger.EnterActions>
                                 <BeginStoryboard>
