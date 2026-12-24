@@ -71,6 +71,7 @@
                     VerticalAlignment="Center"
                     AutomationProperties.Name="Search"
                     Style="{StaticResource LauncherSearch}"
+                    Tag="{Binding ArgumentScript}"
                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                     Watermark="Search your programs" />
 
@@ -188,6 +189,7 @@
                         ItemsSource="{Binding Results}"
                         PreviewMouseLeftButtonUp="Results_OnPreviewMouseLeftButtonUp"
                         PreviewMouseRightButtonUp="Item_OnPreviewMouseRightButtonUp"
+                        SelectedItem="{Binding SelectedResult, Mode=OneWayToSource}"
                         Style="{StaticResource LauncherList}">
                         <ListBox.ItemTemplate>
                             <DataTemplate DataType="{x:Type models:LaunchItem}">

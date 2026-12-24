@@ -44,6 +44,7 @@ public partial class ScriptEditorWindow : Window
         Editor.Text = item.Script;
         Editor.MarkSaved();
         Editor.SaveTextAsync = this.SaveAsync;
+        Editor.PrepareScript = text => ScriptArguments.Apply(text, ArgumentsField.Text);
         DependencyPropertyDescriptor.FromProperty(Mosaic.UI.Wpf.Controls.ScriptEditorControl.IsModifiedProperty, Editor.GetType())
             .AddValueChanged(Editor, this.Editor_OnIsModifiedChanged);
 

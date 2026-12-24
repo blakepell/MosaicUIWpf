@@ -5,7 +5,7 @@
     xmlns:mosaic="http://schemas.apexgate.net/wpf/mosaic-ui"
     Width="960"
     Height="680"
-    MinWidth="560"
+    MinWidth="700"
     MinHeight="380"
     mosaic:WindowChromeBehavior.CaptionHeight="0"
     mosaic:WindowChromeBehavior.GlassFrameThickness="0"
@@ -72,6 +72,17 @@
                         Content="Stop"
                         Style="{StaticResource LauncherButton}"
                         ToolTip="Stop (F6)" />
+                    <TextBlock
+                        Margin="16,0,8,0"
+                        VerticalAlignment="Center"
+                        Foreground="{StaticResource SecondaryText}"
+                        Text="Arguments" />
+                    <TextBox
+                        x:Name="ArgumentsField"
+                        Width="170"
+                        AutomationProperties.Name="Arguments"
+                        Style="{StaticResource Field}"
+                        ToolTip="What Run passes to the script, as if it were typed after the script's name in the search box.&#x0a;%1 to %9 in the script stand for the arguments and %0 for all of them. Use double quotes around an argument with spaces.&#x0a;Write %% for a percent sign that a digit follows." />
                     <TextBlock
                         x:Name="Status"
                         Margin="14,0"

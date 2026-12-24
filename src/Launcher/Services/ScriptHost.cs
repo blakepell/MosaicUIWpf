@@ -35,10 +35,12 @@ public sealed class ScriptHost
     /// <summary>
     /// Runs an item's script on a worker thread and records the launch. Call this on the UI thread.
     /// </summary>
+    /// <param name="item">The item whose script runs.</param>
+    /// <param name="arguments">What the user typed after the script's name.</param>
     /// <returns>
     /// The outcome once the script ends. Its error is <see langword="null"/> when the script was stopped.
     /// </returns>
-    internal async Task<LaunchResult> RunAsync(LaunchItem item)
+    internal async Task<LaunchResult> RunAsync(LaunchItem item, string arguments = "")
     {
         if (this.IsRunning(item))
         {
@@ -51,7 +53,7 @@ public sealed class ScriptHost
 
         try
         {
-            await this.Environment.ExecuteAsync(item.Script, cancellation.Token);
+            await this.Environment.ExecuteAsync(ScriptArguments.Apply(item.Script, arguments), cancellation.Token);
             return new LaunchResult(true);
         }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested)

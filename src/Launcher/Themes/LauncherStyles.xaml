@@ -504,6 +504,7 @@
     <!--  #endregion  -->
 
     <!--  #region Text boxes and lists  -->
+    <!--  The tag is the script whose arguments the user is typing. Its icon replaces the magnifying glass.  -->
     <Style
         x:Key="LauncherSearch"
         BasedOn="{StaticResource {x:Type mosaic:SearchBox}}"
@@ -526,15 +527,24 @@
                         BorderThickness="1"
                         CornerRadius="10">
                         <DockPanel>
-                            <TextBlock
-                                Width="42"
-                                VerticalAlignment="Center"
-                                DockPanel.Dock="Left"
-                                FontFamily="{StaticResource IconFont}"
-                                FontSize="15"
-                                Foreground="{StaticResource SecondaryText}"
-                                Text="&#xE721;"
-                                TextAlignment="Center" />
+                            <Grid Width="42" DockPanel.Dock="Left">
+                                <TextBlock
+                                    x:Name="Glass"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    FontFamily="{StaticResource IconFont}"
+                                    FontSize="15"
+                                    Foreground="{StaticResource SecondaryText}"
+                                    Text="&#xE721;"
+                                    Visibility="Collapsed" />
+                                <Image
+                                    Width="22"
+                                    Height="22"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    RenderOptions.BitmapScalingMode="HighQuality"
+                                    Source="{Binding Tag.Icon, RelativeSource={RelativeSource TemplatedParent}}" />
+                            </Grid>
                             <Border
                                 x:Name="PART_SearchBorder"
                                 Width="40"
@@ -566,6 +576,9 @@
                         </DockPanel>
                     </Border>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="Tag" Value="{x:Null}">
+                            <Setter TargetName="Glass" Property="Visibility" Value="Visible" />
+                        </Trigger>
                         <Trigger Property="HasText" Value="True">
                             <Setter TargetName="PART_SearchBorder" Property="Visibility" Value="Visible" />
                         </Trigger>

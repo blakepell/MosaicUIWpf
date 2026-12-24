@@ -112,7 +112,17 @@ public sealed class LaunchItem : ObservableObject
     /// <summary>
     /// Gets or sets the source code of a script. It is empty for every other kind of item.
     /// </summary>
-    public string Script { get; set => this.SetProperty(ref field, value ?? ""); } = "";
+    public string Script
+    {
+        get;
+        set
+        {
+            if (this.SetProperty(ref field, value ?? ""))
+            {
+                this.OnPropertyChanged(nameof(this.Description));
+            }
+        }
+    } = "";
 
     /// <summary>
     /// Gets or sets the command line arguments that are passed to the target.
@@ -207,7 +217,8 @@ public sealed class LaunchItem : ObservableObject
     /// Gets what the item opens, which is shown under its name in the search results.
     /// </summary>
     [JsonIgnore]
-    public string Description => this.Kind == LaunchItemKind.Script ? "Script" : this.Target;
+    public string Description => this.Kind != LaunchItemKind.Script ? this.Target
+        : ScriptArguments.IsUsedBy(this.Script) ? "Script. Press Tab to type arguments." : "Script";
 
     [JsonIgnore]
     public bool HasCustomIcon => !string.IsNullOrEmpty(this.CustomIcon);

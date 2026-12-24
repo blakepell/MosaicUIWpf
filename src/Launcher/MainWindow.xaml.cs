@@ -384,12 +384,15 @@ public partial class MainWindow : Window, IDisposable
             return;
         }
 
+        // Closing the launcher clears the search.
+        var arguments = _viewModel.GetArguments(item);
+
         if (!_viewModel.IsPinned)
         {
             this.CloseLauncher();
         }
 
-        var run = _scripts.RunAsync(item);
+        var run = _scripts.RunAsync(item, arguments);
         this.SaveSoon();
 
         if ((await run).Error is { } error)
@@ -795,6 +798,10 @@ public partial class MainWindow : Window, IDisposable
                 var step = key == Key.Down ? 1 : -1;
                 ResultsList.SelectedIndex = Math.Clamp(ResultsList.SelectedIndex + step, 0, _viewModel.Results.Count - 1);
                 ResultsList.ScrollIntoView(ResultsList.SelectedItem);
+                return true;
+            case Key.Tab when Keyboard.Modifiers == ModifierKeys.None && ResultsList.SelectedItem is LaunchItem { Kind: LaunchItemKind.Script } script:
+                _viewModel.CompleteScript(script);
+                SearchInput.CaretIndex = SearchInput.Text.Length;
                 return true;
             case Key.Enter:
                 if (ResultsList.SelectedItem is LaunchItem item)

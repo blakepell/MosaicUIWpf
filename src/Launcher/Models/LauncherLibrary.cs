@@ -148,23 +148,60 @@ public static class LauncherLibrary
     /// <summary>
     /// Finds items by name, best match first. Items in folders are included, and folders themselves are not.
     /// </summary>
-    public static IReadOnlyList<LaunchItem> Search(IEnumerable<LaunchItem> root, string? query)
+    public static IReadOnlyList<LaunchItem> Search(IEnumerable<LaunchItem> root, string? query) => Search(root, query, out _);
+
+    /// <summary>
+    /// Finds items by name, best match first, and before them the scripts that the query passes arguments to.
+    /// </summary>
+    /// <param name="root">The launcher's items.</param>
+    /// <param name="query">The text the user typed.</param>
+    /// <param name="scripts">The scripts whose whole name the query starts with, followed by a space.</param>
+    public static IReadOnlyList<LaunchItem> Search(IEnumerable<LaunchItem> root, string? query, out IReadOnlyList<LaunchItem> scripts)
     {
-        query = query?.Trim() ?? "";
+        var text = query ?? "";
+        query = text.Trim();
 
         if (query.Length == 0)
         {
+            scripts = [];
             return [];
         }
 
-        return root.SelectMany(x => x.IsFolder ? x.Items : (IEnumerable<LaunchItem>)[x])
+        var items = root.SelectMany(x => x.IsFolder ? x.Items : (IEnumerable<LaunchItem>)[x]).ToList();
+
+        // With scripts named "kb" and "kb add", "kb add test" most likely means the second one.
+        var named = scripts = items.Where(x => GetArguments(x, text) is not null)
+            .OrderByDescending(x => x.Name.Trim().Length)
+            .ThenByDescending(x => x.LaunchCount)
+            .ToList();
+
+        var matches = items.Except(named)
             .Select(x => (Item: x, Rank: GetRank(x, query)))
             .Where(x => x.Rank >= 0)
             .OrderBy(x => x.Rank)
             .ThenByDescending(x => x.Item.LaunchCount)
             .ThenBy(x => x.Item.Name, StringComparer.CurrentCultureIgnoreCase)
-            .Select(x => x.Item)
-            .ToList();
+            .Select(x => x.Item);
+
+        // An item with exactly the typed name comes first, even when a script's name is the start of it.
+        return named.Concat(matches).OrderByDescending(x => string.Equals(x.Name.Trim(), query, StringComparison.OrdinalIgnoreCase)).ToList();
+    }
+
+    /// <summary>
+    /// Returns what follows a script's name in the text the user typed.
+    /// </summary>
+    /// <returns>
+    /// The arguments, which can be empty, or <see langword="null"/> when the text is not the name of the script and a space.
+    /// </returns>
+    public static string? GetArguments(LaunchItem item, string text)
+    {
+        var name = item.Name.Trim();
+        text = text.TrimStart();
+
+        return item.Kind == LaunchItemKind.Script && name.Length > 0 && text.Length > name.Length && char.IsWhiteSpace(text[name.Length])
+               && text.StartsWith(name, StringComparison.OrdinalIgnoreCase)
+            ? text[name.Length..].Trim()
+            : null;
     }
 
     /// <summary>

@@ -104,8 +104,75 @@ public class ScriptTests
         Assert.Equal(LaunchItemKind.Script, item.Kind);
     }
 
-    private static LaunchItem CreateScript(string script)
+    [Theory]
+    [InlineData("", new string[0])]
+    [InlineData("test", new[] { "test" })]
+    [InlineData("\"blake pell\"", new[] { "blake pell" })]
+    [InlineData("  one   \"two words\" three ", new[] { "one", "two words", "three" })]
+    [InlineData("a \"\" \"b c", new[] { "a", "", "b c" })]
+    public void ArgumentsAreSplitAtSpacesOutsideQuotes(string text, string[] expected)
     {
-        return new LaunchItem { Kind = LaunchItemKind.Script, Name = "Test", Script = script };
+        Assert.Equal(expected, ScriptArguments.Split(text));
+    }
+
+    [Theory]
+    [InlineData("[%1] [%2] [%3]", "one \"two words\"", "[one] [two words] []")]
+    [InlineData("%1%2", "a b", "ab")]
+    [InlineData("100%% %%1", "a", "100% %1")]
+    [InlineData("?q=a%20b%2F%1", "x", "?q=a%20b%2Fx")]
+    [InlineData("i % 2", "x", "i % 2")]
+    public void PlaceholdersAreReplaced(string script, string arguments, string expected)
+    {
+        Assert.Equal(expected, ScriptArguments.Apply(script, arguments));
+    }
+
+    [Theory]
+    [InlineData("search(\"%1\")", true)]
+    [InlineData("search(\"%0\")", true)]
+    [InlineData("search(\"a%20b\", \"%%1\")", false)]
+    public void ScriptSaysWhetherItUsesArguments(string script, bool expected)
+    {
+        Assert.Equal(expected, ScriptArguments.IsUsedBy(script));
+    }
+
+    [Theory]
+    [InlineData("\"%0\"")]
+    [InlineData("'%0'")]
+    [InlineData("`%0`")]
+    public async Task ScriptReceivesArgumentsExactlyAsTyped(string literal)
+    {
+        const string text = "it's C:\\new `x` ${1 + 1} $5 \"two words\" 50%";
+        var host = new ScriptHost();
+        var result = await host.RunAsync(CreateScript($"globals[\"value\"] = {literal};"), text);
+
+        Assert.Null(result.Error);
+        Assert.Equal(text, host.Environment.Globals["value"]);
+    }
+
+    [Fact]
+    public void TypingTheNameOfAScriptAndASpaceSelectsIt()
+    {
+        var kb = CreateScript("", "kb");
+        var add = CreateScript("", "KB Add");
+        var viewer = new LaunchItem { Name = "KB Viewer", Target = "viewer.exe" };
+        LaunchItem[] items = [viewer, new LaunchItem { Kind = LaunchItemKind.Folder, Items = [kb] }, add];
+
+        Assert.Equal([kb, add, viewer], LauncherLibrary.Search(items, "kb "));
+        Assert.Equal([kb], LauncherLibrary.Search(items, "KB test"));
+        Assert.Equal([kb, viewer], LauncherLibrary.Search(items, "kb v"));
+        Assert.Equal([add, kb], LauncherLibrary.Search(items, "kb add \"two words\""));
+        Assert.Equal([viewer, kb], LauncherLibrary.Search(items, "kb viewer"));
+        Assert.Equal([add, kb], LauncherLibrary.Search(items, "kb add"));
+        Assert.Empty(LauncherLibrary.Search(items, "kbtest"));
+
+        Assert.Equal("\"two words\" x", LauncherLibrary.GetArguments(kb, " kb  \"two words\" x "));
+        Assert.Equal("", LauncherLibrary.GetArguments(kb, "kb "));
+        Assert.Null(LauncherLibrary.GetArguments(kb, "kb"));
+        Assert.Null(LauncherLibrary.GetArguments(viewer, "KB Viewer x"));
+    }
+
+    private static LaunchItem CreateScript(string script, string name = "Test")
+    {
+        return new LaunchItem { Kind = LaunchItemKind.Script, Name = name, Script = script };
     }
 }

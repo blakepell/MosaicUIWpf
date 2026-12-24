@@ -17,6 +17,9 @@ namespace Launcher.Common;
 /// </summary>
 public sealed class LauncherViewModel : ObservableObject
 {
+    private LaunchItem? _completedScript;
+    private bool _isCompleting;
+
     public AppSettings Settings { get; } = AppServices.GetRequiredService<AppSettings>();
 
     public ObservableCollection<LaunchItem> Items => this.Settings.Items;
@@ -28,7 +31,13 @@ public sealed class LauncherViewModel : ObservableObject
         {
             if (this.SetProperty(ref field, value))
             {
-                this.UpdateResults();
+                // Completing a name keeps the results, so the user can still move to another one.
+                if (!_isCompleting)
+                {
+                    this.UpdateResults();
+                }
+
+                this.UpdateArgumentScript();
             }
         }
     } = "";
@@ -39,6 +48,27 @@ public sealed class LauncherViewModel : ObservableObject
     /// Gets the items that match <see cref="SearchText"/>, best match first.
     /// </summary>
     public IReadOnlyList<LaunchItem> Results { get; private set => this.SetProperty(ref field, value); } = [];
+
+    /// <summary>
+    /// Gets or sets the search result that is selected.
+    /// </summary>
+    public LaunchItem? SelectedResult
+    {
+        get;
+        set
+        {
+            if (this.SetProperty(ref field, value))
+            {
+                this.UpdateArgumentScript();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets the selected script when <see cref="SearchText"/> is its name and a space, so that the user is typing its
+    /// arguments.
+    /// </summary>
+    public LaunchItem? ArgumentScript { get; private set => this.SetProperty(ref field, value); }
 
     /// <summary>
     /// Gets or sets a value that indicates whether the launcher stays open when it loses focus. This lasts until it closes.
@@ -53,6 +83,38 @@ public sealed class LauncherViewModel : ObservableObject
     public void UpdateResults()
     {
         this.IsSearching = !string.IsNullOrWhiteSpace(this.SearchText);
-        this.Results = LauncherLibrary.Search(this.Items, this.SearchText);
+        var results = LauncherLibrary.Search(this.Items, this.SearchText, out var scripts);
+
+        // Once the user chose a script, what follows its name can only be its arguments.
+        if (_completedScript is not null && scripts.Contains(_completedScript))
+        {
+            this.Results = [_completedScript];
+            return;
+        }
+
+        _completedScript = null;
+        this.Results = results;
+    }
+
+    /// <summary>
+    /// Replaces the search text with a script's name and a space, which are followed by any arguments that were already
+    /// typed for it.
+    /// </summary>
+    public void CompleteScript(LaunchItem script)
+    {
+        _completedScript = script;
+        _isCompleting = true;
+        this.SearchText = $"{script.Name.Trim()} {this.GetArguments(script)}";
+        _isCompleting = false;
+    }
+
+    /// <summary>
+    /// Returns what was typed after a script's name, or an empty string when the search text is not that name.
+    /// </summary>
+    public string GetArguments(LaunchItem script) => LauncherLibrary.GetArguments(script, this.SearchText) ?? "";
+
+    private void UpdateArgumentScript()
+    {
+        this.ArgumentScript = this.SelectedResult is { } item && LauncherLibrary.GetArguments(item, this.SearchText) is not null ? item : null;
     }
 }

@@ -268,6 +268,12 @@ public class ScriptEditorControl : Control
     public Func<string, CancellationToken, Task>? SaveTextAsync { get; set; }
 
     /// <summary>
+    /// Gets or sets a callback that receives the text and returns the script to execute, for example to replace
+    /// placeholders. The editor's text does not change. When this is null, the text runs as it is.
+    /// </summary>
+    public Func<string, string>? PrepareScript { get; set; }
+
+    /// <summary>
     /// Gets or sets a callback that shows the script save dialog and returns whether a file was selected.
     /// </summary>
     public Func<SaveFileDialog, bool>? ShowSaveDialog { get; set; }
@@ -342,7 +348,7 @@ public class ScriptEditorControl : Control
         try
         {
             RaiseEvent(new RoutedEventArgs(ExecutingEvent, this));
-            await environment.ExecuteAsync(code, source.Token);
+            await environment.ExecuteAsync(PrepareScript?.Invoke(code) ?? code, source.Token);
         }
         catch (OperationCanceledException) when (source.IsCancellationRequested)
         {
