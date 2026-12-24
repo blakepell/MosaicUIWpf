@@ -1,0 +1,159 @@
+<UserControl
+    x:Class="Launcher.Views.PropertiesPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:models="clr-namespace:Launcher.Models"
+    xmlns:mosaic="http://schemas.apexgate.net/wpf/mosaic-ui"
+    Focusable="False">
+    <DockPanel>
+        <Border
+            Padding="24,12"
+            Background="{StaticResource BarBackground}"
+            CornerRadius="0,0,11,11"
+            DockPanel.Dock="Bottom">
+            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                <Button
+                    MinWidth="84"
+                    Margin="0,0,8,0"
+                    Click="Cancel_OnClick"
+                    Content="Cancel"
+                    Style="{StaticResource LauncherButton}" />
+                <Button
+                    MinWidth="84"
+                    Click="Save_OnClick"
+                    Content="Save"
+                    IsDefault="True"
+                    Style="{StaticResource PrimaryButton}" />
+            </StackPanel>
+        </Border>
+
+        <ScrollViewer Padding="24,0,24,16" Focusable="False" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="0,0,6,0">
+                <DockPanel Margin="0,4,0,0">
+                    <Border
+                        Width="76"
+                        Height="76"
+                        Margin="0,0,16,0"
+                        Background="{StaticResource TileBackground}"
+                        BorderBrush="{StaticResource TileBorder}"
+                        BorderThickness="1"
+                        CornerRadius="10">
+                        <ContentPresenter
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Content="{Binding}"
+                            ContentTemplate="{StaticResource LaunchIcon}" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <Button
+                                Margin="0,0,8,0"
+                                Click="ChangeIcon_OnClick"
+                                Content="Change icon..."
+                                Style="{StaticResource LauncherButton}" />
+                            <Button
+                                Click="ResetIcon_OnClick"
+                                Content="Use default icon"
+                                IsEnabled="{Binding HasCustomIcon}"
+                                Style="{StaticResource LauncherButton}" />
+                        </StackPanel>
+                        <TextBlock
+                            x:Name="Usage"
+                            Margin="1,9,0,0"
+                            FontSize="12"
+                            Foreground="{StaticResource TertiaryText}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </DockPanel>
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Name" />
+                <TextBox
+                    x:Name="NameField"
+                    AutomationProperties.Name="Name"
+                    Style="{StaticResource Field}"
+                    Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+
+                <StackPanel x:Name="TargetFields">
+                    <TextBlock
+                        x:Name="TargetLabel"
+                        Style="{StaticResource FieldLabel}"
+                        Text="Program, file, or address" />
+                    <DockPanel>
+                        <Button
+                            x:Name="BrowseTarget"
+                            Margin="8,0,0,0"
+                            Click="BrowseTarget_OnClick"
+                            Content="Browse..."
+                            DockPanel.Dock="Right"
+                            Style="{StaticResource LauncherButton}" />
+                        <TextBox
+                            x:Name="TargetField"
+                            AutomationProperties.Name="Target"
+                            Style="{StaticResource Field}"
+                            Text="{Binding Target}" />
+                    </DockPanel>
+
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="Arguments" />
+                    <TextBox
+                        x:Name="ArgumentsField"
+                        AutomationProperties.Name="Arguments"
+                        FontFamily="Cascadia Mono, Consolas"
+                        Style="{StaticResource Field}"
+                        Text="{Binding Arguments}" />
+                </StackPanel>
+
+                <StackPanel x:Name="ProgramFields">
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="Start in" />
+                    <DockPanel>
+                        <Button
+                            Margin="8,0,0,0"
+                            Click="BrowseDirectory_OnClick"
+                            Content="Browse..."
+                            DockPanel.Dock="Right"
+                            Style="{StaticResource LauncherButton}" />
+                        <TextBox
+                            AutomationProperties.Name="Start in"
+                            Style="{StaticResource Field}"
+                            Text="{Binding WorkingDirectory}"
+                            ToolTip="Leave empty to use the program's own directory" />
+                    </DockPanel>
+
+                    <Grid Margin="0,14,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock
+                                Margin="0,0,0,5"
+                                Style="{StaticResource FieldLabel}"
+                                Text="Window" />
+                            <mosaic:EnumComboBox
+                                Width="180"
+                                Height="34"
+                                HorizontalAlignment="Left"
+                                VerticalContentAlignment="Center"
+                                AutomationProperties.Name="Window"
+                                EnumType="{x:Type models:LaunchWindowState}"
+                                SelectedValue="{Binding WindowState}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock
+                                Margin="0,0,0,8"
+                                Style="{StaticResource FieldLabel}"
+                                Text="Run as administrator" />
+                            <mosaic:ToggleSwitch
+                                Width="54"
+                                HorizontalAlignment="Left"
+                                AutomationProperties.Name="Run as administrator"
+                                FocusVisualStyle="{StaticResource LauncherFocus}"
+                                IsOn="{Binding RunAsAdministrator}"
+                                OffText=""
+                                OnText="" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

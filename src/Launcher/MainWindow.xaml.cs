@@ -1,0 +1,810 @@
+/*
+ * Mosaic UI for WPF
+ *
+ * @project lead      : Blake Pell
+ * @website           : https://www.blakepell.com
+ * @website           : https://www.apexgate.net
+ * @copyright         : Copyright (c), 2023-2026 All rights reserved.
+ * @license           : MIT - https://opensource.org/license/mit/
+ */
+
+using System.Diagnostics;
+using System.Windows.Interop;
+using System.Windows.Media.Imaging;
+using Argus.Memory;
+using Launcher.Controls;
+using Launcher.Views;
+using Microsoft.Win32;
+using Mosaic.UI.Wpf.Controls;
+using Mosaic.UI.Wpf.Themes;
+
+namespace Launcher;
+
+/// <summary>
+/// The launcher's window. It is created once and hidden, not closed, when the user is done with it.
+/// </summary>
+public partial class MainWindow : Window, IDisposable
+{
+    private const string IconGlyphFont = "IconFont";
+
+    private readonly LauncherViewModel _viewModel = AppServices.GetRequiredService<LauncherViewModel>();
+    private readonly ThemeManager _themes = AppServices.GetRequiredService<ThemeManager>();
+    private readonly DispatcherTimer _saveTimer = new() { Interval = TimeSpan.FromSeconds(1) };
+    private readonly DispatcherTimer _wallpaperTimer = new() { Interval = TimeSpan.FromSeconds(1.5) };
+    private readonly DispatcherTimer _noticeTimer = new() { Interval = TimeSpan.FromSeconds(7) };
+    private readonly TrayIcon _tray;
+
+    private ControlWindowsKey? _openKey;
+    private (string, DateTime) _wallpaper;
+    private Action? _noticeAction;
+    private int _dialogCount;
+    private bool _isDisposed;
+
+    private AppSettings Settings => _viewModel.Settings;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="MainWindow"/> class and adds the launcher to the tray.
+    /// </summary>
+    public MainWindow()
+    {
+        this.DataContext = _viewModel;
+        this.InitializeComponent();
+
+        // A tool window stays out of Alt+Tab.
+        var handle = new WindowInteropHelper(this).EnsureHandle();
+        NativeMethods.AddExtendedStyle(handle, NativeMethods.WsExToolWindow);
+
+        _tray = this.CreateTrayIcon();
+        _saveTimer.Tick += (_, _) => this.SaveNow();
+        _wallpaperTimer.Tick += (_, _) => this.RefreshWallpaper();
+        _noticeTimer.Tick += (_, _) => this.HideNotice();
+        _viewModel.PropertyChanged += this.ViewModel_OnPropertyChanged;
+        this.Settings.PropertyChanged += this.Settings_OnPropertyChanged;
+        SystemEvents.UserPreferenceChanged += this.SystemEvents_OnUserPreferenceChanged;
+
+        _wallpaper = WindowsIntegration.GetWallpaperStamp();
+        this.ApplyTileSize();
+        this.ApplyBackdrop();
+        this.ApplyOpenKey();
+    }
+
+    /// <summary>
+    /// Removes the launcher from the tray and stops listening for the keys that open it.
+    /// </summary>
+    public void Dispose()
+    {
+        if (_isDisposed)
+        {
+            return;
+        }
+
+        _isDisposed = true;
+        SystemEvents.UserPreferenceChanged -= this.SystemEvents_OnUserPreferenceChanged;
+        _openKey?.Dispose();
+        _tray.Dispose();
+    }
+
+    #region Tray and settings
+
+    private TrayIcon CreateTrayIcon()
+    {
+        var menu = new ContextMenu();
+        menu.Items.Add(this.CreateMenuItem("Open launcher", "\uE80F", this.OpenLauncher));
+        menu.Items.Add(this.CreateMenuItem("Settings", "\uE713", () =>
+        {
+            this.OpenLauncher();
+            this.ShowSettings();
+        }));
+        menu.Items.Add(new Separator());
+        menu.Items.Add(this.CreateMenuItem("Exit", "\uE7E8", Application.Current.Shutdown));
+
+        var tray = new TrayIcon
+        {
+            Icon = new BitmapImage(new Uri("pack://application:,,,/Launcher;component/Assets/dashboard-48.png")),
+            ToolTipText = "Mosaic Launcher",
+            ContextMenu = menu
+        };
+        tray.MouseEnter += (_, _) => _isPointerOnTray = true;
+        tray.MouseLeave += (_, _) => _isPointerOnTray = false;
+        tray.LeftClick += (_, _) => this.ToggleFromTray();
+        tray.Show();
+        return tray;
+    }
+
+    private void Settings_OnPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        switch (e.PropertyName)
+        {
+            case nameof(AppSettings.TileSize) or nameof(AppSettings.ShowLabels):
+                this.ApplyTileSize();
+                this.PlaceWindow();
+                break;
+            case nameof(AppSettings.Columns) or nameof(AppSettings.Rows) or nameof(AppSettings.Position):
+                this.PlaceWindow();
+                break;
+            case nameof(AppSettings.Backdrop) or nameof(AppSettings.BackdropImage):
+                this.ApplyBackdrop();
+                break;
+            case nameof(AppSettings.BackdropShade):
+                Shade.Opacity = this.Settings.BackdropShade;
+                break;
+            case nameof(AppSettings.OpenWithControlWindows):
+                this.ApplyOpenKey();
+                break;
+        }
+
+        this.SaveSoon();
+    }
+
+    private void ApplyTileSize()
+    {
+        var (icon, _, _) = this.GetTileMetrics();
+        var resources = Application.Current.Resources;
+        resources["TileIconSize"] = icon;
+        resources["TileLabelVisibility"] = this.Settings.ShowLabels ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void ApplyOpenKey()
+    {
+        _openKey?.Dispose();
+        _openKey = this.Settings.OpenWithControlWindows ? new ControlWindowsKey(this.ToggleLauncher) : null;
+
+        if (_openKey is { IsActive: false })
+        {
+            this.ShowNotice("Windows did not allow Ctrl + Windows to open the launcher. Use the tray icon instead.");
+        }
+    }
+
+    private void ApplyBackdrop()
+    {
+        Shade.Opacity = this.Settings.BackdropShade;
+        _themes.AcrylicSource = this.Settings.Backdrop == LauncherBackdrop.Accent
+            ? AcrylicBackdropSource.SystemAccent
+            : AcrylicBackdropSource.DesktopWallpaper;
+
+        ImageSource? image = null;
+        if (this.Settings.Backdrop == LauncherBackdrop.Image && this.Settings.BackdropImage is { Length: > 0 } path)
+        {
+            try
+            {
+                // The image is blurred, so a small copy is enough.
+                var bitmap = new BitmapImage();
+                bitmap.BeginInit();
+                bitmap.CacheOption = BitmapCacheOption.OnLoad;
+                bitmap.DecodePixelWidth = 480;
+                bitmap.UriSource = new Uri(path);
+                bitmap.EndInit();
+                bitmap.Freeze();
+                image = bitmap;
+            }
+            catch (Exception ex) when (ex is IOException or NotSupportedException or UnauthorizedAccessException or UriFormatException
+                                           or System.Runtime.InteropServices.COMException or ArgumentException)
+            {
+                Trace.TraceWarning("The backdrop image {0} could not be read: {1}", path, ex.Message);
+                this.ShowNotice("The backdrop image could not be opened, so the desktop background is used.");
+            }
+        }
+
+        _themes.AcrylicImage = image;
+    }
+
+    private void SystemEvents_OnUserPreferenceChanged(object sender, UserPreferenceChangedEventArgs e)
+    {
+        // Windows sends this several times for one change, and before it finishes writing the new image.
+        if (e.Category is UserPreferenceCategory.Desktop or UserPreferenceCategory.General or UserPreferenceCategory.Color)
+        {
+            this.Dispatcher.BeginInvoke(() =>
+            {
+                _wallpaperTimer.Stop();
+                _wallpaperTimer.Start();
+            });
+        }
+    }
+
+    private void RefreshWallpaper()
+    {
+        _wallpaperTimer.Stop();
+        var stamp = WindowsIntegration.GetWallpaperStamp();
+        if (stamp != _wallpaper || this.Settings.Backdrop == LauncherBackdrop.Accent)
+        {
+            _wallpaper = stamp;
+            _themes.RefreshAcrylic();
+        }
+    }
+
+    /// <summary>
+    /// Saves after a short delay, so a series of changes is written once.
+    /// </summary>
+    private void SaveSoon()
+    {
+        _saveTimer.Stop();
+        _saveTimer.Start();
+    }
+
+    private void SaveNow()
+    {
+        _saveTimer.Stop();
+        App.SaveAppSettings();
+    }
+
+    #endregion
+
+    #region Items
+
+    private void Tile_OnClick(object sender, RoutedEventArgs e)
+    {
+        if (GetItem(e.OriginalSource) is { } item)
+        {
+            this.Activate(item);
+        }
+    }
+
+    private void Tile_OnPreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (GetItem(e.OriginalSource) is not { } item || sender is not TileGrid grid)
+        {
+            return;
+        }
+
+        var items = this.GetParent(item);
+        var index = items.IndexOf(item);
+        var key = e.Key == Key.System ? e.SystemKey : e.Key;
+
+        switch (key)
+        {
+            case Key.Delete:
+                this.RemoveItem(item);
+                grid.FocusItem(Math.Min(index, items.Count - 1));
+                break;
+            case Key.F2:
+                this.ShowProperties(item);
+                break;
+            case Key.Enter when Keyboard.Modifiers == ModifierKeys.Alt:
+                this.ShowProperties(item);
+                break;
+            case Key.Apps:
+            case Key.F10 when Keyboard.Modifiers == ModifierKeys.Shift:
+                this.ShowItemMenu(item, (FrameworkElement)e.OriginalSource, PlacementMode.Bottom);
+                break;
+            case Key.Left or Key.Right or Key.Up or Key.Down when Keyboard.Modifiers == ModifierKeys.Control:
+                var step = key switch { Key.Left => -1, Key.Right => 1, Key.Up => -grid.Columns, _ => grid.Columns };
+                var target = Math.Clamp(index + step, 0, items.Count - 1);
+                if (target != index)
+                {
+                    items.Move(index, target);
+                    grid.FocusItem(target);
+                    this.SaveSoon();
+                }
+
+                break;
+            default:
+                return;
+        }
+
+        e.Handled = true;
+    }
+
+    private void Item_OnPreviewMouseRightButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (GetItem(e.OriginalSource) is { } item)
+        {
+            this.ShowItemMenu(item, (FrameworkElement)sender, PlacementMode.MousePoint);
+            e.Handled = true;
+        }
+    }
+
+    /// <summary>
+    /// Finds the launch item that an element in a tile or a search result belongs to.
+    /// </summary>
+    private static LaunchItem? GetItem(object? source)
+    {
+        for (var element = source as DependencyObject; element is not (null or TileGrid or ListBox);
+             element = element is Visual ? VisualTreeHelper.GetParent(element) : LogicalTreeHelper.GetParent(element))
+        {
+            if (element is Button or ListBoxItem)
+            {
+                return ((FrameworkElement)element).DataContext as LaunchItem;
+            }
+        }
+
+        return null;
+    }
+
+    private ObservableCollection<LaunchItem> GetParent(LaunchItem item)
+    {
+        return LauncherLibrary.FindFolder(_viewModel.Items, item)?.Items ?? _viewModel.Items;
+    }
+
+    private void Activate(LaunchItem item)
+    {
+        if (item.IsFolder)
+        {
+            this.OpenFolder(item);
+        }
+        else
+        {
+            this.Launch(item);
+        }
+    }
+
+    private async void Launch(LaunchItem item, bool asAdministrator = false)
+    {
+        var launch = ItemLauncher.LaunchAsync(item, asAdministrator);
+
+        if (!_viewModel.IsPinned)
+        {
+            this.CloseLauncher();
+        }
+
+        var result = await launch;
+        if (result.IsLaunched)
+        {
+            this.SaveSoon();
+        }
+        else if (result.Error is { } error)
+        {
+            this.OpenLauncher();
+            this.ShowNotice($"{item.Name} could not be opened. {error}", "Properties", () => this.ShowProperties(item));
+        }
+    }
+
+    private void RemoveItem(LaunchItem item)
+    {
+        if (LauncherLibrary.Remove(_viewModel.Items, item) is not { } removed)
+        {
+            return;
+        }
+
+        this.ItemsChanged();
+        this.ShowNotice($"Removed {item.Name}", "Undo", () =>
+        {
+            LauncherLibrary.Restore(_viewModel.Items, removed);
+            this.ItemsChanged();
+        });
+    }
+
+    /// <summary>
+    /// Updates everything that depends on the items after they were added, moved, or removed.
+    /// </summary>
+    private void ItemsChanged()
+    {
+        if (_viewModel.OpenFolder is { } folder && !_viewModel.Items.Contains(folder))
+        {
+            this.CloseFolder();
+        }
+
+        _viewModel.UpdateResults();
+        this.SaveSoon();
+    }
+
+    private void AddItems(IEnumerable<LaunchItem> items, ObservableCollection<LaunchItem>? parent = null, int index = int.MaxValue)
+    {
+        parent ??= _viewModel.Items;
+        index = Math.Min(index, parent.Count);
+
+        foreach (var item in items)
+        {
+            parent.Insert(index++, item);
+        }
+
+        this.ItemsChanged();
+    }
+
+    private void AddButton_OnClick(object sender, RoutedEventArgs e)
+    {
+        var menu = new ContextMenu { PlacementTarget = AddButton, Placement = PlacementMode.Bottom };
+        menu.Items.Add(this.CreateMenuItem("Installed and Microsoft Store apps...", "\uE719", this.ShowAppPicker));
+        menu.Items.Add(this.CreateMenuItem("Programs and files...", "\uE8E5", this.BrowseForFiles));
+        menu.Items.Add(this.CreateMenuItem("Directories...", "\uE8B7", this.BrowseForDirectories));
+        menu.IsOpen = true;
+    }
+
+    private void AddApps_OnClick(object sender, RoutedEventArgs e) => this.ShowAppPicker();
+
+    private void AddFiles_OnClick(object sender, RoutedEventArgs e) => this.BrowseForFiles();
+
+    private void BrowseForFiles()
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "Add to Launcher",
+            Multiselect = true,
+
+            // Adding the shortcut itself keeps its name, arguments, and icon.
+            DereferenceLinks = false,
+            Filter = "Programs and shortcuts|*.exe;*.lnk;*.url;*.bat;*.cmd;*.ps1;*.msc;*.appref-ms|All files|*.*"
+        };
+
+        if (this.ShowDialog(dialog))
+        {
+            this.AddItems(dialog.FileNames.Select(ShortcutReader.FromPath).ToList());
+        }
+    }
+
+    private void BrowseForDirectories()
+    {
+        var dialog = new OpenFolderDialog { Title = "Add to Launcher", Multiselect = true };
+        if (this.ShowDialog(dialog))
+        {
+            this.AddItems(dialog.FolderNames.Select(ShortcutReader.FromPath).ToList());
+        }
+    }
+
+    /// <summary>
+    /// Shows a Windows dialog without letting the launcher close while the dialog has the focus.
+    /// </summary>
+    private bool ShowDialog(CommonDialog dialog)
+    {
+        _dialogCount++;
+
+        try
+        {
+            return dialog.ShowDialog(this) == true;
+        }
+        finally
+        {
+            _dialogCount--;
+            this.Activate();
+        }
+    }
+
+    private void ShowItemMenu(LaunchItem item, FrameworkElement target, PlacementMode placement)
+    {
+        var menu = new ContextMenu { PlacementTarget = target, Placement = placement };
+
+        if (item.IsFolder)
+        {
+            menu.Items.Add(this.CreateMenuItem("Open", "\uE8B7", () => this.OpenFolder(item)));
+            menu.Items.Add(this.CreateMenuItem("Rename", "\uE8AC", () =>
+            {
+                this.OpenFolder(item);
+                FolderTitle.Focus();
+                FolderTitle.SelectAll();
+            }));
+            menu.Items.Add(this.CreateMenuItem("Ungroup", "\uE8A9", () =>
+            {
+                LauncherLibrary.Ungroup(_viewModel.Items, item);
+                this.ItemsChanged();
+            }));
+        }
+        else
+        {
+            menu.Items.Add(this.CreateMenuItem("Open", "\uE8A7", () => this.Launch(item)));
+
+            if (item.Kind == LaunchItemKind.File && !IconService.IsAddress(item.Target))
+            {
+                menu.Items.Add(this.CreateMenuItem("Run as administrator", "\uE7EF", () => this.Launch(item, true)));
+                menu.Items.Add(this.CreateMenuItem("Open file location", "\uE838", () => this.OpenFileLocation(item)));
+            }
+
+            if (LauncherLibrary.FindFolder(_viewModel.Items, item) is not null)
+            {
+                menu.Items.Add(new Separator());
+                menu.Items.Add(this.CreateMenuItem("Move out of folder", "\uE8DE", () =>
+                {
+                    LauncherLibrary.MoveOutOfFolder(_viewModel.Items, item);
+                    this.ItemsChanged();
+                }));
+            }
+        }
+
+        menu.Items.Add(new Separator());
+        menu.Items.Add(this.CreateMenuItem("Properties", "\uE946", () => this.ShowProperties(item)));
+        menu.Items.Add(this.CreateMenuItem(item.IsFolder ? "Remove folder and its items" : "Remove", "\uE74D", () => this.RemoveItem(item)));
+        menu.IsOpen = true;
+    }
+
+    private MenuItem CreateMenuItem(string header, string glyph, Action action)
+    {
+        var icon = new TextBlock { Text = glyph, FontSize = 14, VerticalAlignment = VerticalAlignment.Center };
+        icon.SetResourceReference(TextBlock.FontFamilyProperty, IconGlyphFont);
+        var item = new MenuItem { Header = header, Icon = icon };
+        item.Click += (_, _) => action();
+        return item;
+    }
+
+    private void OpenFileLocation(LaunchItem item)
+    {
+        var path = IconService.FindOnPath(Environment.ExpandEnvironmentVariables(item.Target).Trim('"'));
+        if (!File.Exists(path) && !Directory.Exists(path))
+        {
+            this.ShowNotice($"{path} was not found.");
+            return;
+        }
+
+        Process.Start("explorer.exe", $"/select,\"{path}\"")?.Dispose();
+        if (!_viewModel.IsPinned)
+        {
+            this.CloseLauncher();
+        }
+    }
+
+    #endregion
+
+    #region Search and keyboard
+
+    private void ViewModel_OnPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        switch (e.PropertyName)
+        {
+            case nameof(LauncherViewModel.IsSearching):
+                PinnedView.Visibility = _viewModel.IsSearching ? Visibility.Collapsed : Visibility.Visible;
+                ResultsView.Visibility = _viewModel.IsSearching ? Visibility.Visible : Visibility.Collapsed;
+                break;
+            case nameof(LauncherViewModel.Results):
+                ResultsList.SelectedIndex = _viewModel.Results.Count > 0 ? 0 : -1;
+                break;
+        }
+    }
+
+    private void Window_OnPreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape)
+        {
+            this.GoBack();
+            e.Handled = true;
+            return;
+        }
+
+        if (SheetLayer.IsVisible)
+        {
+            return;
+        }
+
+        if (FolderTitle.IsKeyboardFocused && e.Key == Key.Enter)
+        {
+            FolderGrid.FocusItem(0);
+            e.Handled = true;
+        }
+        else if (SearchInput.IsKeyboardFocused)
+        {
+            e.Handled = this.NavigateFromSearch(e.Key);
+        }
+    }
+
+    /// <summary>
+    /// Leaves whatever the user opened last: a drag, a panel, a folder, a search, or the launcher itself.
+    /// </summary>
+    private void GoBack()
+    {
+        if (_drag is not null)
+        {
+            this.CancelDrag();
+        }
+        else if (SheetLayer.IsVisible)
+        {
+            this.CloseSheet();
+        }
+        else if (_viewModel.OpenFolder is not null)
+        {
+            this.CloseFolder();
+        }
+        else if (_viewModel.SearchText.Length > 0)
+        {
+            _viewModel.SearchText = "";
+            SearchInput.Focus();
+        }
+        else
+        {
+            this.CloseLauncher();
+        }
+    }
+
+    private bool NavigateFromSearch(Key key)
+    {
+        if (!_viewModel.IsSearching)
+        {
+            if (key == Key.Down)
+            {
+                PinnedGrid.FocusItem(PinnedGrid.PageIndex * PinnedGrid.Columns * PinnedGrid.Rows);
+                return true;
+            }
+
+            return false;
+        }
+
+        switch (key)
+        {
+            case Key.Down or Key.Up when _viewModel.Results.Count > 0:
+                var step = key == Key.Down ? 1 : -1;
+                ResultsList.SelectedIndex = Math.Clamp(ResultsList.SelectedIndex + step, 0, _viewModel.Results.Count - 1);
+                ResultsList.ScrollIntoView(ResultsList.SelectedItem);
+                return true;
+            case Key.Enter:
+                if (ResultsList.SelectedItem is LaunchItem item)
+                {
+                    this.Launch(item);
+                }
+
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    private void Window_OnPreviewTextInput(object sender, TextCompositionEventArgs e)
+    {
+        // Typing anywhere starts a search, unless the text belongs to another box.
+        if (Keyboard.FocusedElement is TextBox || SheetLayer.IsVisible || _viewModel.OpenFolder is not null
+            || string.IsNullOrWhiteSpace(e.Text) || char.IsControl(e.Text[0]))
+        {
+            return;
+        }
+
+        SearchInput.Focus();
+        _viewModel.SearchText += e.Text;
+        SearchInput.CaretIndex = SearchInput.Text.Length;
+        e.Handled = true;
+    }
+
+    private void Results_OnPreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (GetItem(e.OriginalSource) is { } item)
+        {
+            this.Launch(item);
+            e.Handled = true;
+        }
+    }
+
+    #endregion
+
+    #region Folders, panels, and notices
+
+    private void OpenFolder(LaunchItem folder)
+    {
+        // Grow from the folder's tile. The grid shows another page, or search results, when the tile is not visible.
+        var origin = new Point(0.5, 0.5);
+        if (PinnedGrid.IsVisible && PinnedGrid.ItemContainerGenerator.ContainerFromItem(folder) is FrameworkElement tile)
+        {
+            var center = tile.TranslatePoint(new Point(tile.ActualWidth / 2, tile.ActualHeight / 2), LauncherPanel);
+            origin = new Point(Math.Clamp(center.X / LauncherPanel.ActualWidth, 0, 1), Math.Clamp(center.Y / LauncherPanel.ActualHeight, 0, 1));
+        }
+
+        _viewModel.OpenFolder = folder;
+        FolderGrid.ItemsSource = folder.Items;
+        FolderGrid.JumpToPage(0);
+        FolderCard.RenderTransformOrigin = origin;
+        FolderLayer.Visibility = Visibility.Visible;
+        Motion.Set(FolderLayer, OpacityProperty, 0);
+        Motion.Set(FolderScale, ScaleTransform.ScaleXProperty, 0.8);
+        Motion.Set(FolderScale, ScaleTransform.ScaleYProperty, 0.8);
+        Motion.Animate(FolderLayer, OpacityProperty, 1, 160);
+        Motion.Animate(FolderScale, ScaleTransform.ScaleXProperty, 1, 260);
+        Motion.Animate(FolderScale, ScaleTransform.ScaleYProperty, 1, 260);
+        FolderGrid.FocusItem(0);
+    }
+
+    private void CloseFolder()
+    {
+        if (_viewModel.OpenFolder is not { } folder)
+        {
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(folder.Name))
+        {
+            folder.Name = "Folder";
+        }
+
+        // Its name can have been edited.
+        this.SaveSoon();
+        _viewModel.OpenFolder = null;
+        PinnedGrid.FocusItem(_viewModel.Items.IndexOf(folder));
+        Motion.Animate(FolderScale, ScaleTransform.ScaleXProperty, 0.88, 130, true);
+        Motion.Animate(FolderScale, ScaleTransform.ScaleYProperty, 0.88, 130, true);
+        Motion.Animate(FolderLayer, OpacityProperty, 0, 130, true, () =>
+        {
+            if (_viewModel.OpenFolder is null)
+            {
+                FolderLayer.Visibility = Visibility.Collapsed;
+                FolderGrid.ItemsSource = null;
+            }
+        });
+    }
+
+    private void FolderBackground_OnMouseLeftButtonDown(object sender, MouseButtonEventArgs e) => this.CloseFolder();
+
+    private void ShowSheet(string title, FrameworkElement content)
+    {
+        SheetTitle.Text = title;
+        SheetContent.Content = content;
+        SheetLayer.Visibility = Visibility.Visible;
+        Motion.Set(SheetLayer, OpacityProperty, 0);
+        Motion.Set(SheetOffset, TranslateTransform.YProperty, 36);
+        Motion.Animate(SheetLayer, OpacityProperty, 1, 160);
+        Motion.Animate(SheetOffset, TranslateTransform.YProperty, 0, 300);
+        this.Dispatcher.BeginInvoke(() => content.MoveFocus(new TraversalRequest(FocusNavigationDirection.First)), DispatcherPriority.Input);
+    }
+
+    private void CloseSheet()
+    {
+        var content = SheetContent.Content;
+        Motion.Animate(SheetOffset, TranslateTransform.YProperty, 24, 130, true);
+        Motion.Animate(SheetLayer, OpacityProperty, 0, 130, true, () =>
+        {
+            // Another panel can have opened during the animation.
+            if (ReferenceEquals(SheetContent.Content, content))
+            {
+                SheetLayer.Visibility = Visibility.Collapsed;
+                SheetContent.Content = null;
+            }
+        });
+
+        if (_viewModel.OpenFolder is null)
+        {
+            SearchInput.Focus();
+        }
+        else
+        {
+            FolderGrid.FocusItem(0);
+        }
+    }
+
+    private void CloseSheet_OnClick(object sender, RoutedEventArgs e) => this.CloseSheet();
+
+    private void SheetBackground_OnMouseLeftButtonDown(object sender, MouseButtonEventArgs e) => this.CloseSheet();
+
+    private void Settings_OnClick(object sender, RoutedEventArgs e) => this.ShowSettings();
+
+    private void ShowSettings() => this.ShowSheet("Settings", new SettingsPanel(this.Settings, this.ShowDialog));
+
+    private void ShowProperties(LaunchItem item)
+    {
+        var panel = new PropertiesPanel(item, this.ShowDialog);
+        panel.Finished += (_, isSaved) =>
+        {
+            if (isSaved)
+            {
+                this.ItemsChanged();
+            }
+
+            this.CloseSheet();
+        };
+        this.ShowSheet("Properties", panel);
+    }
+
+    private void ShowAppPicker()
+    {
+        var panel = new AppPickerPanel();
+        panel.Chosen += (_, items) =>
+        {
+            this.AddItems(items);
+            this.CloseSheet();
+            PinnedGrid.PageIndex = PinnedGrid.PageCount - 1;
+        };
+        this.ShowSheet("Add apps", panel);
+    }
+
+    private void ShowNotice(string message, string? actionText = null, Action? action = null)
+    {
+        _noticeAction = action;
+        NoticeText.Text = message;
+        NoticeAction.Content = actionText;
+        NoticeAction.Visibility = action is null ? Visibility.Collapsed : Visibility.Visible;
+        Notice.Visibility = Visibility.Visible;
+        Motion.Animate(Notice, OpacityProperty, 1, 180);
+        _noticeTimer.Stop();
+        _noticeTimer.Start();
+    }
+
+    private void HideNotice()
+    {
+        _noticeTimer.Stop();
+        Motion.Animate(Notice, OpacityProperty, 0, 150, true, () =>
+        {
+            if (!_noticeTimer.IsEnabled)
+            {
+                Notice.Visibility = Visibility.Collapsed;
+            }
+        });
+    }
+
+    private void NoticeAction_OnClick(object sender, RoutedEventArgs e)
+    {
+        var action = _noticeAction;
+        this.HideNotice();
+        action?.Invoke();
+    }
+
+    #endregion
+}

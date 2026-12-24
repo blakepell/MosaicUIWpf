@@ -1,0 +1,316 @@
+/*
+ * Mosaic UI for WPF
+ *
+ * @project lead      : Blake Pell
+ * @website           : https://www.blakepell.com
+ * @website           : https://www.apexgate.net
+ * @copyright         : Copyright (c), 2023-2026 All rights reserved.
+ * @license           : MIT - https://opensource.org/license/mit/
+ */
+
+using System.Text.Json.Serialization;
+
+namespace Launcher.Models;
+
+/// <summary>
+/// Specifies what a launch item opens.
+/// </summary>
+[JsonConverter(typeof(JsonStringEnumConverter<LaunchItemKind>))]
+public enum LaunchItemKind
+{
+    /// <summary>
+    /// A program, document, directory, or web address that Windows can open.
+    /// </summary>
+    File,
+
+    /// <summary>
+    /// An installed app that is identified by its application user model ID, such as a Microsoft Store app.
+    /// </summary>
+    App,
+
+    /// <summary>
+    /// A group of other launch items.
+    /// </summary>
+    Folder
+}
+
+/// <summary>
+/// Specifies how a program's first window opens.
+/// </summary>
+[JsonConverter(typeof(JsonStringEnumConverter<LaunchWindowState>))]
+public enum LaunchWindowState
+{
+    Normal,
+    Minimized,
+    Maximized
+}
+
+/// <summary>
+/// An entry in the launcher: something to open, or a folder of entries.
+/// </summary>
+public sealed class LaunchItem : ObservableObject
+{
+    private const int PreviewCount = 4;
+
+    private ImageSource? _icon;
+    private bool _iconRequested;
+    private int _iconVersion;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="LaunchItem"/> class.
+    /// </summary>
+    public LaunchItem()
+    {
+        this.Items = [];
+    }
+
+    public LaunchItemKind Kind
+    {
+        get;
+        set
+        {
+            if (this.SetProperty(ref field, value))
+            {
+                this.OnPropertyChanged(nameof(this.IsFolder));
+            }
+        }
+    }
+
+    public string Name
+    {
+        get;
+        set
+        {
+            if (this.SetProperty(ref field, value))
+            {
+                this.OnPropertyChanged(nameof(this.Summary));
+            }
+        }
+    } = "";
+
+    /// <summary>
+    /// Gets or sets the path or address to open, or the application user model ID of an app.
+    /// </summary>
+    public string Target { get; set => this.SetProperty(ref field, value); } = "";
+
+    /// <summary>
+    /// Gets or sets the command line arguments that are passed to the target.
+    /// </summary>
+    public string Arguments { get; set => this.SetProperty(ref field, value); } = "";
+
+    /// <summary>
+    /// Gets or sets the directory the program starts in. When it is empty, the target's own directory is used.
+    /// </summary>
+    public string WorkingDirectory { get; set => this.SetProperty(ref field, value); } = "";
+
+    public LaunchWindowState WindowState { get; set => this.SetProperty(ref field, value); }
+
+    public bool RunAsAdministrator { get; set => this.SetProperty(ref field, value); }
+
+    /// <summary>
+    /// Gets or sets the icon that a shortcut chose for itself, as a path that can end with a comma and an icon index.
+    /// </summary>
+    public string? IconLocation { get; set => this.SetProperty(ref field, value); }
+
+    /// <summary>
+    /// Gets or sets the image or icon file the user chose to replace the icon that Windows supplies.
+    /// </summary>
+    public string? CustomIcon
+    {
+        get;
+        set
+        {
+            if (this.SetProperty(ref field, value))
+            {
+                this.OnPropertyChanged(nameof(this.HasCustomIcon));
+                this.ReloadIcon();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets how many times the item was launched.
+    /// </summary>
+    public int LaunchCount
+    {
+        get;
+        set
+        {
+            if (this.SetProperty(ref field, value))
+            {
+                this.OnPropertyChanged(nameof(this.Summary));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets when the item was last launched, or <see langword="null"/> when it never was.
+    /// </summary>
+    public DateTimeOffset? LastLaunched
+    {
+        get;
+        set
+        {
+            if (this.SetProperty(ref field, value))
+            {
+                this.OnPropertyChanged(nameof(this.Summary));
+            }
+        }
+    }
+
+    public DateTimeOffset DateAdded { get; set; } = DateTimeOffset.Now;
+
+    /// <summary>
+    /// Gets or sets the contents of a folder. It is empty for every other kind of item.
+    /// </summary>
+    public ObservableCollection<LaunchItem> Items
+    {
+        get;
+        set
+        {
+            if (field is not null)
+            {
+                field.CollectionChanged -= this.Items_OnCollectionChanged;
+            }
+
+            field = value ?? [];
+            field.CollectionChanged += this.Items_OnCollectionChanged;
+            this.Items_OnCollectionChanged(null, null);
+        }
+    }
+
+    [JsonIgnore]
+    public bool IsFolder => this.Kind == LaunchItemKind.Folder;
+
+    [JsonIgnore]
+    public bool HasCustomIcon => !string.IsNullOrEmpty(this.CustomIcon);
+
+    /// <summary>
+    /// Gets the items whose icons are drawn on a folder's tile.
+    /// </summary>
+    [JsonIgnore]
+    public IReadOnlyList<LaunchItem> PreviewItems => this.Items.Take(PreviewCount).ToList();
+
+    /// <summary>
+    /// Gets the item's name and a short description of how it was used.
+    /// </summary>
+    [JsonIgnore]
+    public string Summary
+    {
+        get
+        {
+            if (this.IsFolder)
+            {
+                return $"{this.Name}\n{this.Items.Count} {(this.Items.Count == 1 ? "item" : "items")}";
+            }
+
+            return this.LaunchCount == 0
+                ? $"{this.Name}\nNot launched yet"
+                : $"{this.Name}\nLaunched {this.LaunchCount:N0} {(this.LaunchCount == 1 ? "time" : "times")}, last on {this.LastLaunched?.LocalDateTime:g}";
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets a value that indicates whether the user is dragging this item.
+    /// </summary>
+    [JsonIgnore]
+    public bool IsDragging { get; set => this.SetProperty(ref field, value); }
+
+    /// <summary>
+    /// Gets or sets a value that indicates whether dropping now would combine another item with this one.
+    /// </summary>
+    [JsonIgnore]
+    public bool IsDropTarget { get; set => this.SetProperty(ref field, value); }
+
+    /// <summary>
+    /// Gets the item's icon. It loads in the background the first time it is read, so it can be <see langword="null"/>.
+    /// </summary>
+    [JsonIgnore]
+    public ImageSource? Icon
+    {
+        get
+        {
+            if (!_iconRequested)
+            {
+                _iconRequested = true;
+                this.LoadIcon();
+            }
+
+            return _icon;
+        }
+    }
+
+    /// <summary>
+    /// Reads the icon again, for use after the target or the custom icon changed.
+    /// </summary>
+    public void ReloadIcon()
+    {
+        // An icon that nothing has asked for yet is read when a tile first shows it.
+        if (_iconRequested)
+        {
+            this.LoadIcon();
+        }
+    }
+
+    /// <summary>
+    /// Records that the item was launched.
+    /// </summary>
+    public void RecordLaunch(DateTimeOffset when)
+    {
+        this.LastLaunched = when;
+        this.LaunchCount++;
+    }
+
+    /// <summary>
+    /// Creates a copy whose properties can be edited without changing this item.
+    /// </summary>
+    public LaunchItem CreateDraft()
+    {
+        var draft = new LaunchItem { LaunchCount = this.LaunchCount, LastLaunched = this.LastLaunched, DateAdded = this.DateAdded };
+        draft.ApplyDraft(this);
+        return draft;
+    }
+
+    /// <summary>
+    /// Copies the properties the user can edit from another item.
+    /// </summary>
+    public void ApplyDraft(LaunchItem draft)
+    {
+        var targetChanged = this.Target != draft.Target || this.IconLocation != draft.IconLocation;
+        this.Kind = draft.Kind;
+        this.Name = draft.Name;
+        this.Target = draft.Target;
+        this.Arguments = draft.Arguments;
+        this.WorkingDirectory = draft.WorkingDirectory;
+        this.WindowState = draft.WindowState;
+        this.RunAsAdministrator = draft.RunAsAdministrator;
+        this.IconLocation = draft.IconLocation;
+        this.CustomIcon = draft.CustomIcon;
+
+        if (targetChanged)
+        {
+            this.ReloadIcon();
+        }
+    }
+
+    public override string ToString() => this.Name;
+
+    private async void LoadIcon()
+    {
+        // A slow result for an earlier target must not replace a newer one.
+        var version = ++_iconVersion;
+        var icon = await IconService.GetIconAsync(this.Kind, this.Target, this.IconLocation, this.CustomIcon);
+
+        if (version == _iconVersion)
+        {
+            _icon = icon;
+            this.OnPropertyChanged(nameof(this.Icon));
+        }
+    }
+
+    private void Items_OnCollectionChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs? e)
+    {
+        this.OnPropertyChanged(nameof(this.PreviewItems));
+        this.OnPropertyChanged(nameof(this.Summary));
+    }
+}

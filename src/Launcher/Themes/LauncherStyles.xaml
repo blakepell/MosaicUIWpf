@@ -1,0 +1,680 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:Launcher.Controls"
+    xmlns:models="clr-namespace:Launcher.Models"
+    xmlns:mosaic="http://schemas.apexgate.net/wpf/mosaic-ui"
+    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+    <!--  White tints over the Acrylic theme's blurred backdrop, in the same strengths as Music Vault's buttons.  -->
+    <SolidColorBrush x:Key="TileBackground" Color="#12FFFFFF" />
+    <SolidColorBrush x:Key="TileBorder" Color="#14FFFFFF" />
+    <SolidColorBrush x:Key="ButtonBackground" Color="#1AFFFFFF" />
+    <SolidColorBrush x:Key="ButtonBorder" Color="#24FFFFFF" />
+    <SolidColorBrush x:Key="FolderPlate" Color="#26FFFFFF" />
+    <SolidColorBrush x:Key="BarBackground" Color="#47000000" />
+    <SolidColorBrush x:Key="InsetBackground" Color="#4D000000" />
+    <SolidColorBrush x:Key="PanelBorder" Color="#33FFFFFF" />
+    <SolidColorBrush x:Key="PrimaryText" Color="White" />
+    <SolidColorBrush x:Key="SecondaryText" Color="#CCFFFFFF" />
+    <SolidColorBrush x:Key="TertiaryText" Color="#A6FFFFFF" />
+    <SolidColorBrush x:Key="TextOnAccent" Color="#FF101014" />
+
+    <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+    <FontFamily x:Key="TitleFont">Segoe UI Variable Display, Segoe UI</FontFamily>
+    <CornerRadius x:Key="LauncherButtonCornerRadius">8</CornerRadius>
+
+    <!--  MainWindow replaces these when the tile size or label settings change.  -->
+    <sys:Double x:Key="TileIconSize">44</sys:Double>
+    <Visibility x:Key="TileLabelVisibility">Visible</Visibility>
+
+    <BooleanToVisibilityConverter x:Key="BoolVisibility" />
+
+    <!--  Appears only during keyboard navigation.  -->
+    <Style x:Key="LauncherFocus" TargetType="Control">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Control">
+                    <Rectangle
+                        Margin="1"
+                        RadiusX="8"
+                        RadiusY="8"
+                        Stroke="{StaticResource PrimaryText}"
+                        StrokeThickness="1.5" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  #region Buttons  -->
+    <Style x:Key="LauncherButton" TargetType="ButtonBase">
+        <Setter Property="Background" Value="{StaticResource ButtonBackground}" />
+        <Setter Property="BorderBrush" Value="{StaticResource ButtonBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{StaticResource PrimaryText}" />
+        <Setter Property="Padding" Value="13,7" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource LauncherFocus}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ButtonBase">
+                    <Grid x:Name="Plate" SnapsToDevicePixels="True">
+                        <Border
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{StaticResource LauncherButtonCornerRadius}" />
+                        <Border
+                            x:Name="Halo"
+                            Background="White"
+                            CornerRadius="{StaticResource LauncherButtonCornerRadius}"
+                            Opacity="0" />
+                        <ContentPresenter
+                            Margin="{TemplateBinding Padding}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            RecognizesAccessKey="True" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation
+                                            Storyboard.TargetName="Halo"
+                                            Storyboard.TargetProperty="Opacity"
+                                            To=".12"
+                                            Duration="0:0:0.1" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation
+                                            Storyboard.TargetName="Halo"
+                                            Storyboard.TargetProperty="Opacity"
+                                            To="0"
+                                            Duration="0:0:0.18" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Plate" Property="Opacity" Value=".72" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Plate" Property="Opacity" Value=".38" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style
+        x:Key="PrimaryButton"
+        BasedOn="{StaticResource LauncherButton}"
+        TargetType="ButtonBase">
+        <Setter Property="Background" Value="{DynamicResource {x:Static mosaic:MosaicTheme.ControlSelectedBorderBrush}}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Foreground" Value="{StaticResource TextOnAccent}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style
+        x:Key="IconButton"
+        BasedOn="{StaticResource LauncherButton}"
+        TargetType="ButtonBase">
+        <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Foreground" Value="{StaticResource SecondaryText}" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Width" Value="36" />
+        <Setter Property="Height" Value="36" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="{StaticResource PrimaryText}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style
+        x:Key="IconToggle"
+        BasedOn="{StaticResource IconButton}"
+        TargetType="ToggleButton">
+        <Style.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource {x:Static mosaic:MosaicTheme.ControlSelectedBorderBrush}}" />
+                <Setter Property="Background" Value="{StaticResource ButtonBackground}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="PageBubble" TargetType="ToggleButton">
+        <Setter Property="Width" Value="18" />
+        <Setter Property="Height" Value="20" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource LauncherFocus}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Grid Background="Transparent">
+                        <Ellipse
+                            x:Name="Dot"
+                            Width="6"
+                            Height="6"
+                            Fill="White"
+                            Opacity=".4" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Dot" Property="Opacity" Value=".8" />
+                            <Setter TargetName="Dot" Property="Width" Value="8" />
+                            <Setter TargetName="Dot" Property="Height" Value="8" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Dot" Property="Opacity" Value="1" />
+                            <Setter TargetName="Dot" Property="Width" Value="9" />
+                            <Setter TargetName="Dot" Property="Height" Value="9" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!--  #endregion  -->
+
+    <!--  #region Tiles  -->
+    <!--  An item's icon, or a plate with the first few icons for a folder.  -->
+    <DataTemplate x:Key="LaunchIcon" DataType="{x:Type models:LaunchItem}">
+        <Grid Width="{DynamicResource TileIconSize}" Height="{DynamicResource TileIconSize}">
+            <TextBlock
+                x:Name="Placeholder"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                FontFamily="{StaticResource IconFont}"
+                FontSize="26"
+                Foreground="{StaticResource TertiaryText}"
+                Text="&#xECAA;"
+                Visibility="Collapsed" />
+            <Image
+                x:Name="Icon"
+                RenderOptions.BitmapScalingMode="HighQuality"
+                Source="{Binding Icon}"
+                Stretch="Uniform" />
+            <Border
+                x:Name="Folder"
+                Padding="3"
+                Background="{StaticResource FolderPlate}"
+                CornerRadius="9"
+                Visibility="Collapsed">
+                <ItemsControl Focusable="False" ItemsSource="{Binding PreviewItems}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="2" Rows="2" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type models:LaunchItem}">
+                            <Image
+                                Margin="2"
+                                RenderOptions.BitmapScalingMode="HighQuality"
+                                Source="{Binding Icon}"
+                                Stretch="Uniform" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
+        </Grid>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding Icon}" Value="{x:Null}">
+                <Setter TargetName="Placeholder" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding IsFolder}" Value="True" />
+                    <Condition Binding="{Binding HasCustomIcon}" Value="False" />
+                </MultiDataTrigger.Conditions>
+                <Setter TargetName="Placeholder" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="Icon" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="Folder" Property="Visibility" Value="Visible" />
+            </MultiDataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <Style x:Key="TileButton" TargetType="Button">
+        <Setter Property="Margin" Value="4" />
+        <Setter Property="Background" Value="{StaticResource TileBackground}" />
+        <Setter Property="BorderBrush" Value="{StaticResource TileBorder}" />
+        <Setter Property="Foreground" Value="{StaticResource PrimaryText}" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource LauncherFocus}" />
+        <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+        <Setter Property="ToolTip" Value="{Binding Summary}" />
+        <Setter Property="ToolTipService.InitialShowDelay" Value="700" />
+        <Setter Property="RenderTransformOrigin" Value=".5,.5" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid x:Name="Face" RenderTransformOrigin=".5,.5">
+                        <Grid.RenderTransform>
+                            <ScaleTransform x:Name="FaceScale" />
+                        </Grid.RenderTransform>
+                        <Border
+                            x:Name="Plate"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="10" />
+                        <Border
+                            x:Name="Halo"
+                            Background="White"
+                            CornerRadius="10"
+                            Opacity="0" />
+                        <StackPanel
+                            x:Name="Body"
+                            Margin="4,0"
+                            VerticalAlignment="Center">
+                            <ContentPresenter
+                                x:Name="Icon"
+                                HorizontalAlignment="Center"
+                                Content="{Binding}"
+                                ContentTemplate="{StaticResource LaunchIcon}"
+                                RenderTransformOrigin=".5,.5">
+                                <ContentPresenter.RenderTransform>
+                                    <ScaleTransform />
+                                </ContentPresenter.RenderTransform>
+                            </ContentPresenter>
+                            <TextBlock
+                                Margin="0,7,0,0"
+                                HorizontalAlignment="Center"
+                                FontSize="12"
+                                Text="{Binding Name}"
+                                TextTrimming="CharacterEllipsis"
+                                Visibility="{DynamicResource TileLabelVisibility}" />
+                        </StackPanel>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation
+                                            Storyboard.TargetName="Halo"
+                                            Storyboard.TargetProperty="Opacity"
+                                            To=".1"
+                                            Duration="0:0:0.1" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation
+                                            Storyboard.TargetName="Halo"
+                                            Storyboard.TargetProperty="Opacity"
+                                            To="0"
+                                            Duration="0:0:0.2" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation
+                                            Storyboard.TargetName="FaceScale"
+                                            Storyboard.TargetProperty="ScaleX"
+                                            To=".95"
+                                            Duration="0:0:0.08" />
+                                        <DoubleAnimation
+                                            Storyboard.TargetName="FaceScale"
+                                            Storyboard.TargetProperty="ScaleY"
+                                            To=".95"
+                                            Duration="0:0:0.08" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation
+                                            Storyboard.TargetName="FaceScale"
+                                            Storyboard.TargetProperty="ScaleX"
+                                            To="1"
+                                            Duration="0:0:0.16" />
+                                        <DoubleAnimation
+                                            Storyboard.TargetName="FaceScale"
+                                            Storyboard.TargetProperty="ScaleY"
+                                            To="1"
+                                            Duration="0:0:0.16" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <DataTrigger Binding="{Binding IsDragging}" Value="True">
+                            <Setter TargetName="Body" Property="Opacity" Value=".15" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IsDropTarget}" Value="True">
+                            <Setter TargetName="Plate" Property="BorderBrush" Value="{DynamicResource {x:Static mosaic:MosaicTheme.ControlSelectedBorderBrush}}" />
+                            <Setter TargetName="Plate" Property="BorderThickness" Value="2" />
+                            <Setter TargetName="Plate" Property="Background" Value="{StaticResource FolderPlate}" />
+                            <DataTrigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation
+                                            Storyboard.TargetName="Icon"
+                                            Storyboard.TargetProperty="RenderTransform.ScaleX"
+                                            To=".78"
+                                            Duration="0:0:0.14" />
+                                        <DoubleAnimation
+                                            Storyboard.TargetName="Icon"
+                                            Storyboard.TargetProperty="RenderTransform.ScaleY"
+                                            To=".78"
+                                            Duration="0:0:0.14" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </DataTrigger.EnterActions>
+                            <DataTrigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation
+                                            Storyboard.TargetName="Icon"
+                                            Storyboard.TargetProperty="RenderTransform.ScaleX"
+                                            To="1"
+                                            Duration="0:0:0.14" />
+                                        <DoubleAnimation
+                                            Storyboard.TargetName="Icon"
+                                            Storyboard.TargetProperty="RenderTransform.ScaleY"
+                                            To="1"
+                                            Duration="0:0:0.14" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </DataTrigger.ExitActions>
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="{x:Type controls:TileGrid}">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="KeyboardNavigation.DirectionalNavigation" Value="Contained" />
+        <Setter Property="KeyboardNavigation.TabNavigation" Value="Once" />
+        <Setter Property="ItemTemplate">
+            <Setter.Value>
+                <DataTemplate DataType="{x:Type models:LaunchItem}">
+                    <Button Style="{StaticResource TileButton}" />
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="ItemsPanel">
+            <Setter.Value>
+                <ItemsPanelTemplate>
+                    <controls:TilePanel
+                        Columns="{Binding Columns, RelativeSource={RelativeSource AncestorType={x:Type controls:TileGrid}}}"
+                        Rows="{Binding Rows, RelativeSource={RelativeSource AncestorType={x:Type controls:TileGrid}}}"
+                        TileHeight="{Binding TileHeight, RelativeSource={RelativeSource AncestorType={x:Type controls:TileGrid}}}" />
+                </ItemsPanelTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:TileGrid}">
+                    <StackPanel Background="Transparent">
+                        <Border
+                            x:Name="PART_Viewport"
+                            Background="Transparent"
+                            ClipToBounds="True">
+                            <Grid x:Name="PART_Scroller">
+                                <ItemsPresenter />
+                                <Canvas IsHitTestVisible="False">
+                                    <Rectangle
+                                        x:Name="PART_Caret"
+                                        Width="3"
+                                        Fill="{DynamicResource {x:Static mosaic:MosaicTheme.ControlSelectedBorderBrush}}"
+                                        RadiusX="1.5"
+                                        RadiusY="1.5"
+                                        Visibility="Collapsed" />
+                                </Canvas>
+                            </Grid>
+                        </Border>
+                        <StackPanel
+                            x:Name="PART_Bubbles"
+                            Height="20"
+                            Margin="0,8,0,0"
+                            HorizontalAlignment="Center"
+                            Orientation="Horizontal" />
+                    </StackPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  Shown under a dragged icon that is outside the launcher.  -->
+    <Style x:Key="RemoveLabel" TargetType="ContentControl">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Border
+                        Padding="10,5"
+                        Background="#F2C42B1C"
+                        CornerRadius="6">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock
+                                Margin="0,0,6,0"
+                                VerticalAlignment="Center"
+                                FontFamily="{StaticResource IconFont}"
+                                FontSize="12"
+                                Foreground="White"
+                                Text="&#xE74D;" />
+                            <TextBlock
+                                FontSize="12"
+                                Foreground="White"
+                                Text="Remove" />
+                        </StackPanel>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!--  #endregion  -->
+
+    <!--  #region Text boxes and lists  -->
+    <Style
+        x:Key="LauncherSearch"
+        BasedOn="{StaticResource {x:Type mosaic:SearchBox}}"
+        TargetType="mosaic:SearchBox">
+        <Setter Property="Height" Value="40" />
+        <Setter Property="FontSize" Value="14.5" />
+        <Setter Property="Background" Value="{StaticResource InsetBackground}" />
+        <Setter Property="Foreground" Value="{StaticResource PrimaryText}" />
+        <Setter Property="CaretBrush" Value="{StaticResource PrimaryText}" />
+        <Setter Property="BorderBrush" Value="{StaticResource ButtonBorder}" />
+        <Setter Property="SelectedBorderBrush" Value="{DynamicResource {x:Static mosaic:MosaicTheme.ControlSelectedBorderBrush}}" />
+        <Setter Property="ClearTextOnEnter" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="mosaic:SearchBox">
+                    <Border
+                        x:Name="Edge"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="20">
+                        <DockPanel>
+                            <TextBlock
+                                Width="42"
+                                VerticalAlignment="Center"
+                                DockPanel.Dock="Left"
+                                FontFamily="{StaticResource IconFont}"
+                                FontSize="15"
+                                Foreground="{StaticResource SecondaryText}"
+                                Text="&#xE721;"
+                                TextAlignment="Center" />
+                            <Border
+                                x:Name="PART_SearchBorder"
+                                Width="40"
+                                Background="Transparent"
+                                Cursor="Hand"
+                                DockPanel.Dock="Right"
+                                ToolTip="Clear"
+                                Visibility="Collapsed">
+                                <TextBlock
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    FontFamily="{StaticResource IconFont}"
+                                    FontSize="11"
+                                    Foreground="{StaticResource SecondaryText}"
+                                    Text="&#xE8BB;" />
+                            </Border>
+                            <Grid>
+                                <TextBlock
+                                    x:Name="Hint"
+                                    Margin="2,0,0,0"
+                                    VerticalAlignment="Center"
+                                    Foreground="{StaticResource TertiaryText}"
+                                    IsHitTestVisible="False"
+                                    Text="{TemplateBinding Watermark}"
+                                    TextTrimming="CharacterEllipsis"
+                                    Visibility="Collapsed" />
+                                <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" />
+                            </Grid>
+                        </DockPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="HasText" Value="True">
+                            <Setter TargetName="PART_SearchBorder" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="Text" Value="">
+                            <Setter TargetName="Hint" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Edge" Property="BorderBrush" Value="{Binding SelectedBorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="LauncherListItem" TargetType="ListBoxItem">
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Foreground" Value="{StaticResource PrimaryText}" />
+        <Setter Property="Padding" Value="10,7" />
+        <Setter Property="Margin" Value="0,1" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource LauncherFocus}" />
+        <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBoxItem">
+                    <Border
+                        x:Name="Row"
+                        Padding="{TemplateBinding Padding}"
+                        Background="Transparent"
+                        CornerRadius="8">
+                        <ContentPresenter />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Row" Property="Background" Value="{StaticResource TileBackground}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Row" Property="Background" Value="{StaticResource FolderPlate}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="LauncherList" TargetType="ListBox">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling" />
+        <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel" />
+        <Setter Property="ItemContainerStyle" Value="{StaticResource LauncherListItem}" />
+    </Style>
+
+    <Style x:Key="FieldLabel" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,14,0,5" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{StaticResource SecondaryText}" />
+    </Style>
+    <Style
+        x:Key="Field"
+        BasedOn="{StaticResource {x:Type TextBox}}"
+        TargetType="TextBox">
+        <Setter Property="Height" Value="34" />
+        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{StaticResource PrimaryText}" />
+        <Setter Property="CaretBrush" Value="{StaticResource PrimaryText}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <Border
+                        x:Name="Edge"
+                        Background="{StaticResource InsetBackground}"
+                        BorderBrush="{StaticResource ButtonBorder}"
+                        BorderThickness="1"
+                        CornerRadius="{StaticResource LauncherButtonCornerRadius}">
+                        <ScrollViewer
+                            x:Name="PART_ContentHost"
+                            Margin="{TemplateBinding Padding}"
+                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource {x:Static mosaic:MosaicTheme.ControlSelectedBorderBrush}}" />
+                        </Trigger>
+                        <Trigger Property="IsReadOnly" Value="True">
+                            <Setter Property="Foreground" Value="{StaticResource TertiaryText}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!--  A folder's name, which looks like a heading until it is edited.  -->
+    <Style
+        x:Key="TitleField"
+        BasedOn="{StaticResource Field}"
+        TargetType="TextBox">
+        <Setter Property="Height" Value="38" />
+        <Setter Property="FontFamily" Value="{StaticResource TitleFont}" />
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <Border
+                        x:Name="Edge"
+                        Background="Transparent"
+                        BorderBrush="Transparent"
+                        BorderThickness="1"
+                        CornerRadius="{StaticResource LauncherButtonCornerRadius}">
+                        <ScrollViewer
+                            x:Name="PART_ContentHost"
+                            Margin="{TemplateBinding Padding}"
+                            VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Edge" Property="Background" Value="{StaticResource TileBackground}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Edge" Property="Background" Value="{StaticResource InsetBackground}" />
+                            <Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource {x:Static mosaic:MosaicTheme.ControlSelectedBorderBrush}}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!--  #endregion  -->
+</ResourceDictionary>

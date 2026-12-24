@@ -1,0 +1,23 @@
+<wpf:MosaicApp
+    x:Class="Launcher.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:common="clr-namespace:Launcher.Common"
+    xmlns:mosaic="http://schemas.apexgate.net/wpf/mosaic-ui"
+    xmlns:wpf="clr-namespace:Mosaic.UI.Wpf;assembly=Mosaic.UI.Wpf"
+    x:TypeArguments="common:AppSettings, common:LauncherViewModel"
+    Exit="App_OnExit"
+    ShutdownMode="OnExplicitShutdown"
+    Startup="App_OnStartup">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <mosaic:ThemeManager
+                    Native="True"
+                    SystemColors="True"
+                    Theme="Acrylic" />
+                <ResourceDictionary Source="Themes/LauncherStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</wpf:MosaicApp>
