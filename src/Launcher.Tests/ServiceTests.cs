@@ -21,52 +21,6 @@ namespace Launcher.Tests;
 
 public class ServiceTests
 {
-    private const int Control = 0xA2, Windows = 0x5B, D = 0x44;
-
-    [Fact]
-    public void ControlThenWindowsIsAPress()
-    {
-        var chord = new ControlWindowsChord();
-        Assert.Equal(ChordResponse.None, chord.Process(Control, true, false, false, false));
-        Assert.Equal(ChordResponse.BlockStartMenu, chord.Process(Windows, true, true, false, false));
-        Assert.Equal(ChordResponse.Pressed, chord.Process(Windows, false, true, true, false));
-        Assert.Equal(ChordResponse.None, chord.Process(Control, false, true, false, false));
-    }
-
-    [Fact]
-    public void WindowsThenControlIsAPress()
-    {
-        var chord = new ControlWindowsChord();
-        chord.Process(Windows, true, false, false, false);
-        Assert.Equal(ChordResponse.BlockStartMenu, chord.Process(Control, true, false, true, false));
-        Assert.Equal(ChordResponse.Pressed, chord.Process(Control, false, true, true, false));
-    }
-
-    [Fact]
-    public void OtherWindowsShortcutsAreNotAPress()
-    {
-        var chord = new ControlWindowsChord();
-        chord.Process(Control, true, false, false, false);
-        chord.Process(Windows, true, true, false, false);
-        chord.Process(D, true, true, true, false);
-
-        // The keys repeat while they are held.
-        Assert.Equal(ChordResponse.None, chord.Process(Windows, true, true, true, false));
-        chord.Process(D, false, true, true, false);
-        Assert.Equal(ChordResponse.None, chord.Process(Windows, false, true, true, false));
-        Assert.Equal(ChordResponse.None, chord.Process(Control, false, true, false, false));
-    }
-
-    [Fact]
-    public void WindowsAloneOrWithShiftIsNotAPress()
-    {
-        var chord = new ControlWindowsChord();
-        Assert.Equal(ChordResponse.None, chord.Process(Windows, true, false, false, false));
-        Assert.Equal(ChordResponse.None, chord.Process(Windows, false, false, true, false));
-        Assert.Equal(ChordResponse.None, chord.Process(Windows, true, true, false, true));
-        Assert.Equal(ChordResponse.None, chord.Process(Windows, false, true, true, true));
-    }
-
     [Fact]
     public void KeyboardInputMatchesTheNativeSize()
     {

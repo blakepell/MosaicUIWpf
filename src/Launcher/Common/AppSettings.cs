@@ -139,7 +139,20 @@ public sealed class AppSettings : ObservableObject, IAppSettings
     public double BackdropShade { get; set => this.SetProperty(ref field, Math.Clamp(value, 0, 0.8)); } = 0.15;
 
     /// <summary>
-    /// Gets or sets a value that indicates whether pressing Ctrl and the Windows key together opens the launcher.
+    /// Gets or sets a value that indicates whether pressing <see cref="HotKey"/> opens the launcher.
     /// </summary>
-    public bool OpenWithControlWindows { get; set => this.SetProperty(ref field, value); } = true;
+    /// <remarks>The saved name is from before the keys could be changed, so earlier choices are kept.</remarks>
+    [JsonPropertyName("OpenWithControlWindows")]
+    public bool OpenWithHotKey { get; set => this.SetProperty(ref field, value); } = true;
+
+    /// <summary>
+    /// Gets or sets the keys that open the launcher.
+    /// </summary>
+    public HotKey HotKey { get; set => this.SetProperty(ref field, value ?? HotKey.Default); } = HotKey.Default;
+
+    /// <summary>
+    /// Gets or sets a value that indicates whether the launcher has a taskbar button while it is open. Its tray icon is
+    /// always there.
+    /// </summary>
+    public bool ShowInTaskbar { get; set => this.SetProperty(ref field, value); }
 }

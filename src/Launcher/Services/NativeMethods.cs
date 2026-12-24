@@ -18,7 +18,7 @@ internal static class NativeMethods
 {
     public const int WhKeyboardLowLevel = 13;
     public const int VkControl = 0x11, VkMenu = 0x12, VkShift = 0x10, VkLeftWindows = 0x5B, VkRightWindows = 0x5C,
-        VkLeftControl = 0xA2, VkRightControl = 0xA3;
+        VkLeftShift = 0xA0, VkRightShift = 0xA1, VkLeftControl = 0xA2, VkRightControl = 0xA3, VkLeftMenu = 0xA4, VkRightMenu = 0xA5;
 
     /// <summary>
     /// A key code no keyboard has. Pressing it while the Windows key is down stops Windows from opening its own Start menu.
@@ -129,6 +129,9 @@ internal static class NativeMethods
     [DllImport("user32.dll")]
     public static extern short GetAsyncKeyState(int key);
 
+    [DllImport("user32.dll", EntryPoint = "MapVirtualKeyW")]
+    public static extern uint MapVirtualKey(uint code, uint type);
+
     [DllImport("user32.dll", SetLastError = true)]
     public static extern uint SendInput(uint count, Input[] inputs, int size);
 
@@ -208,15 +211,25 @@ internal static class NativeMethods
     /// <summary>
     /// Adds extended styles to a window.
     /// </summary>
-    public static void AddExtendedStyle(IntPtr window, int style)
+    public static void AddExtendedStyle(IntPtr window, int style) => SetExtendedStyle(window, GetExtendedStyle(window) | (uint)style);
+
+    /// <summary>
+    /// Removes extended styles from a window.
+    /// </summary>
+    public static void RemoveExtendedStyle(IntPtr window, int style) => SetExtendedStyle(window, GetExtendedStyle(window) & ~(long)(uint)style);
+
+    private static long GetExtendedStyle(IntPtr window) =>
+        IntPtr.Size == 8 ? GetWindowLongPtr64(window, GwlExStyle).ToInt64() : GetWindowLong32(window, GwlExStyle);
+
+    private static void SetExtendedStyle(IntPtr window, long style)
     {
         if (IntPtr.Size == 8)
         {
-            SetWindowLongPtr64(window, GwlExStyle, (IntPtr)(GetWindowLongPtr64(window, GwlExStyle).ToInt64() | (uint)style));
+            SetWindowLongPtr64(window, GwlExStyle, (IntPtr)style);
         }
         else
         {
-            SetWindowLong32(window, GwlExStyle, GetWindowLong32(window, GwlExStyle) | style);
+            SetWindowLong32(window, GwlExStyle, unchecked((int)style));
         }
     }
 

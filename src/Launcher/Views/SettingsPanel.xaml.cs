@@ -9,6 +9,7 @@
  */
 
 using System.Security;
+using System.Windows.Automation;
 using Microsoft.Win32;
 
 namespace Launcher.Views;
@@ -20,6 +21,7 @@ public partial class SettingsPanel : UserControl
 {
     private readonly AppSettings _settings;
     private readonly Func<CommonDialog, bool> _showDialog;
+    private HotKeyRecorder? _recorder;
     private bool _isLoading = true;
 
     /// <summary>
@@ -47,7 +49,71 @@ public partial class SettingsPanel : UserControl
         this.DataContext = settings;
 
         StartupSwitch.IsOn = WindowsIntegration.StartsWithWindows;
+        this.StopRecording();
+        this.Unloaded += (_, _) => this.StopRecording();
         _isLoading = false;
+    }
+
+    private void HotKey_OnClick(object sender, RoutedEventArgs e)
+    {
+        if (_recorder is not null)
+        {
+            this.StopRecording();
+            return;
+        }
+
+        // Losing the keyboard focus ends the recording, and a click through UI Automation does not set it.
+        HotKeyButton.Focus();
+        _recorder = new HotKeyRecorder(keys => this.ShowHotKey($"{keys} ..."), this.FinishRecording);
+
+        if (!_recorder.IsActive)
+        {
+            this.StopRecording("Windows did not allow the launcher to read the keys");
+            return;
+        }
+
+        this.ShowHotKey("Press the keys...");
+        HotKeyItem.Description = "Release them to save. Esc cancels.";
+    }
+
+    private void FinishRecording(HotKey? hotKey, string? problem)
+    {
+        if (hotKey is not null)
+        {
+            _settings.HotKey = hotKey;
+        }
+
+        this.StopRecording(problem);
+    }
+
+    private void StopRecording(string? problem = null)
+    {
+        _recorder?.Dispose();
+        _recorder = null;
+        this.ShowHotKey(_settings.HotKey.ToString());
+        ResetHotKeyButton.Visibility = _settings.HotKey == HotKey.Default ? Visibility.Collapsed : Visibility.Visible;
+        HotKeyItem.Description = problem ?? "Click to change it. Use up to three keys.";
+    }
+
+    private void ShowHotKey(string text)
+    {
+        HotKeyButton.Content = text;
+        AutomationProperties.SetName(HotKeyButton, $"Hot key, {text}");
+    }
+
+    private void HotKeyButton_OnLostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        if (_recorder is not null)
+        {
+            this.StopRecording();
+        }
+    }
+
+    private void ResetHotKey_OnClick(object sender, RoutedEventArgs e)
+    {
+        _settings.HotKey = HotKey.Default;
+        this.StopRecording();
+        HotKeyButton.Focus();
     }
 
     private void StartupSwitch_OnToggled(object sender, RoutedPropertyChangedEventArgs<bool> e)

@@ -61,10 +61,37 @@
                     Style="{StaticResource Choice}" />
             </mosaic:SettingsItem>
             <mosaic:SettingsItem
-                Title="Open with Ctrl + Windows"
-                Description="Press and release both keys together"
+                Title="Open with a hot key"
+                Description="Works while you use any other program"
                 IconSource="/Assets/typing-48.png">
-                <mosaic:ToggleSwitch AutomationProperties.Name="Open with Ctrl + Windows" IsOn="{Binding OpenWithControlWindows}" />
+                <mosaic:ToggleSwitch AutomationProperties.Name="Open with a hot key" IsOn="{Binding OpenWithHotKey}" />
+            </mosaic:SettingsItem>
+            <mosaic:SettingsItem
+                x:Name="HotKeyItem"
+                Title="Hot key"
+                IconSource="/Assets/button-48.png"
+                IsEnabled="{Binding OpenWithHotKey}">
+                <StackPanel Orientation="Horizontal">
+                    <Button
+                        x:Name="ResetHotKeyButton"
+                        Margin="0,0,8,0"
+                        AutomationProperties.Name="Reset hot key"
+                        Click="ResetHotKey_OnClick"
+                        Content="Reset"
+                        Style="{StaticResource LauncherButton}" />
+                    <Button
+                        x:Name="HotKeyButton"
+                        MinWidth="150"
+                        Click="HotKey_OnClick"
+                        LostKeyboardFocus="HotKeyButton_OnLostKeyboardFocus"
+                        Style="{StaticResource LauncherButton}" />
+                </StackPanel>
+            </mosaic:SettingsItem>
+            <mosaic:SettingsItem
+                Title="Show in taskbar"
+                Description="Adds a taskbar button while the launcher is open"
+                IconSource="/Assets/app-two-pane-48.png">
+                <mosaic:ToggleSwitch AutomationProperties.Name="Show in taskbar" IsOn="{Binding ShowInTaskbar}" />
             </mosaic:SettingsItem>
             <mosaic:SettingsItem
                 Title="Start with Windows"

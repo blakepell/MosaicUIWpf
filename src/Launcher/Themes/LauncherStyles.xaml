@@ -564,7 +564,7 @@
                             <Grid>
                                 <TextBlock
                                     x:Name="Hint"
-                                    Margin="2,0,0,0"
+                                    Margin="10,0,0,0"
                                     VerticalAlignment="Center"
                                     Foreground="{StaticResource TertiaryText}"
                                     IsHitTestVisible="False"

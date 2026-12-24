@@ -36,7 +36,7 @@ public partial class MainWindow : Window, IDisposable
     private readonly DispatcherTimer _noticeTimer = new() { Interval = TimeSpan.FromSeconds(7) };
     private readonly TrayIcon _tray;
 
-    private ControlWindowsKey? _openKey;
+    private HotKeyListener? _openKey;
     private (string, DateTime) _wallpaper;
     private Action? _noticeAction;
     private int _dialogCount;
@@ -53,9 +53,8 @@ public partial class MainWindow : Window, IDisposable
         this.DataContext = _viewModel;
         this.InitializeComponent();
 
-        // A tool window stays out of Alt+Tab.
-        var handle = new WindowInteropHelper(this).EnsureHandle();
-        NativeMethods.AddExtendedStyle(handle, NativeMethods.WsExToolWindow);
+        new WindowInteropHelper(this).EnsureHandle();
+        this.ApplyTaskbarButton();
 
         _tray = this.CreateTrayIcon();
         _saveTimer.Tick += (_, _) => this.SaveNow();
@@ -141,8 +140,11 @@ public partial class MainWindow : Window, IDisposable
             case nameof(AppSettings.BackdropShade):
                 Shade.Opacity = this.Settings.BackdropShade;
                 break;
-            case nameof(AppSettings.OpenWithControlWindows):
+            case nameof(AppSettings.OpenWithHotKey) or nameof(AppSettings.HotKey):
                 this.ApplyOpenKey();
+                break;
+            case nameof(AppSettings.ShowInTaskbar):
+                this.ApplyTaskbarButton();
                 break;
         }
 
@@ -169,11 +171,27 @@ public partial class MainWindow : Window, IDisposable
     private void ApplyOpenKey()
     {
         _openKey?.Dispose();
-        _openKey = this.Settings.OpenWithControlWindows ? new ControlWindowsKey(this.ToggleLauncher) : null;
+        _openKey = this.Settings.OpenWithHotKey ? new HotKeyListener(this.Settings.HotKey, this.ToggleLauncher) : null;
 
         if (_openKey is { IsActive: false })
         {
-            this.ShowNotice("Windows did not allow Ctrl + Windows to open the launcher. Use the tray icon instead.");
+            this.ShowNotice($"Windows did not allow {this.Settings.HotKey} to open the launcher. Use the tray icon instead.");
+        }
+    }
+
+    private void ApplyTaskbarButton()
+    {
+        var handle = new WindowInteropHelper(this).Handle;
+        this.ShowInTaskbar = this.Settings.ShowInTaskbar;
+
+        // A tool window stays out of Alt+Tab, but it cannot have a taskbar button.
+        if (this.Settings.ShowInTaskbar)
+        {
+            NativeMethods.RemoveExtendedStyle(handle, NativeMethods.WsExToolWindow);
+        }
+        else
+        {
+            NativeMethods.AddExtendedStyle(handle, NativeMethods.WsExToolWindow);
         }
     }
 
