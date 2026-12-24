@@ -118,7 +118,9 @@ public partial class MainWindow
             return;
         }
 
-        if (_isOpen)
+        // With a panel open, the user can come back from another program to finish what they were entering.
+        var isReturning = SheetLayer.IsVisible && !this.IsActive;
+        if (_isOpen && !isReturning)
         {
             this.CloseLauncher();
         }
@@ -191,9 +193,15 @@ public partial class MainWindow
         PinnedGrid.JumpToPage(0);
     }
 
+    /// <summary>
+    /// Gets a value that indicates whether the launcher stays open without the focus. Closing it would discard what the
+    /// user entered in a panel, such as an item's properties, and they can be copying that from another program.
+    /// </summary>
+    private bool StaysOpen => _viewModel.IsPinned || _dialogCount > 0 || SheetLayer.IsVisible;
+
     private void Window_OnDeactivated(object? sender, EventArgs e)
     {
-        if (!_isOpen || _viewModel.IsPinned || _dialogCount > 0)
+        if (!_isOpen || this.StaysOpen)
         {
             return;
         }
@@ -221,7 +229,7 @@ public partial class MainWindow
     /// </summary>
     private void WatchTaskbar()
     {
-        if (!_isOpen || this.IsActive || _viewModel.IsPinned || _dialogCount > 0)
+        if (!_isOpen || this.IsActive || this.StaysOpen)
         {
             _taskbarTimer.Stop();
             return;
