@@ -26,6 +26,18 @@ internal static class IconService
 
     private static readonly string[] IconContainers = [".ico", ".exe", ".dll", ".icl", ".cpl", ".ocx", ".mun"];
 
+    private static readonly Lazy<ImageSource> LinkIcon = new(() =>
+    {
+        var image = new BitmapImage(new Uri("pack://application:,,,/Launcher;component/Assets/link-48.png"));
+        image.Freeze();
+        return image;
+    });
+
+    /// <summary>
+    /// Returns whether an icon is the general one for addresses, which stands in until a website's own icon is known.
+    /// </summary>
+    public static bool IsLinkIcon(ImageSource? icon) => icon is not null && LinkIcon.IsValueCreated && ReferenceEquals(icon, LinkIcon.Value);
+
     /// <summary>
     /// Gets an item's icon: the user's choice, then the shortcut's own icon, then the one Windows shows.
     /// </summary>
@@ -133,9 +145,7 @@ internal static class IconService
         target = Environment.ExpandEnvironmentVariables(target).Trim('"');
         if (IsAddress(target))
         {
-            var image = new BitmapImage(new Uri("pack://application:,,,/Launcher;component/Assets/link-48.png"));
-            image.Freeze();
-            return image;
+            return (WebsiteIcons.IsWebsite(target) ? TryRead(WebsiteIcons.Default.GetPath(target), LoadFile) : null) ?? LinkIcon.Value;
         }
 
         return LoadShellImage(FindOnPath(target));

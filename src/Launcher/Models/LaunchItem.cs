@@ -299,12 +299,24 @@ public sealed class LaunchItem : ObservableObject
     {
         // A slow result for an earlier target must not replace a newer one.
         var version = ++_iconVersion;
-        var icon = await IconService.GetIconAsync(this.Kind, this.Target, this.IconLocation, this.CustomIcon);
+        var target = this.Target;
+        await ShowAsync();
 
-        if (version == _iconVersion)
+        // Show the general icon while the website is asked for its own.
+        if (version == _iconVersion && IconService.IsLinkIcon(_icon) && WebsiteIcons.IsWebsite(target)
+            && await WebsiteIcons.Default.DownloadAsync(target) && version == _iconVersion)
         {
-            _icon = icon;
-            this.OnPropertyChanged(nameof(this.Icon));
+            await ShowAsync();
+        }
+
+        async Task ShowAsync()
+        {
+            var icon = await IconService.GetIconAsync(this.Kind, target, this.IconLocation, this.CustomIcon);
+            if (version == _iconVersion)
+            {
+                _icon = icon;
+                this.OnPropertyChanged(nameof(this.Icon));
+            }
         }
     }
 

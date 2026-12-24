@@ -134,7 +134,7 @@ See `docs/ARCHITECTURE_BLUEPRINT.md` for the control-library architecture, themi
 | Mosaic.UI.Wpf.AvalonDock | Mosaic-themed AvalonDock integration for IDE-style document and tool-window docking. See the [AvalonDock README](./src/Mosaic.UI.Wpf.AvalonDock/README.md). |
 | MosaicWpfDemo          | The main demo project that houses examples and snippets of each control in the library as well as usage of other types and behaviors.   |
 | Music Vault            | A local music player demo with a SQLite catalog, folder indexing, and playlists. Run with `dotnet run --project src/MusicVault`. |
-| Launcher               | A Start menu style launcher for the system tray, with pinned programs, Store apps, folders, and search on an acrylic backdrop. Opens with Ctrl+Windows. Run with `dotnet run --project src/Launcher`. |
+| Launcher               | A Start menu style launcher for the system tray, with pinned programs, Store apps, websites, folders, and search on an acrylic backdrop. Opens with Ctrl+Windows. Run with `dotnet run --project src/Launcher`. |
 
 ## Included Controls
 

@@ -451,7 +451,7 @@ public partial class MainWindow : Window, IDisposable
         }
 
         var message = duplicates.Count == 1
-            ? $"{duplicates[0].Name} is already in the launcher with the same program and arguments."
+            ? $"{duplicates[0].Name} is already in the launcher with the same {(IconService.IsAddress(duplicates[0].Target) ? "address" : "program and arguments")}."
             : $"These are already in the launcher with the same program and arguments:\n\n{names}";
         var hasOthers = duplicates.Count < items.Count;
         message += hasOthers
@@ -477,6 +477,7 @@ public partial class MainWindow : Window, IDisposable
         menu.Items.Add(this.CreateMenuItem("Installed and Microsoft Store apps...", "\uE719", this.ShowAppPicker));
         menu.Items.Add(this.CreateMenuItem("Programs and files...", "\uE8E5", this.BrowseForFiles));
         menu.Items.Add(this.CreateMenuItem("Directories...", "\uE8B7", this.BrowseForDirectories));
+        menu.Items.Add(this.CreateMenuItem("Web address...", "\uE774", this.ShowAddWebsite));
         menu.IsOpen = true;
     }
 
@@ -878,6 +879,27 @@ public partial class MainWindow : Window, IDisposable
             this.CloseSheet();
         };
         this.ShowSheet("Properties", panel);
+    }
+
+    private void ShowAddWebsite()
+    {
+        var item = new LaunchItem();
+        var panel = new PropertiesPanel(item, this.ShowDialog);
+        panel.Finished += async (_, isSaved) =>
+        {
+            // The panel stays open when the user does not want to add an address a second time.
+            if (isSaved && (await this.AddItemsAsync([item])).Count == 0)
+            {
+                return;
+            }
+
+            this.CloseSheet();
+            if (isSaved)
+            {
+                PinnedGrid.PageIndex = PinnedGrid.PageCount - 1;
+            }
+        };
+        this.ShowSheet("Add web address", panel);
     }
 
     private void ShowAppPicker()

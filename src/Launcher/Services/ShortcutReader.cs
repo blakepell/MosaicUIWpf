@@ -57,6 +57,24 @@ internal static class ShortcutReader
             : null;
     }
 
+    /// <summary>
+    /// Creates an item from an address the user typed, which can leave out <c>https://</c>.
+    /// </summary>
+    /// <returns>The item, or <see langword="null"/> when the text is not a web address.</returns>
+    public static LaunchItem? FromTypedAddress(string text)
+    {
+        text = text.Trim();
+        if (text.Contains("://", StringComparison.Ordinal))
+        {
+            return FromAddress(text);
+        }
+
+        // Programs on this computer seldom have a certificate. Anything else without a dot or with an @ is not a website.
+        return Uri.TryCreate("https://" + text, UriKind.Absolute, out var uri) && uri.UserInfo.Length == 0 && (uri.IsLoopback || uri.Host.Contains('.'))
+            ? FromAddress((uri.IsLoopback ? "http://" : "https://") + text)
+            : null;
+    }
+
     internal static LaunchItem? FromInternetShortcut(string path, IEnumerable<string> lines)
     {
         var values = lines.Select(x => x.Split('=', 2)).Where(x => x.Length == 2)

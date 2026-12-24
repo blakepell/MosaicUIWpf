@@ -19,6 +19,7 @@
                     Content="Cancel"
                     Style="{StaticResource LauncherButton}" />
                 <Button
+                    x:Name="SaveButton"
                     MinWidth="84"
                     Click="Save_OnClick"
                     Content="Save"
@@ -28,7 +29,7 @@
         </Border>
 
         <ScrollViewer Padding="24,0,24,16" Focusable="False" VerticalScrollBarVisibility="Auto">
-            <StackPanel Margin="0,0,6,0">
+            <StackPanel x:Name="Fields" Margin="0,0,6,0">
                 <DockPanel Margin="0,4,0,0">
                     <Border
                         Width="76"
@@ -52,6 +53,7 @@
                                 Content="Change icon..."
                                 Style="{StaticResource LauncherButton}" />
                             <Button
+                                x:Name="ResetIcon"
                                 Click="ResetIcon_OnClick"
                                 Content="Use default icon"
                                 IsEnabled="{Binding HasCustomIcon}"
@@ -66,12 +68,14 @@
                     </StackPanel>
                 </DockPanel>
 
-                <TextBlock Style="{StaticResource FieldLabel}" Text="Name" />
-                <TextBox
-                    x:Name="NameField"
-                    AutomationProperties.Name="Name"
-                    Style="{StaticResource Field}"
-                    Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+                <StackPanel x:Name="NameFields">
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="Name" />
+                    <TextBox
+                        x:Name="NameField"
+                        AutomationProperties.Name="Name"
+                        Style="{StaticResource Field}"
+                        Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+                </StackPanel>
 
                 <StackPanel x:Name="TargetFields">
                     <TextBlock
@@ -92,14 +96,23 @@
                             Style="{StaticResource Field}"
                             Text="{Binding Target}" />
                     </DockPanel>
+                    <TextBlock
+                        x:Name="AddressError"
+                        Margin="1,6,0,0"
+                        AutomationProperties.LiveSetting="Polite"
+                        FontSize="12"
+                        Text="Enter a web address, such as www.example.com"
+                        Visibility="Collapsed" />
 
-                    <TextBlock Style="{StaticResource FieldLabel}" Text="Arguments" />
-                    <TextBox
-                        x:Name="ArgumentsField"
-                        AutomationProperties.Name="Arguments"
-                        FontFamily="Cascadia Mono, Consolas"
-                        Style="{StaticResource Field}"
-                        Text="{Binding Arguments}" />
+                    <StackPanel x:Name="ArgumentsFields">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="Arguments" />
+                        <TextBox
+                            x:Name="ArgumentsField"
+                            AutomationProperties.Name="Arguments"
+                            FontFamily="Cascadia Mono, Consolas"
+                            Style="{StaticResource Field}"
+                            Text="{Binding Arguments}" />
+                    </StackPanel>
                 </StackPanel>
 
                 <StackPanel x:Name="ProgramFields">

@@ -8,6 +8,7 @@
  * @license           : MIT - https://opensource.org/license/mit/
  */
 
+using System.Windows.Data;
 using Microsoft.Win32;
 
 namespace Launcher.Views;
@@ -20,8 +21,12 @@ public partial class PropertiesPanel : UserControl
     private readonly LaunchItem _item;
     private readonly LaunchItem _draft;
     private readonly Func<CommonDialog, bool> _showDialog;
+    private readonly bool _isWebsite;
+    private readonly DispatcherTimer _typingTimer = new() { Interval = TimeSpan.FromMilliseconds(800) };
+    private string _suggestedName = "";
+    private bool _isIconNew;
 
-    /// <param name="item">The item to edit.</param>
+    /// <param name="item">The item to edit. One without a target is a website that is being added.</param>
     /// <param name="showDialog">Shows a Windows dialog over the launcher and returns whether the user confirmed it.</param>
     public PropertiesPanel(LaunchItem item, Func<CommonDialog, bool> showDialog)
     {
@@ -47,6 +52,13 @@ public partial class PropertiesPanel : UserControl
             TargetField.IsReadOnly = true;
             BrowseTarget.Visibility = Visibility.Collapsed;
         }
+
+        var isNew = !item.IsFolder && item.Target.Length == 0;
+        _isWebsite = isNew || (item.Kind == LaunchItemKind.File && WebsiteIcons.IsWebsite(item.Target));
+        if (_isWebsite)
+        {
+            this.ShowWebsiteFields(isNew);
+        }
     }
 
     /// <summary>
@@ -66,8 +78,73 @@ public partial class PropertiesPanel : UserControl
             : $"Launched {item.LaunchCount:N0} {(item.LaunchCount == 1 ? "time" : "times")}, last on {item.LastLaunched?.LocalDateTime:g}";
     }
 
+    private void ShowWebsiteFields(bool isNew)
+    {
+        TargetLabel.Text = "Web address";
+        BrowseTarget.Visibility = ArgumentsFields.Visibility = ProgramFields.Visibility = Visibility.Collapsed;
+        ResetIcon.Content = "Get website's icon";
+        ResetIcon.IsEnabled = !isNew;
+
+        // The address is read here instead, so that completing it does not change the text while the user types.
+        BindingOperations.ClearBinding(TargetField, TextBox.TextProperty);
+        TargetField.Text = _draft.Target;
+        TargetField.TextChanged += (_, _) =>
+        {
+            AddressError.Visibility = Visibility.Collapsed;
+            _typingTimer.Stop();
+            _typingTimer.Start();
+        };
+        _typingTimer.Tick += (_, _) => this.ReadAddress();
+        this.Unloaded += (_, _) => _typingTimer.Stop();
+
+        if (isNew)
+        {
+            Usage.Text = "The website's own icon is used unless you choose another one.";
+            SaveButton.Content = "Add";
+            Fields.Children.Remove(TargetFields);
+            Fields.Children.Insert(Fields.Children.IndexOf(NameFields), TargetFields);
+            this.Loaded += (_, _) => this.Dispatcher.BeginInvoke(() => TargetField.Focus(), DispatcherPriority.ContextIdle);
+        }
+    }
+
+    /// <summary>
+    /// Copies the address to the draft, which shows its icon, and suggests a name.
+    /// </summary>
+    /// <returns>Whether the text is a web address.</returns>
+    private bool ReadAddress()
+    {
+        _typingTimer.Stop();
+        if (ShortcutReader.FromTypedAddress(TargetField.Text) is not { } website)
+        {
+            ResetIcon.IsEnabled = false;
+            return false;
+        }
+
+        ResetIcon.IsEnabled = true;
+        if (_draft.Target != website.Target)
+        {
+            _draft.Target = website.Target;
+            _draft.IconLocation = null;
+            _draft.ReloadIcon();
+        }
+
+        if (string.IsNullOrWhiteSpace(_draft.Name) || _draft.Name == _suggestedName)
+        {
+            _draft.Name = _suggestedName = website.Name;
+        }
+
+        return true;
+    }
+
     private void Save_OnClick(object sender, RoutedEventArgs e)
     {
+        if (_isWebsite && !this.ReadAddress())
+        {
+            AddressError.Visibility = Visibility.Visible;
+            TargetField.Focus();
+            return;
+        }
+
         // Enter saves without moving the focus out of the box, which is when a box normally updates its property.
         TargetField.GetBindingExpression(TextBox.TextProperty)?.UpdateSource();
         ArgumentsField.GetBindingExpression(TextBox.TextProperty)?.UpdateSource();
@@ -95,6 +172,11 @@ public partial class PropertiesPanel : UserControl
         }
 
         _item.ApplyDraft(_draft);
+        if (_isIconNew)
+        {
+            _item.ReloadIcon();
+        }
+
         this.Finished?.Invoke(this, true);
     }
 
@@ -114,7 +196,27 @@ public partial class PropertiesPanel : UserControl
         }
     }
 
-    private void ResetIcon_OnClick(object sender, RoutedEventArgs e) => _draft.CustomIcon = null;
+    private async void ResetIcon_OnClick(object sender, RoutedEventArgs e)
+    {
+        _draft.CustomIcon = null;
+        if (!_isWebsite || !this.ReadAddress())
+        {
+            return;
+        }
+
+        // Asking again also replaces an icon that the website changed since it was added.
+        _draft.IconLocation = null;
+        Usage.Text = "Getting the icon...";
+        var target = _draft.Target;
+        var isFound = await WebsiteIcons.Default.DownloadAsync(target);
+
+        if (target == _draft.Target)
+        {
+            _isIconNew |= isFound;
+            _draft.ReloadIcon();
+            Usage.Text = isFound ? "This is the website's icon." : "No icon could be downloaded from the website.";
+        }
+    }
 
     private void BrowseTarget_OnClick(object sender, RoutedEventArgs e)
     {
