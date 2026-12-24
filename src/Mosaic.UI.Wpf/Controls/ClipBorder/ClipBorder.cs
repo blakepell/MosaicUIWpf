@@ -37,11 +37,27 @@ namespace Mosaic.UI.Wpf.Controls
         /// </remarks>
         private object? _oldClip;
 
+        /// <summary>
+        /// The child and measurements that the current clip was created from.
+        /// </summary>
+        private (UIElement? Child, Size Size, Thickness Thickness, CornerRadius CornerRadius) _clipSource;
+
         /// <inheritdoc />
-        protected override void OnRender(DrawingContext dc)
+        protected override Size ArrangeOverride(Size finalSize)
         {
-            OnApplyChildClip();
-            base.OnRender(dc);
+            var size = base.ArrangeOverride(finalSize);
+
+            // Setting a clip invalidates the child's arrangement. Do it here and not in OnRender, where WPF assumes
+            // this border will still arrange the child and leaves it out of the layout queue. It then stops updating.
+            var source = (this.Child, this.Child?.RenderSize ?? default, this.BorderThickness, this.CornerRadius);
+
+            if (source != _clipSource)
+            {
+                _clipSource = source;
+                OnApplyChildClip();
+            }
+
+            return size;
         }
 
         /// <inheritdoc />

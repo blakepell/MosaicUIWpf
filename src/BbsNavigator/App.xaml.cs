@@ -16,7 +16,6 @@ using Mosaic.UI.Wpf;
 using Mosaic.UI.Wpf.Themes;
 using System.Collections.ObjectModel;
 using System.IO;
-using System.Text.Json;
 using System.Windows;
 using System.Windows.Threading;
 
@@ -103,26 +102,12 @@ namespace BbsNavigator
         /// <summary>
         /// Immediately writes the current application settings to disk.
         /// </summary>
+        /// <exception cref="InvalidOperationException">The user's settings were never loaded.</exception>
         public void SaveAppSettingsNow()
         {
             CompleteDeferredProfileLoad();
 
-            var settings = AppServices.GetRequiredService<AppSettings>();
-            var fileService = AppServices.GetRequiredService<JsonFileService>();
-            fileService.JsonSerializerOptions = new JsonSerializerOptions
-            {
-                WriteIndented = true
-            };
-            fileService.Save(settings, "AppSettings.json.bak");
-
-            string pendingFile = Path.Combine(fileService.FolderPath, "AppSettings.json.bak");
-            string settingsFile = Path.Combine(fileService.FolderPath, "AppSettings.json");
-            if (!File.Exists(pendingFile))
-            {
-                throw new IOException("The application settings could not be written.");
-            }
-
-            File.Copy(pendingFile, settingsFile, true);
+            SaveAppSettingsOrThrow();
         }
 
         /// <summary>

@@ -298,6 +298,10 @@ public partial class VaultViewModel
     internal Task TogglePinAsync(LibraryEntry entry) => RunUiAsync(async () =>
     {
         var pinned = await _store.TogglePinAsync(entry, _lifetime.Token);
+        if (entry is Album changed)
+        {
+            UpdateRememberedAlbum(changed, album => album with { IsPinned = pinned });
+        }
         if (entry is Album && ActiveAlbum is { } album
             && string.Equals(entry.Title, album.Title, StringComparison.OrdinalIgnoreCase)
             && string.Equals(entry.Artist, album.Artist, StringComparison.OrdinalIgnoreCase))
@@ -345,6 +349,7 @@ public partial class VaultViewModel
     internal Task EditAlbumAsync(Album album, string title, string artist) => RunUiAsync(async () =>
     {
         await _store.EditAlbumAsync(album, title, artist, _lifetime.Token);
+        UpdateRememberedAlbum(album, remembered => remembered with { Title = title, Artist = artist });
         if (ActiveAlbum is { } active && active.Title == album.Title && active.Artist == album.Artist)
         {
             ActiveAlbum = album with { Title = title, Artist = artist };

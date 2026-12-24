@@ -19,6 +19,8 @@ namespace MusicVault;
 public partial class MainWindow
 {
     private const double NavigationMaximum = 480;
+    private const double ContentMinimum = 360;
+    private const double SheetMinimum = 600;
     private const double QueueMinimum = 205;
     private const double QueueMaximum = 600;
 
@@ -40,7 +42,8 @@ public partial class MainWindow
 
     private void UpdatePaneLimits()
     {
-        bool queueOpen = _vault.IsQueueOpen;
+        bool queueOpen = _vault.ShowQueue;
+        ContentColumn.MinWidth = _vault.IsSheets ? SheetMinimum : ContentMinimum;
         QueueColumn.MinWidth = queueOpen ? QueueMinimum : 0;
         double navigationMinimum = NavigationColumn.MinWidth;
         double paneSpace = Math.Max(navigationMinimum + QueueColumn.MinWidth,
@@ -120,8 +123,7 @@ public partial class MainWindow
             return;
         }
 
-        _sheetWindow?.Close();
-        if (_sheetWindow != null)
+        if (_sheetPanel is { } sheets && !sheets.PrepareToClose(Close))
         {
             e.Cancel = true;
             return;

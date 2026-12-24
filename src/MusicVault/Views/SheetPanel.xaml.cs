@@ -8,7 +8,6 @@
  * @license           : MIT - https://opensource.org/license/mit/
  */
 
-using System.ComponentModel;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -18,7 +17,10 @@ using MusicVault.Chords;
 
 namespace MusicVault;
 
-public partial class SheetWindow : Window
+/// <summary>
+/// The chord sheet library, reader, and editor page.
+/// </summary>
+public partial class SheetPanel : UserControl
 {
     private readonly CatalogStore _store;
     private List<SheetSummary> _library = [];
@@ -28,11 +30,14 @@ public partial class SheetWindow : Window
     private Track? _target;
     private bool _loading;
     private bool _busy;
+    private bool _opened;
     private Task _preferences = Task.CompletedTask;
+
+    private Window Owner => Window.GetWindow(this)!;
 
     internal event Action? LinksChanged;
 
-    internal SheetWindow(CatalogStore store)
+    internal SheetPanel(CatalogStore store)
     {
         InitializeComponent();
         _store = store;
@@ -55,7 +60,7 @@ public partial class SheetWindow : Window
         catch (Exception ex) { Report(ex); }
     }
 
-    private void Report(Exception ex) => MessageBox.Show(this, ex.Message, "Chord Sheets", MessageBoxButton.OK, MessageBoxImage.Error);
+    private void Report(Exception ex) => MessageBox.Show(Owner, ex.Message, "Chord Sheets", MessageBoxButton.OK, MessageBoxImage.Error);
 
     private async Task RunAsync(Func<Task> action)
     {
@@ -73,6 +78,26 @@ public partial class SheetWindow : Window
             Workspace.IsEnabled = true;
             _busy = false;
         }
+    }
+
+    /// <summary>
+    /// Loads the library the first time the page is shown. Later visits keep the sheet, draft, and scroll position.
+    /// </summary>
+    internal Task EnsureOpenedAsync() => _opened ? Task.CompletedTask : OpenAsync(null, null);
+
+    /// <summary>
+    /// Moves the keyboard to the sheet search box unless a sheet is being edited.
+    /// </summary>
+    internal void FocusFilter()
+    {
+        if (_draft != null) return;
+        Library.Visibility = Visibility.Visible;
+        // The library may have been collapsed until now, so wait for layout before moving focus.
+        _ = Dispatcher.InvokeAsync(() =>
+        {
+            Filter.Focus();
+            Filter.SelectAll();
+        }, System.Windows.Threading.DispatcherPriority.Input);
     }
 
     internal Task OpenAsync(Track? track, long? id) => RunAsync(async () =>
@@ -94,6 +119,7 @@ public partial class SheetWindow : Window
         {
             await LoadAsync(id ?? _sheet?.Id ?? _library.FirstOrDefault()?.Id);
         }
+        _opened = true;
     });
 
     private async Task LoadAsync(long? id)
@@ -256,7 +282,7 @@ public partial class SheetWindow : Window
         {
             Filter = "Chord sheets|*.txt;*.cho;*.chordpro;*.chopro;*.crd;*.pro|All files|*.*"
         };
-        if (picker.ShowDialog(this) != true) return;
+        if (picker.ShowDialog(Owner) != true) return;
         await RunAsync(async () => BeginNew(await File.ReadAllTextAsync(picker.FileName),
             Path.GetFileNameWithoutExtension(picker.FileName)));
     }
@@ -275,7 +301,7 @@ public partial class SheetWindow : Window
             var page = await _store.PageAsync(new(CatalogView.AllTracks, TrackQuery.Text.Trim()), 0, 100, default);
             Matches.ItemsSource = page?.Entries;
             Matches.SelectedIndex = 0;
-            if (Matches.Items.Count == 0) MessageBox.Show(this, "No matching recordings.", "Chord Sheets");
+            if (Matches.Items.Count == 0) MessageBox.Show(Owner, "No matching recordings.", "Chord Sheets");
         });
         if (Matches.Items.Count > 0) Matches.IsDropDownOpen = true;
     }
@@ -317,7 +343,7 @@ public partial class SheetWindow : Window
         var draft = GetDraft();
         if (draft.Title.Length == 0 || string.IsNullOrWhiteSpace(draft.Source))
         {
-            MessageBox.Show(this, "Enter a title and chord sheet text.", "Chord Sheets");
+            MessageBox.Show(Owner, "Enter a title and chord sheet text.", "Chord Sheets");
             return;
         }
         await RunAsync(() => CommitAsync(draft, Linked.Items.Cast<Track>().Select(t => t.Id).ToArray()));
@@ -336,7 +362,7 @@ public partial class SheetWindow : Window
 
     private async void Delete(object sender, RoutedEventArgs e)
     {
-        if (_sheet == null || MessageBox.Show(this, $"Delete “{_sheet.Title}” and its links? Recordings will be kept.",
+        if (_sheet == null || MessageBox.Show(Owner, $"Delete “{_sheet.Title}” and its links? Recordings will be kept.",
                 "Chord Sheets", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
         await RunAsync(async () =>
         {
@@ -358,7 +384,7 @@ public partial class SheetWindow : Window
             if (_draft.Id != 0 && Linked.Items.Cast<Track>().Select(t => t.Id).SequenceEqual(_tracks.Select(t => t.Id)))
                 return true;
         }
-        return MessageBox.Show(this, "Discard this draft?", "Chord Sheets", MessageBoxButton.YesNo,
+        return MessageBox.Show(Owner, $"Discard the unsaved chord sheet “{SongTitle.Text.Trim()}”?", "Chord Sheets", MessageBoxButton.YesNo,
             MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes;
     }
 
@@ -369,14 +395,23 @@ public partial class SheetWindow : Window
         ShowSheet();
     }
 
-    private async void CheckClosing(object? sender, CancelEventArgs e)
+    /// <summary>
+    /// Determines whether the application can close now.
+    /// </summary>
+    /// <param name="retry">Called when pending reader preferences have been saved and closing can continue.</param>
+    internal bool PrepareToClose(Action retry)
     {
-        e.Cancel = _busy || !CanDiscard();
-        if (e.Cancel || _preferences.IsCompleted) return;
-        e.Cancel = true;
-        await RunAsync(() => Task.CompletedTask);
+        if (_busy || !CanDiscard()) return false;
         _draft = null;
-        Close();
+        if (_preferences.IsCompleted) return true;
+        _ = FinishAsync();
+        return false;
+
+        async Task FinishAsync()
+        {
+            await RunAsync(() => Task.CompletedTask);
+            _ = Dispatcher.InvokeAsync(retry);
+        }
     }
 
     private void ShowExport(object sender, RoutedEventArgs e)
@@ -397,7 +432,7 @@ public partial class SheetWindow : Window
             FileName = string.Join("_", _sheet.Title.Split(Path.GetInvalidFileNameChars())),
             Filter = $"{extension.ToUpperInvariant()} files|*.{extension}", DefaultExt = extension
         };
-        if (picker.ShowDialog(this) != true) return;
+        if (picker.ShowDialog(Owner) != true) return;
         string body = mode == "source" ? _sheet.Source : Reader.Document.Export(markdown,
             mode.EndsWith("original") ? 0 : Reader.Semitones, Reader.UseFlats, Reader.ShowSections, Reader.ShowComments);
         await RunAsync(() => File.WriteAllTextAsync(picker.FileName, body));

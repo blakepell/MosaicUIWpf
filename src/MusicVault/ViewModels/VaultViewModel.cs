@@ -18,7 +18,7 @@ namespace MusicVault;
 /// <summary>
 /// The selected navigation destination in Music Vault.
 /// </summary>
-public enum VaultScreen { Home, Catalog, Playlist, Album, Settings, Database, Scripting }
+public enum VaultScreen { Home, Catalog, Playlist, Album, Settings, Database, Scripting, Sheets }
 
 /// <summary>
 /// Coordinates Music Vault's catalog, indexing, and playback views.
@@ -43,10 +43,10 @@ public partial class VaultViewModel : ObservableObject, IDisposable
     private int _homeRequest;
     private int _playlistRequest;
     private bool _ready;
-    private bool _clearingSearch;
+    private bool _restoringSearch;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsHome), nameof(IsSettings), nameof(IsDatabase), nameof(IsScripting), nameof(ShowResults), nameof(IsCollection))]
+    [NotifyPropertyChangedFor(nameof(IsHome), nameof(IsSettings), nameof(IsDatabase), nameof(IsScripting), nameof(IsSheets), nameof(ShowQueue), nameof(ShowResults), nameof(IsCollection))]
     [NotifyPropertyChangedFor(nameof(IsCatalog), nameof(ShowSearch), nameof(ShowTrackColumns), nameof(ShowPosition), nameof(PageTitle))]
     private VaultScreen _screen;
 
@@ -102,6 +102,13 @@ public partial class VaultViewModel : ObservableObject, IDisposable
     public bool IsDatabase => Screen == VaultScreen.Database;
 
     public bool IsScripting => Screen == VaultScreen.Scripting;
+
+    public bool IsSheets => Screen == VaultScreen.Sheets;
+
+    /// <summary>
+    /// Gets a value that indicates whether the Now Playing pane is visible. Chord sheets use its space for the reader.
+    /// </summary>
+    public bool ShowQueue => IsQueueOpen && !IsSheets;
 
     public bool IsCatalog => Screen == VaultScreen.Catalog;
 
@@ -180,17 +187,18 @@ public partial class VaultViewModel : ObservableObject, IDisposable
 
     partial void OnSearchChanged(string value)
     {
-        if (!_ready || !ShowSearch || _clearingSearch || (!IsCatalog && value.Trim().Length == 0))
+        if (!_ready || !ShowSearch || _restoringSearch || (!IsCatalog && value.Trim().Length == 0))
         {
             return;
         }
         if (!IsCatalog)
         {
+            SetDestination(new(VaultScreen.Catalog));
             SetCatalogView(CatalogView.Songs);
-            SetDestination(VaultScreen.Catalog);
         }
         else if (_catalogView == CatalogView.Favorites && value.Trim().Length > 0)
         {
+            RememberPage();
             SetCatalogView(CatalogView.Songs);
         }
         OnPropertyChanged(nameof(PageTitle));
@@ -212,8 +220,8 @@ public partial class VaultViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void NavigateHome()
     {
-        SetDestination(VaultScreen.Home);
-        ClearSearch();
+        SetDestination(new(VaultScreen.Home));
+        RestoreSearch("");
         if (_ready)
         {
             _ = RefreshHomeAsync();
@@ -221,13 +229,21 @@ public partial class VaultViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand]
-    private void NavigateSettings() => SetDestination(VaultScreen.Settings);
+    private void NavigateSettings() => SetDestination(new(VaultScreen.Settings));
 
     [RelayCommand]
-    private void NavigateDatabase() => SetDestination(VaultScreen.Database);
+    private void NavigateDatabase() => SetDestination(new(VaultScreen.Database));
 
     [RelayCommand]
-    private void NavigateScripting() => SetDestination(VaultScreen.Scripting);
+    private void NavigateScripting() => SetDestination(new(VaultScreen.Scripting));
+
+    internal void NavigateSheets()
+    {
+        if (!IsSheets)
+        {
+            SetDestination(new(VaultScreen.Sheets));
+        }
+    }
 
     [RelayCommand]
     private void ShowCatalog(string? kind)
@@ -242,12 +258,12 @@ public partial class VaultViewModel : ObservableObject, IDisposable
             "Favorites" => CatalogView.Favorites,
             _ => CatalogView.Songs
         };
+        SetDestination(new(VaultScreen.Catalog, view));
         if (view == CatalogView.Favorites)
         {
-            ClearSearch();
+            RestoreSearch("");
         }
         SetCatalogView(view);
-        SetDestination(VaultScreen.Catalog);
         _ = RefreshResultsAsync();
     }
 
@@ -258,7 +274,7 @@ public partial class VaultViewModel : ObservableObject, IDisposable
         {
             return;
         }
-        SetDestination(VaultScreen.Playlist);
+        SetDestination(new(VaultScreen.Playlist, Playlist: playlist));
         ActivePlaylist = playlist;
         var cover = await _store.PageAsync(new(CatalogView.Playlist, "", playlist), 0, 1, _lifetime.Token);
         if (cover is not null && ActivePlaylist?.Id == playlist.Id)
@@ -275,7 +291,7 @@ public partial class VaultViewModel : ObservableObject, IDisposable
         {
             return;
         }
-        SetDestination(VaultScreen.Album);
+        SetDestination(new(VaultScreen.Album, Album: album));
         ActiveAlbum = album;
         await RefreshResultsAsync();
     });
@@ -291,8 +307,12 @@ public partial class VaultViewModel : ObservableObject, IDisposable
         return Task.CompletedTask;
     }
 
-    private void SetDestination(VaultScreen screen)
+    private void SetDestination(VaultPage page)
     {
+        if (!page.IsSamePage(CurrentPage()))
+        {
+            RememberPage();
+        }
         _pageRequest?.Cancel();
         _page = 0;
         HasLoadedResults = false;
@@ -304,15 +324,18 @@ public partial class VaultViewModel : ObservableObject, IDisposable
         ActiveAlbum = null;
         PlaylistCover = null;
         CollectionFilter = "";
-        Screen = screen;
+        Screen = page.Screen;
         OnPropertyChanged(nameof(IsPlaylist));
     }
 
-    private void ClearSearch()
+    /// <summary>
+    /// Changes the search text without starting a search.
+    /// </summary>
+    private void RestoreSearch(string search)
     {
-        _clearingSearch = true;
-        Search = "";
-        _clearingSearch = false;
+        _restoringSearch = true;
+        Search = search;
+        _restoringSearch = false;
     }
 
     private void SetCatalogView(CatalogView view)

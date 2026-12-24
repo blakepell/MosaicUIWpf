@@ -17,7 +17,7 @@ using Xunit;
 
 namespace MusicVault.Tests;
 
-public class SheetWindowTests
+public class SheetPanelTests
 {
     [Fact]
     public async Task ViewerLoadsAndPaginatesWithAppResources()
@@ -37,7 +37,7 @@ public class SheetWindowTests
                 }
                 var file = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.db");
                 var store = new CatalogStore(file);
-                var window = new SheetWindow(store);
+                var panel = new SheetPanel(store);
                 var dispatcher = Dispatcher.CurrentDispatcher;
                 dispatcher.InvokeAsync(async () =>
                 {
@@ -46,47 +46,50 @@ public class SheetWindowTests
                         await store.InitializeAsync(default);
                         var id = await store.SaveSheetAsync(new Sheet(0, "Unrelated", "", "C", SheetFormat.Auto), []);
                         var track = new Track(1, "demo.mp3", 0, "New song", "Artist", "", "", 0, 0, 0, false, false);
-                        await window.OpenAsync(track, null);
-                        Assert.Equal(Visibility.Visible, window.Editor.Visibility);
-                        Assert.Equal("New sheet", window.Heading.Text);
-                        Assert.Equal(track.Title, window.SongTitle.Text);
-                        Assert.Equal(track.Artist, window.Artist.Text);
-                        Assert.Same(track, window.Linked.SelectedItem);
-                        Assert.Empty(window.Source.Text);
-                        Assert.Equal(Visibility.Visible, window.LinkExisting.Visibility);
-                        window.LinkExisting.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
-                        Assert.Equal(Visibility.Collapsed, window.Editor.Visibility);
-                        Assert.Null(window.Sheets.SelectedItem);
-                        Assert.False(window.LinkButton.IsEnabled);
-                        Assert.Contains(track.Title, window.Welcome.Text);
-                        await window.OpenAsync(track with { Artist = "" }, null);
-                        Assert.Equal(Visibility.Collapsed, window.Editor.Visibility);
-                        await window.OpenAsync(null, id);
-                        Assert.Equal("Unrelated", window.Heading.Text);
-                        var list = window.Sheets.ItemsSource;
-                        window.Sheets.SelectedIndex = -1;
-                        window.Sheets.SelectedIndex = 0;
-                        while (!window.Workspace.IsEnabled) await Dispatcher.Yield(DispatcherPriority.Background);
-                        Assert.Same(list, window.Sheets.ItemsSource);
-                        Assert.Equal(Visibility.Collapsed, window.Editor.Visibility);
+                        await panel.OpenAsync(track, null);
+                        Assert.Equal(Visibility.Visible, panel.Editor.Visibility);
+                        Assert.Equal("New sheet", panel.Heading.Text);
+                        Assert.Equal(track.Title, panel.SongTitle.Text);
+                        Assert.Equal(track.Artist, panel.Artist.Text);
+                        Assert.Same(track, panel.Linked.SelectedItem);
+                        Assert.Empty(panel.Source.Text);
+                        Assert.Equal(Visibility.Visible, panel.LinkExisting.Visibility);
+                        panel.LinkExisting.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+                        Assert.Equal(Visibility.Collapsed, panel.Editor.Visibility);
+                        Assert.Null(panel.Sheets.SelectedItem);
+                        Assert.False(panel.LinkButton.IsEnabled);
+                        Assert.Contains(track.Title, panel.Welcome.Text);
+                        await panel.OpenAsync(track with { Artist = "" }, null);
+                        Assert.Equal(Visibility.Collapsed, panel.Editor.Visibility);
+                        await panel.OpenAsync(null, id);
+                        Assert.Equal("Unrelated", panel.Heading.Text);
+                        var shown = panel.Reader.Document;
+                        await panel.EnsureOpenedAsync();
+                        Assert.Same(shown, panel.Reader.Document);
+                        var list = panel.Sheets.ItemsSource;
+                        panel.Sheets.SelectedIndex = -1;
+                        panel.Sheets.SelectedIndex = 0;
+                        while (!panel.Workspace.IsEnabled) await Dispatcher.Yield(DispatcherPriority.Background);
+                        Assert.Same(list, panel.Sheets.ItemsSource);
+                        Assert.Equal(Visibility.Collapsed, panel.Editor.Visibility);
 
-                        window.Workspace.Measure(new Size(1000, 600));
-                        window.Workspace.Arrange(new Rect(0, 0, 1000, 600));
-                        window.Workspace.UpdateLayout();
-                        var row = window.Sheets.ItemContainerGenerator.ContainerFromIndex(0);
+                        panel.Workspace.Measure(new Size(1000, 600));
+                        panel.Workspace.Arrange(new Rect(0, 0, 1000, 600));
+                        panel.Workspace.UpdateLayout();
+                        var row = panel.Sheets.ItemContainerGenerator.ContainerFromIndex(0);
                         Assert.NotNull(row);
-                        DoubleClick(window.Sheets, window.Sheets);
-                        Assert.Equal(Visibility.Collapsed, window.Editor.Visibility);
-                        DoubleClick(window.Sheets, row);
-                        while (!window.Workspace.IsEnabled) await Dispatcher.Yield(DispatcherPriority.Background);
-                        Assert.Equal(Visibility.Visible, window.Editor.Visibility);
-                        Assert.Equal("Edit sheet", window.Heading.Text);
-                        Assert.Equal("Unrelated", window.SongTitle.Text);
+                        DoubleClick(panel.Sheets, panel.Sheets);
+                        Assert.Equal(Visibility.Collapsed, panel.Editor.Visibility);
+                        DoubleClick(panel.Sheets, row);
+                        while (!panel.Workspace.IsEnabled) await Dispatcher.Yield(DispatcherPriority.Background);
+                        Assert.Equal(Visibility.Visible, panel.Editor.Visibility);
+                        Assert.Equal("Edit sheet", panel.Heading.Text);
+                        Assert.Equal("Unrelated", panel.SongTitle.Text);
                     }
                     catch (Exception ex) { completion.TrySetException(ex); }
                     finally { dispatcher.InvokeShutdown(); }
                 });
-                var viewer = window.Reader;
+                var viewer = panel.Reader;
                 viewer.Document = ChordDocument.Parse(string.Join("\n", Enumerable.Repeat("C   G\nSome lyrics", 60)));
                 viewer.SideBySide = true;
                 viewer.Measure(new Size(530, 240));

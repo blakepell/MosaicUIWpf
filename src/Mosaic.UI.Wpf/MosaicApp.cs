@@ -75,6 +75,12 @@ namespace Mosaic.UI.Wpf
         public static bool SkipSaveOnExit { get; set; } = false;
 
         /// <summary>
+        /// If the user's settings were loaded (or there weren't any).  AppSettings.json isn't saved unless this is
+        /// true so defaults can't replace settings that couldn't be loaded.
+        /// </summary>
+        private static bool _appSettingsLoaded;
+
+        /// <summary>
         /// Initializes static members of the <see cref="MosaicApp"/> class.
         /// </summary>
         static MosaicApp()
@@ -140,29 +146,7 @@ namespace Mosaic.UI.Wpf
             {
                 // First, get the client settings file that will tell us where we load our AppSettings from.
                 var appFolderFs = new JsonFileService(Environment.SpecialFolder.LocalApplicationData, AppFolder);
-                string localSettings = Path.Combine(appFolderFs.FolderPath, "LocalSettings.json");
-
-                // If the file is 0 length it's corrupt, delete it and let it re-initialize.
-                var fi = new FileInfo(Path.Combine(localSettings));
-
-                if (fi is { Exists: true, Length: 0 })
-                {
-                    fi.Delete();
-                }
-
-                // Didn't exist, instantiate it and save it after making sure there's a DocumentsFolder on it.
-                LocalSettings? clientSettings = null;
-
-                try
-                {
-                    clientSettings = appFolderFs.Read<LocalSettings>("LocalSettings.json");
-                }
-                catch (Exception e)
-                {
-                    Logger.LogError(e, showMessageBox: true);
-                }
-
-                clientSettings ??= new LocalSettings();
+                var clientSettings = SettingsFile.Load<LocalSettings>(appFolderFs, "LocalSettings.json") ?? new();
 
                 // If there is no document folder set, use the default document folder in the users documents.
                 if (string.IsNullOrWhiteSpace(clientSettings.DocumentsFolder))
@@ -170,7 +154,7 @@ namespace Mosaic.UI.Wpf
                     clientSettings.DocumentsFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), AppFolder);
                 }
 
-                appFolderFs.Save(clientSettings, "LocalSettings.json");
+                SettingsFile.Save(appFolderFs, clientSettings, "LocalSettings.json");
 
                 // Put the client settings in DI.
                 AppServices.AddSingleton(clientSettings);
@@ -182,17 +166,24 @@ namespace Mosaic.UI.Wpf
                 AppServices.AddSingleton(fs);
 
                 // Try to read the settings in from the location.
-                var appSettings = fs.Read<TSettings>("AppSettings.json");
+                var appSettings = SettingsFile.Load<TSettings>(fs, "AppSettings.json");
+                bool isNew = appSettings == null;
+                appSettings ??= new();
 
-                // Didn't exist, instantiate it and save it.
-                if (appSettings == null)
+                // Add the settings into the DI container.
+                AppServices.AddSingleton(appSettings);
+                _appSettingsLoaded = true;
+
+                // Didn't exist, save it.
+                if (isNew)
                 {
-                    appSettings = new();
-                    fs.Save(appSettings, "AppSettings.json");
+                    SettingsFile.Save(fs, appSettings, "AppSettings.json");
                 }
 
                 if (appSettings is IAppSettings settings)
                 {
+                    AppServices.AddSingleton(settings);
+
                     settings.ApplicationDataFolder = appFolderFs.FolderPath;
 
                     // This won't save with the AppSettings, but it is being placed on the AppSettings
@@ -202,15 +193,27 @@ namespace Mosaic.UI.Wpf
                     var theme = AppServices.GetRequiredService<ThemeManager>();
                     theme.Theme = settings.Theme;
                 }
+            }
+            catch (SettingsNotLoadedException ex)
+            {
+                // The user chose to close, or a file couldn't be set aside.  Exit now, this skips OnExit so
+                // nothing is saved.
+                if (ex.InnerException != null)
+                {
+                    System.Windows.MessageBox.Show(ex.Message, "Load Settings Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
 
-                // Finally, add the settings into the DI container.
-                AppServices.AddSingleton(appSettings);
-                AppServices.AddSingleton((IAppSettings)appSettings);
+                Environment.Exit(1);
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, "Load Settings Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                AppServices.AddSingleton(new TSettings());
+                string message = _appSettingsLoaded ? ex.Message : $"{ex.Message}\n\nDefault settings will be used and changes to them will not be saved.";
+                System.Windows.MessageBox.Show(message, "Load Settings Error", MessageBoxButton.OK, MessageBoxImage.Error);
+
+                if (!AppServices.IsSingletonRegistered<TSettings>())
+                {
+                    AppServices.AddSingleton(new TSettings());
+                }
             }
         }
 
@@ -231,41 +234,43 @@ namespace Mosaic.UI.Wpf
         /// </summary>
         public static void SaveAppSettings()
         {
+            if (!_appSettingsLoaded)
+            {
+                Logger.LogError("SaveAppSettings(): The settings were never loaded. Save aborted.");
+                return;
+            }
+
             try
             {
-                // Save the AppSettings.
-                var appSettings = AppServices.GetRequiredService<TSettings>() ?? new TSettings();
-
-                if (!AppServices.IsRegistered<JsonFileService>())
-                {
-                    MessageBox.Show("SaveAppSettings(): JsonFileService as not registered. Save aborted", "Save Settings Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                    return;
-                }
-
-                // Backup the existing file.
-                var fs = AppServices.GetRequiredService<JsonFileService>();
-
-                // Save the settings file.
-                fs.JsonSerializerOptions = new JsonSerializerOptions()
-                {
-                    WriteIndented = true
-                };
-
-                fs.Save(appSettings, "AppSettings.json.bak");
-
-                string backupFile = Path.Combine(fs.FolderPath, "AppSettings.json.bak");
-                string settingsFile = Path.Combine(fs.FolderPath, "AppSettings.json");
-
-                // Only copy the settings file if it exists.
-                if (File.Exists(backupFile))
-                {
-                    File.Copy(backupFile, settingsFile, true);
-                }
+                SaveAppSettingsOrThrow();
             }
             catch (Exception ex)
             {
                 MessageBox.Show(ex.Message, "Save Settings Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
+        }
+
+        /// <summary>
+        /// Saves AppSettings.json in the ClientSettings documents folder, for callers that need to know if the save
+        /// failed.  <see cref="SaveAppSettings"/> shows the error to the user instead.
+        /// </summary>
+        /// <exception cref="InvalidOperationException">The user's settings were never loaded.</exception>
+        protected static void SaveAppSettingsOrThrow()
+        {
+            if (!_appSettingsLoaded)
+            {
+                throw new InvalidOperationException("Your settings could not be loaded when the application started, so they will not be replaced.");
+            }
+
+            var appSettings = AppServices.GetRequiredService<TSettings>();
+            var fs = AppServices.GetRequiredService<JsonFileService>();
+
+            fs.JsonSerializerOptions = new JsonSerializerOptions()
+            {
+                WriteIndented = true
+            };
+
+            SettingsFile.Save(fs, appSettings, "AppSettings.json");
         }
 
         /// <summary>
@@ -284,7 +289,7 @@ namespace Mosaic.UI.Wpf
 
                 var clientSettings = AppServices.GetRequiredService<LocalSettings>();
                 var appFolderFs = new JsonFileService(Environment.SpecialFolder.LocalApplicationData, AppFolder);
-                appFolderFs.Save(clientSettings, "LocalSettings.json");
+                SettingsFile.Save(appFolderFs, clientSettings, "LocalSettings.json");
             }
             catch (Exception ex)
             {

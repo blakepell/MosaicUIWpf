@@ -16,7 +16,7 @@
     mosaic:WindowChromeBehavior.ResizeBorderThickness="6"
     Background="{DynamicResource {x:Static mosaic:MosaicTheme.WindowBackgroundBrush}}"
     Closed="WindowClosed"
-    FontFamily="Segoe UI Variable Text"
+    FontFamily="Segoe UI Variable Text, Segoe UI"
     FontSize="13"
     Foreground="{DynamicResource {x:Static mosaic:MosaicTheme.WindowForegroundBrush}}"
     Icon="/MusicVault;component/Assets/app.png"
@@ -53,8 +53,9 @@
         <BitmapImage x:Key="ScriptingIcon" UriSource="/MusicVault;component/Assets/javascript-48.png" />
         <Style x:Key="PageHeading" TargetType="TextBlock">
             <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="FontSize" Value="28" />
-            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+            <Setter Property="FontSize" Value="30" />
+            <Setter Property="FontWeight" Value="Bold" />
         </Style>
         <Style x:Key="PageHeadingIcon" TargetType="Image">
             <Setter Property="Width" Value="32" />
@@ -64,12 +65,16 @@
         </Style>
         <Style
             x:Key="CatalogButton"
-            BasedOn="{StaticResource {x:Type Button}}"
+            BasedOn="{StaticResource VaultButton}"
             TargetType="Button">
-            <Setter Property="Padding" Value="12,4" />
+            <Setter Property="Background" Value="{DynamicResource VaultCard}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Padding" Value="14,6" />
             <Style.Triggers>
                 <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
-                    <Setter Property="BorderBrush" Value="{DynamicResource {x:Static mosaic:MosaicTheme.ControlSelectedBorderBrush}}" />
+                    <Setter Property="Background" Value="{DynamicResource ArtAccent}" />
+                    <Setter Property="Foreground" Value="{DynamicResource StageOnAccent}" />
+                    <Setter Property="FontWeight" Value="SemiBold" />
                 </DataTrigger>
             </Style.Triggers>
         </Style>
@@ -88,14 +93,14 @@
                             <Border
                                 x:Name="Divider"
                                 Width=".9"
-                                Background="{DynamicResource {x:Static mosaic:MosaicTheme.ControlBorderBrush}}" />
+                                Background="{DynamicResource VaultLine}" />
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Divider" Property="Background" Value="{DynamicResource {x:Static mosaic:MosaicTheme.AccentBrush}}" />
+                                <Setter TargetName="Divider" Property="Background" Value="{DynamicResource ArtAccent}" />
                             </Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Divider" Property="Background" Value="{DynamicResource {x:Static mosaic:MosaicTheme.AccentBrush}}" />
+                                <Setter TargetName="Divider" Property="Background" Value="{DynamicResource ArtAccent}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -279,19 +284,59 @@
                 <RowDefinition Height="36" />
                 <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
-                <RowDefinition Height="83" />
+                <RowDefinition Height="94" />
             </Grid.RowDefinitions>
+            <!--  The current cover, blurred. It shows through every pane.  -->
+            <Grid
+                x:Name="Ambience"
+                Grid.RowSpan="4"
+                ClipToBounds="True"
+                IsHitTestVisible="False">
+                <Grid RenderTransformOrigin=".5,.5">
+                    <Grid.RenderTransform>
+                        <ScaleTransform ScaleX="1.15" ScaleY="1.15" />
+                    </Grid.RenderTransform>
+                    <Image
+                        x:Name="BackdropImage"
+                        RenderOptions.BitmapScalingMode="Linear"
+                        Stretch="Fill" />
+                    <Image
+                        x:Name="BackdropPrevious"
+                        RenderOptions.BitmapScalingMode="Linear"
+                        Stretch="Fill" />
+                </Grid>
+                <!--  Keeps some of the chosen theme's own color.  -->
+                <Rectangle Fill="{DynamicResource {x:Static mosaic:MosaicTheme.WindowBackgroundBrush}}" Opacity=".1" />
+                <Rectangle x:Name="BackdropVignette">
+                    <Rectangle.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Offset="0" Color="#26000000" />
+                            <GradientStop Offset=".5" Color="#1A000000" />
+                            <GradientStop Offset="1" Color="#99000000" />
+                        </LinearGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
+                <Rectangle x:Name="BackdropGrain" />
+            </Grid>
             <mosaic:WindowTitleBar
                 Height="35"
+                BackButtonClicked="GoBack"
                 IconSource="{Binding Icon, RelativeSource={RelativeSource AncestorType=Window}}"
+                ShowBackButton="True"
                 TitleText="Music Vault">
+                <mosaic:WindowTitleBar.Resources>
+                    <SolidColorBrush x:Key="{x:Static mosaic:MosaicTheme.WindowBackgroundBrush}" Color="Transparent" />
+                    <!--  Hovered and pressed buttons darken the backdrop instead of covering it.  -->
+                    <SolidColorBrush x:Key="{x:Static mosaic:MosaicTheme.ControlHoverBackgroundBrush}" Color="#33000000" />
+                    <SolidColorBrush x:Key="{x:Static mosaic:MosaicTheme.ControlPressedBackgroundBrush}" Color="#59000000" />
+                </mosaic:WindowTitleBar.Resources>
                 <mosaic:WindowTitleBar.RightContent>
                     <Button
                         Width="48"
-                        AutomationProperties.Name="Cycle Mosaic themes"
+                        AutomationProperties.Name="Switch between light and dark"
                         Click="CycleTheme"
                         Style="{DynamicResource {x:Static mosaic:MosaicTheme.WindowTitleBarButtonStyle}}"
-                        ToolTip="Cycle Mosaic themes">
+                        ToolTip="Switch between light and dark">
                         <Viewbox Width="16" Height="16">
                             <Canvas Width="512" Height="512">
                                 <Path Data="M8 256c0 137 111 248 248 248s248-111 248-248S393 8 256 8 8 119 8 256zm248 184V72c101.7 0 184 82.3 184 184 0 101.7-82.3 184-184 184z" Fill="{DynamicResource {x:Static mosaic:MosaicTheme.WindowForegroundBrush}}" />
@@ -304,7 +349,7 @@
                 x:Name="TitleBarDivider"
                 Height=".9"
                 VerticalAlignment="Bottom"
-                Background="{DynamicResource {x:Static mosaic:MosaicTheme.ControlBorderBrush}}"
+                Background="{DynamicResource VaultLine}"
                 IsHitTestVisible="False" />
             <Grid
                 x:Name="MainPanes"
@@ -321,7 +366,7 @@
                     <ColumnDefinition x:Name="QueueColumn" Width="265" />
                 </Grid.ColumnDefinitions>
 
-                <Border Background="{DynamicResource {x:Static mosaic:MosaicTheme.WindowBackgroundBrush}}">
+                <Border Background="Transparent">
                     <mosaic:SideMenu
                         x:Name="Navigation"
                         Margin="4,1,1,13"
@@ -329,6 +374,8 @@
                         ItemClicked="OpenPlaylistFromMenu"
                         SearchBoxVisibility="Collapsed">
                         <mosaic:SideMenu.Resources>
+                            <!--  Items without a selection need no edge over the backdrop.  -->
+                            <SolidColorBrush x:Key="{x:Static mosaic:MosaicTheme.InactiveSelectionBorderBrush}" Color="Transparent" />
                             <DataTemplate DataType="{x:Type local:PlaylistMenuItem}">
                                 <mosaic:SideMenuItemControl
                                     Margin="0,1,0,0"
@@ -443,7 +490,10 @@
                     KeyUp="PaneLayoutChanged"
                     Style="{StaticResource PaneSplitter}" />
 
-                <Grid Grid.Column="2" Margin="25,16,25,12">
+                <Grid
+                    Grid.Column="2"
+                    Margin="25,16,25,12"
+                    Visibility="{Binding IsSheets, Converter={StaticResource CollapseWhenTrue}}">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition />
@@ -473,60 +523,62 @@
                         VerticalScrollBarVisibility="Auto"
                         Visibility="{Binding IsHome, Converter={StaticResource BoolVisibility}}">
                         <StackPanel Margin="0,0,25,0">
-                            <Border
+                            <mosaic:ClipBorder
                                 Height="205"
-                                Background="{DynamicResource {x:Static mosaic:MosaicTheme.ControlBackgroundBrush}}"
-                                BorderBrush="{DynamicResource {x:Static mosaic:MosaicTheme.ControlBorderBrush}}"
-                                BorderThickness="1"
+                                Background="{DynamicResource VaultCard}"
                                 CornerRadius="12">
                                 <Grid ClipToBounds="True">
-                                    <Grid
-                                        Width="234"
-                                        Height="234"
-                                        Margin="0,-11,12,0"
-                                        HorizontalAlignment="Right"
-                                        IsHitTestVisible="False">
-                                        <Ellipse
-                                            Width="224"
-                                            Height="224"
-                                            Stroke="{DynamicResource {x:Static mosaic:MosaicTheme.ControlBorderBrush}}"
-                                            StrokeThickness="1" />
-                                        <Ellipse
-                                            Width="190"
-                                            Height="190"
-                                            Stroke="{DynamicResource {x:Static mosaic:MosaicTheme.ControlBorderBrush}}"
-                                            StrokeThickness="1" />
-                                        <Ellipse
-                                            Width="155"
-                                            Height="155"
-                                            Stroke="{DynamicResource {x:Static mosaic:MosaicTheme.ControlBorderBrush}}"
-                                            StrokeThickness="1" />
-                                        <Ellipse
-                                            Width="119"
-                                            Height="119"
-                                            Stroke="{DynamicResource {x:Static mosaic:MosaicTheme.ControlBorderBrush}}"
-                                            StrokeThickness="1" />
-                                        <Ellipse
-                                            Width="84"
-                                            Height="84"
-                                            Fill="{DynamicResource {x:Static mosaic:MosaicTheme.ControlBackgroundLightBrush}}" />
-                                        <Ellipse
-                                            Width="55"
-                                            Height="55"
-                                            Fill="{DynamicResource {x:Static mosaic:MosaicTheme.AccentBrush}}"
-                                            Opacity=".35" />
-                                        <Ellipse
-                                            Width="16"
-                                            Height="16"
-                                            Fill="{DynamicResource {x:Static mosaic:MosaicTheme.AccentBrush}}" />
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition />
+                                    </Grid.ColumnDefinitions>
+                                    <!--  The record that slides out of the cover on the Now Playing screen.  -->
+                                    <!--  A narrow page cuts off its right side, so it never runs under the text.  -->
+                                    <Grid Grid.Column="1">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition />
+                                            <ColumnDefinition Width="284" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid
+                                            Grid.Column="1"
+                                            Width="330"
+                                            Height="330"
+                                            Margin="0,-40,-46,-85"
+                                            HorizontalAlignment="Left"
+                                            VerticalAlignment="Top"
+                                            IsHitTestVisible="False">
+                                            <Image x:Name="LibraryRecord" RenderOptions.BitmapScalingMode="HighQuality" />
+                                            <Ellipse
+                                                Width="119"
+                                                Height="119"
+                                                Fill="{DynamicResource ArtAccent}" />
+                                            <Ellipse Width="119" Height="119">
+                                                <Ellipse.Fill>
+                                                    <ImageBrush ImageSource="{Binding Source, ElementName=PlaybackCover}" Stretch="UniformToFill" />
+                                                </Ellipse.Fill>
+                                            </Ellipse>
+                                            <Ellipse
+                                                Width="119"
+                                                Height="119"
+                                                Fill="#26000000"
+                                                Stroke="#59000000"
+                                                StrokeThickness="1.5" />
+                                            <Ellipse
+                                                Width="10"
+                                                Height="10"
+                                                Fill="#FF08080A"
+                                                Stroke="#66FFFFFF"
+                                                StrokeThickness="1" />
+                                        </Grid>
                                     </Grid>
                                     <StackPanel
                                         Margin="22,0,12,0"
                                         HorizontalAlignment="Left"
                                         VerticalAlignment="Center">
                                         <TextBlock
-                                            FontSize="41"
-                                            FontWeight="SemiBold"
+                                            FontFamily="{StaticResource DisplayFont}"
+                                            FontSize="43"
+                                            FontWeight="Bold"
                                             Text="Your library" />
                                         <TextBlock
                                             Margin="2,3,0,17"
@@ -538,6 +590,7 @@
                                                 Command="{Binding ShowCatalogCommand}"
                                                 CommandParameter="Songs"
                                                 Content="Browse songs"
+                                                Style="{StaticResource PrimaryButton}"
                                                 IsEnabled="{Binding IsReady}" />
                                             <Button
                                                 Margin="7,0,0,0"
@@ -549,7 +602,7 @@
                                         </StackPanel>
                                     </StackPanel>
                                 </Grid>
-                            </Border>
+                            </mosaic:ClipBorder>
                             <TextBlock
                                 Margin="0,21,0,7"
                                 Style="{StaticResource SectionTitle}"
@@ -618,8 +671,9 @@
                         <StackPanel Margin="0,1,0,13" Visibility="{Binding IsCatalog, Converter={StaticResource BoolVisibility}}">
                             <TextBlock
                                 Margin="0,0,0,10"
-                                FontSize="33"
-                                FontWeight="SemiBold"
+                                FontFamily="{StaticResource DisplayFont}"
+                                FontSize="36"
+                                FontWeight="Bold"
                                 Text="{Binding PageTitle}" />
                             <StackPanel Orientation="Horizontal">
                                 <Button
@@ -650,21 +704,19 @@
                             Visibility="{Binding IsCollection, Converter={StaticResource BoolVisibility}}">
                             <mosaic:ClipBorder
                                 Height="150"
-                                Background="{DynamicResource {x:Static mosaic:MosaicTheme.ControlBackgroundBrush}}"
-                                BorderBrush="{DynamicResource {x:Static mosaic:MosaicTheme.ControlBorderBrush}}"
-                                BorderThickness="1"
+                                Background="{DynamicResource VaultCard}"
                                 CornerRadius="12">
                                 <Grid ClipToBounds="True">
                                     <Image
                                         IsHitTestVisible="False"
-                                        Opacity=".78"
+                                        Opacity=".6"
                                         Source="{Binding Source, ElementName=CollectionArtwork}"
                                         Stretch="UniformToFill">
                                         <Image.Effect>
                                             <BlurEffect Radius="44" RenderingBias="Performance" />
                                         </Image.Effect>
                                     </Image>
-                                    <Rectangle Fill="{DynamicResource {x:Static mosaic:MosaicTheme.ControlBackgroundBrush}}" OpacityMask="{StaticResource ArtworkShadeMask}" />
+                                    <Rectangle Fill="{DynamicResource VaultShade}" OpacityMask="{StaticResource ArtworkShadeMask}" />
                                     <Grid Margin="17,15">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="132" />
@@ -693,8 +745,9 @@
                                         </mosaic:ClipBorder>
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                             <TextBlock
-                                                FontSize="33"
-                                                FontWeight="SemiBold"
+                                                FontFamily="{StaticResource DisplayFont}"
+                                                FontSize="34"
+                                                FontWeight="Bold"
                                                 Text="{Binding PageTitle}"
                                                 TextTrimming="CharacterEllipsis" />
                                             <TextBlock
@@ -703,11 +756,10 @@
                                                 Text="{Binding CollectionSubtitle}"
                                                 TextTrimming="CharacterEllipsis" />
                                             <StackPanel Orientation="Horizontal">
-                                                <mosaic:AccentButton
+                                                <Button
                                                     Command="{Binding PlayCollectionCommand}"
                                                     Content="▶  Play"
-                                                    CornerRadius="0"
-                                                    Padding="13,7" />
+                                                    Style="{StaticResource PrimaryButton}" />
                                                 <Button
                                                     Margin="6,0,0,0"
                                                     Command="{Binding PlayCollectionCommand}"
@@ -848,6 +900,7 @@
                             Grid.Row="1"
                             Margin="0,4,0,0"
                             AutomationProperties.Name="Music Vault database"
+                            Background="{DynamicResource VaultInset}"
                             ConnectionString="{Binding DatabaseConnectionString}"
                             RefreshSchemaAfterQuery="False" />
                     </Grid>
@@ -868,7 +921,8 @@
                             x:Name="ScriptEditor"
                             Grid.Row="1"
                             Margin="0,4,0,0"
-                            AutomationProperties.Name="Music Vault JavaScript editor" />
+                            AutomationProperties.Name="Music Vault JavaScript editor"
+                            Background="{DynamicResource VaultInset}" />
                     </Grid>
 
                     <ScrollViewer
@@ -878,6 +932,12 @@
                         VerticalScrollBarVisibility="Auto"
                         Visibility="{Binding IsSettings, Converter={StaticResource BoolVisibility}}">
                         <StackPanel x:Name="SettingsPanel" Margin="0,0,25,0">
+                            <StackPanel.Resources>
+                                <Style BasedOn="{StaticResource {x:Type mosaic:SettingsItem}}" TargetType="mosaic:SettingsItem">
+                                    <Setter Property="Background" Value="{DynamicResource VaultCard}" />
+                                    <Setter Property="CornerRadius" Value="8" />
+                                </Style>
+                            </StackPanel.Resources>
                             <DockPanel>
                                 <mosaic:Shield
                                     Margin="12,0,0,0"
@@ -964,14 +1024,17 @@
                                 </mosaic:SettingsItem.Footer>
                             </mosaic:SettingsItem>
                             <mosaic:SettingsItem
-                                Description="Choose the color theme for Music Vault."
+                                Description="Choose the light or dark theme for Music Vault."
                                 IconSource="/MusicVault;component/Assets/theme-48.png"
                                 Title="Theme">
-                                <mosaic:EnumComboBox
+                                <ComboBox
                                     x:Name="ThemeSelector"
                                     MinWidth="130"
                                     AutomationProperties.Name="Theme"
-                                    EnumType="{x:Type mosaic:MosaicThemeMode}" />
+                                    SelectedValuePath="Tag">
+                                    <ComboBoxItem Content="Light" Tag="{x:Static mosaic:MosaicThemeMode.Light}" />
+                                    <ComboBoxItem Content="Dark" Tag="{x:Static mosaic:MosaicThemeMode.Dark}" />
+                                </ComboBox>
                             </mosaic:SettingsItem>
                             <mosaic:SettingsItem
                                 Description="Display the large album cover in the Now Playing panel."
@@ -1048,8 +1111,8 @@
                             <Border
                                 Margin="0,15,0,9"
                                 Padding="12,9"
-                                Background="{DynamicResource {x:Static mosaic:MosaicTheme.ControlBackgroundLightBrush}}"
-                                CornerRadius="7">
+                                Background="{DynamicResource VaultCard}"
+                                CornerRadius="8">
                                 <TextBlock
                                     Foreground="{DynamicResource {x:Static mosaic:MosaicTheme.ControlTextSecondaryForegroundBrush}}"
                                     Text="{Binding IndexStatus}"
@@ -1090,15 +1153,15 @@
                     DragCompleted="PaneLayoutChanged"
                     KeyUp="PaneLayoutChanged"
                     Style="{StaticResource PaneSplitter}"
-                    Visibility="{Binding IsQueueOpen, Converter={StaticResource BoolVisibility}}" />
+                    Visibility="{Binding ShowQueue, Converter={StaticResource BoolVisibility}}" />
 
                 <Border
                     Grid.Column="4"
                     AllowDrop="True"
-                    Background="{DynamicResource {x:Static mosaic:MosaicTheme.WindowBackgroundBrush}}"
+                    Background="Transparent"
                     DragOver="QueueDragOver"
                     Drop="DropOnQueue"
-                    Visibility="{Binding IsQueueOpen, Converter={StaticResource BoolVisibility}}">
+                    Visibility="{Binding ShowQueue, Converter={StaticResource BoolVisibility}}">
                     <Grid Margin="14,14,14,8">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -1116,8 +1179,9 @@
                                 ToolTip="Hide queue" />
                             <TextBlock
                                 VerticalAlignment="Center"
-                                FontSize="19"
-                                FontWeight="SemiBold"
+                                FontFamily="{StaticResource DisplayFont}"
+                                FontSize="20"
+                                FontWeight="Bold"
                                 Text="Now playing" />
                         </DockPanel>
                         <StackPanel
@@ -1130,42 +1194,67 @@
                             <StackPanel.ContextMenu>
                                 <ContextMenu Opened="PopulateArtworkMenu" />
                             </StackPanel.ContextMenu>
-                            <mosaic:ClipBorder
-                                x:Name="NowPlayingArtwork"
-                                Height="164"
-                                Padding="8"
-                                Background="{DynamicResource {x:Static mosaic:MosaicTheme.ControlBackgroundLightBrush}}"
-                                CornerRadius="9"
+                            <Button
+                                x:Name="NowPlayingArtworkButton"
+                                Height="220"
+                                Margin="0,2,0,6"
+                                HorizontalAlignment="Left"
+                                AutomationProperties.Name="Open the Now Playing screen"
+                                Click="OpenNowPlaying"
+                                Style="{StaticResource ArtworkButton}"
                                 Visibility="{Binding ShowNowPlayingArtwork, Converter={StaticResource BoolVisibility}}">
-                                <Grid>
-                                    <TextBlock FontSize="47">
-                                        <TextBlock.Style>
-                                            <Style BasedOn="{StaticResource CoverPlaceholder}" TargetType="TextBlock">
-                                                <Setter Property="Visibility" Value="Collapsed" />
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding Source, ElementName=NowPlayingCover}" Value="{x:Null}">
-                                                        <Setter Property="Visibility" Value="Visible" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
-                                    <local:CoverArt
-                                        x:Name="NowPlayingCover"
-                                        HorizontalAlignment="Center"
-                                        VerticalAlignment="Center"
-                                        Stretch="Uniform"
-                                        Track="{Binding CurrentTrack}" />
+                                <Grid x:Name="NowPlayingArtwork">
+                                    <Border Background="#FF17171B" CornerRadius="10">
+                                        <Border.Effect>
+                                            <DropShadowEffect
+                                                BlurRadius="24"
+                                                Direction="270"
+                                                Opacity=".45"
+                                                RenderingBias="Performance"
+                                                ShadowDepth="6"
+                                                Color="Black" />
+                                        </Border.Effect>
+                                    </Border>
+                                    <mosaic:ClipBorder CornerRadius="10">
+                                        <Grid>
+                                            <Grid Background="#26FFFFFF">
+                                                <Grid.Style>
+                                                    <Style TargetType="Grid">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Source, ElementName=NowPlayingCover}" Value="{x:Null}">
+                                                                <Setter Property="Visibility" Value="Visible" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Grid.Style>
+                                                <TextBlock
+                                                    Width="220"
+                                                    VerticalAlignment="Center"
+                                                    FontSize="72"
+                                                    Foreground="#B3FFFFFF"
+                                                    Text="♫"
+                                                    TextAlignment="Center" />
+                                            </Grid>
+                                            <local:CoverArt
+                                                x:Name="NowPlayingCover"
+                                                RenderOptions.BitmapScalingMode="HighQuality"
+                                                Stretch="Uniform"
+                                                Track="{Binding CurrentTrack}" />
+                                        </Grid>
+                                    </mosaic:ClipBorder>
                                 </Grid>
-                            </mosaic:ClipBorder>
+                            </Button>
                             <TextBlock
                                 Margin="0,8,0,2"
-                                FontSize="17"
-                                FontWeight="SemiBold"
+                                FontFamily="{StaticResource DisplayFont}"
+                                FontSize="20"
+                                FontWeight="Bold"
                                 Style="{StaticResource EntryLabel}"
-                                Text="{Binding CurrentTrack.Title, FallbackValue=Nothing playing}" />
+                                Text="{Binding CurrentTrack.Title, FallbackValue=Nothing playing}"
+                                ToolTip="{Binding CurrentTrack.Title}" />
                             <TextBlock
-                                FontSize="12"
+                                FontSize="14"
                                 Style="{StaticResource EntrySecondary}"
                                 Text="{Binding CurrentTrack.Subtitle, FallbackValue=Play a song or playlist.}" />
                         </StackPanel>
@@ -1200,12 +1289,20 @@
                         </Grid>
                     </Grid>
                 </Border>
+
+                <!--  Chord sheets take the space of the page and the Now Playing pane.  -->
+                <Border
+                    x:Name="SheetHost"
+                    Grid.Column="2"
+                    Grid.ColumnSpan="3"
+                    Margin="18,14,18,12"
+                    Visibility="{Binding IsSheets, Converter={StaticResource BoolVisibility}}" />
             </Grid>
             <TextBlock
                 Grid.Row="2"
                 Padding="17,4"
                 AutomationProperties.LiveSetting="Polite"
-                Background="{DynamicResource {x:Static mosaic:MosaicTheme.ControlBackgroundBrush}}"
+                Background="{DynamicResource VaultBar}"
                 Text="{Binding Status}"
                 TextTrimming="CharacterEllipsis"
                 ToolTip="{Binding Status}">
@@ -1221,20 +1318,20 @@
             </TextBlock>
             <Border
                 Grid.Row="3"
-                Background="{DynamicResource {x:Static mosaic:MosaicTheme.ControlBackgroundBrush}}"
-                BorderBrush="{DynamicResource {x:Static mosaic:MosaicTheme.ControlBorderBrush}}"
+                Background="{DynamicResource VaultBar}"
+                BorderBrush="{DynamicResource VaultLine}"
                 BorderThickness="0,.9,0,0">
                 <Grid>
                     <mosaic:AudioPlayerSpectrumAnalyzer
                         x:Name="PlaybackSpectrum"
                         Background="Transparent"
                         DisplayType="Acrylic"
-                        IntensityBrush="{DynamicResource {x:Static mosaic:MosaicTheme.AccentBrush}}"
+                        IntensityBrush="{DynamicResource ArtAccent}"
                         IsActive="{Binding IsSpectrumActive, Mode=OneWay}"
                         IsHitTestVisible="False"
                         Opacity=".5"
                         Visibility="{Binding ShowSpectrumBackground, Converter={StaticResource BoolVisibility}}" />
-                    <Grid Margin="15,3">
+                    <Grid Margin="16,3">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="1.05*" />
                             <ColumnDefinition Width="2*" />
@@ -1250,25 +1347,34 @@
                                 <ContextMenu Opened="PopulateArtworkMenu" />
                             </Grid.ContextMenu>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="59" />
+                                <ColumnDefinition Width="70" />
                                 <ColumnDefinition />
                                 <ColumnDefinition Width="34" />
                                 <ColumnDefinition Width="34" />
                             </Grid.ColumnDefinitions>
-                            <mosaic:ClipBorder
-                                Width="49"
-                                Height="49"
+                            <Button
+                                x:Name="PlaybackArtworkButton"
                                 HorizontalAlignment="Left"
-                                Background="{DynamicResource {x:Static mosaic:MosaicTheme.ControlBackgroundLightBrush}}"
-                                CornerRadius="6">
-                                <Grid>
-                                    <TextBlock FontSize="19" Style="{StaticResource CoverPlaceholder}" />
-                                    <local:CoverArt Stretch="UniformToFill" Track="{Binding CurrentTrack}" />
-                                </Grid>
-                            </mosaic:ClipBorder>
+                                VerticalAlignment="Center"
+                                AutomationProperties.Name="Open the Now Playing screen"
+                                Click="OpenNowPlaying"
+                                Style="{StaticResource ArtworkButton}">
+                                <mosaic:ClipBorder
+                                    Width="58"
+                                    Height="58"
+                                    Background="{DynamicResource {x:Static mosaic:MosaicTheme.ControlBackgroundLightBrush}}"
+                                    CornerRadius="6">
+                                    <Grid>
+                                        <TextBlock FontSize="19" Style="{StaticResource CoverPlaceholder}" />
+                                        <local:CoverArt x:Name="PlaybackCover" Stretch="UniformToFill" Track="{Binding CurrentTrack}" />
+                                    </Grid>
+                                </mosaic:ClipBorder>
+                            </Button>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock
-                                    FontWeight="SemiBold"
+                                    FontFamily="{StaticResource DisplayFont}"
+                                    FontSize="15"
+                                    FontWeight="Bold"
                                     Style="{StaticResource EntryLabel}"
                                     Text="{Binding CurrentTrack.Title, FallbackValue=Nothing playing}" />
                                 <TextBlock
@@ -1293,8 +1399,8 @@
                         </Grid>
                         <Grid Grid.Column="1" VerticalAlignment="Center">
                             <Grid.RowDefinitions>
-                                <RowDefinition Height="43" />
-                                <RowDefinition Height="23" />
+                                <RowDefinition Height="54" />
+                                <RowDefinition Height="24" />
                             </Grid.RowDefinitions>
                             <StackPanel
                                 HorizontalAlignment="Center"
@@ -1302,39 +1408,52 @@
                                 Orientation="Horizontal">
                                 <ToggleButton
                                     AutomationProperties.Name="Shuffle"
+                                    Width="36"
+                                    Height="36"
                                     Content="&#xE8B1;"
+                                    FontSize="16"
                                     IsChecked="{Binding Shuffle}"
-                                    Style="{StaticResource TransportToggle}"
+                                    Style="{StaticResource StageToggle}"
                                     ToolTip="Shuffle" />
                                 <Button
-                                    Margin="5,0"
+                                    Margin="10,0"
                                     AutomationProperties.Name="Previous track"
                                     Command="{Binding PreviousCommand}"
+                                    Width="40"
+                                    Height="40"
                                     Content="&#xE892;"
-                                    Style="{StaticResource TransportButton}"
+                                    FontSize="19"
+                                    Foreground="{DynamicResource StagePrimary}"
+                                    Style="{StaticResource StageButton}"
                                     ToolTip="Previous track" />
                                 <Button
-                                    Width="42"
-                                    Height="36"
+                                    Width="46"
+                                    Height="46"
                                     AutomationProperties.Name="{Binding PlayLabel}"
                                     Command="{Binding TogglePlayCommand}"
                                     Content="{Binding PlayIcon}"
-                                    FontSize="21"
-                                    Style="{StaticResource TransportButton}"
-                                    Tag="{Binding IsPlaying}"
+                                    FontSize="19"
+                                    Style="{StaticResource PlayButton}"
                                     ToolTip="{Binding PlayLabel}" />
                                 <Button
-                                    Margin="5,0"
+                                    Margin="10,0"
                                     AutomationProperties.Name="Next track"
                                     Command="{Binding NextCommand}"
+                                    Width="40"
+                                    Height="40"
                                     Content="&#xE893;"
-                                    Style="{StaticResource TransportButton}"
+                                    FontSize="19"
+                                    Foreground="{DynamicResource StagePrimary}"
+                                    Style="{StaticResource StageButton}"
                                     ToolTip="Next track" />
                                 <Button
                                     AutomationProperties.Name="{Binding RepeatLabel}"
                                     Command="{Binding CycleRepeatCommand}"
+                                    Width="36"
+                                    Height="36"
                                     Content="{Binding RepeatIcon}"
-                                    Style="{StaticResource TransportButton}"
+                                    FontSize="16"
+                                    Style="{StaticResource StageButton}"
                                     Tag="{Binding RepeatEnabled}"
                                     ToolTip="{Binding RepeatLabel}" />
                             </StackPanel>
@@ -1349,22 +1468,17 @@
                                     HorizontalAlignment="Right"
                                     Style="{StaticResource ColumnLabel}"
                                     Text="{Binding ElapsedText}" />
-                                <Slider
+                                <local:SeekSlider
                                     x:Name="SeekSlider"
                                     Grid.Column="1"
                                     VerticalAlignment="Center"
                                     AutomationProperties.Name="Playback position"
                                     IsEnabled="{Binding CanSeek}"
                                     LargeChange="15"
-                                    LostMouseCapture="CancelSeek"
                                     Maximum="{Binding SeekLimit}"
                                     Minimum="0"
-                                    PreviewKeyDown="KeyboardSeek"
-                                    PreviewMouseLeftButtonDown="BeginSeek"
-                                    PreviewMouseLeftButtonUp="EndSeek"
-                                    PreviewMouseMove="PreviewSeek"
                                     SmallChange="5"
-                                    Style="{StaticResource VaultSlider}"
+                                    Style="{StaticResource StageSlider}"
                                     Value="{Binding Elapsed, Mode=OneWay}" />
                                 <TextBlock
                                     Grid.Column="2"
@@ -1381,29 +1495,41 @@
                             <TextBlock
                                 VerticalAlignment="Center"
                                 FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                                Foreground="{DynamicResource {x:Static mosaic:MosaicTheme.ControlTextSecondaryForegroundBrush}}"
+                                FontSize="16"
+                                Foreground="{DynamicResource StageSecondary}"
                                 Text="&#xE767;" />
                             <Slider
-                                Width="76"
-                                Margin="8,0,10,0"
+                                Width="92"
+                                Margin="10,0,12,0"
+                                IsMoveToPointEnabled="True"
                                 VerticalAlignment="Center"
                                 AutomationProperties.Name="Volume"
                                 LargeChange=".1"
                                 Maximum="1"
                                 Minimum="0"
                                 SmallChange=".05"
-                                Style="{StaticResource VaultSlider}"
+                                Style="{StaticResource StageSlider}"
                                 Value="{Binding Volume, Mode=TwoWay}" />
                             <ToggleButton
                                 AutomationProperties.Name="Now playing queue"
+                                Width="36"
+                                Height="36"
                                 Content="&#xE8FD;"
+                                FontSize="16"
                                 IsChecked="{Binding IsQueueOpen}"
-                                Style="{StaticResource TransportToggle}"
+                                IsEnabled="{Binding IsSheets, Converter={StaticResource InvertBool}}"
+                                Style="{StaticResource StageToggle}"
                                 ToolTip="Now playing queue" />
                         </StackPanel>
                     </Grid>
                 </Grid>
             </Border>
+            <local:NowPlayingView
+                x:Name="NowPlaying"
+                Grid.RowSpan="4"
+                FavoriteToggled="ToggleFavorite"
+                SheetsRequested="OpenTrackSheets"
+                Visibility="Collapsed" />
         </Grid>
     </AdornerDecorator>
 </Window>

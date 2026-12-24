@@ -10,16 +10,24 @@
         <GradientStop Offset="1" Color="#8CFFFFFF" />
     </LinearGradientBrush>
 
+    <!--  Colors for controls outside the main window's shell, such as dialogs. VaultPalette replaces them inside it.  -->
+    <SolidColorBrush x:Key="VaultHover" Color="#1F808080" />
+    <SolidColorBrush x:Key="VaultSelected" Color="#3D808080" />
+    <SolidColorBrush x:Key="StageHalo" Color="#FF808080" />
+    <FontFamily x:Key="DisplayFont">Segoe UI Variable Display, Segoe UI</FontFamily>
+
     <local:EmptyCountVisibility x:Key="EmptyCount" />
     <local:InvertBoolean x:Key="InvertBool" />
+    <local:CollapseWhenTrue x:Key="CollapseWhenTrue" />
     <BooleanToVisibilityConverter x:Key="BoolVisibility" />
 
     <Style x:Key="MutedText" TargetType="TextBlock">
         <Setter Property="Foreground" Value="{DynamicResource {x:Static mosaic:MosaicTheme.ControlTextSecondaryForegroundBrush}}" />
     </Style>
     <Style x:Key="SectionTitle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
         <Setter Property="FontSize" Value="20" />
-        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontWeight" Value="Bold" />
         <Setter Property="Margin" Value="0,0,0,10" />
     </Style>
     <Style
@@ -32,6 +40,7 @@
     </Style>
     <Style x:Key="EntryLabel" TargetType="TextBlock">
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="Margin" Value="0,0,10,0" />
     </Style>
@@ -44,7 +53,7 @@
     <Style x:Key="TrackFavorite" TargetType="mosaic:FavoriteCheckBox">
         <Setter Property="Symbol" Value="♥" />
         <Setter Property="SymbolSize" Value="22" />
-        <Setter Property="CheckedBrush" Value="{DynamicResource {x:Static mosaic:MosaicTheme.AccentBrush}}" />
+        <Setter Property="CheckedBrush" Value="{DynamicResource ArtAccent}" />
         <Setter Property="UncheckedBrush" Value="{DynamicResource {x:Static mosaic:MosaicTheme.ControlTextSecondaryForegroundBrush}}" />
         <Setter Property="HoverBrush" Value="{DynamicResource {x:Static mosaic:MosaicTheme.ControlForegroundBrush}}" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -57,62 +66,122 @@
                 <Setter Property="IsEnabled" Value="False" />
             </DataTrigger>
             <Trigger Property="IsChecked" Value="True">
-                <Setter Property="HoverBrush" Value="{DynamicResource {x:Static mosaic:MosaicTheme.AccentHoverBrush}}" />
+                <Setter Property="HoverBrush" Value="{DynamicResource ArtAccent}" />
             </Trigger>
         </Style.Triggers>
     </Style>
-    <CornerRadius x:Key="VaultButtonCornerRadius">7</CornerRadius>
-    <Style x:Key="VaultButton" TargetType="Button">
-        <Setter Property="Background" Value="{DynamicResource {x:Static mosaic:MosaicTheme.ControlBackgroundLightBrush}}" />
-        <Setter Property="Foreground" Value="{DynamicResource {x:Static mosaic:MosaicTheme.ControlForegroundBrush}}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource {x:Static mosaic:MosaicTheme.ControlBorderBrush}}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Padding" Value="13,7" />
-        <Setter Property="Cursor" Value="Hand" />
+    <!--  The player controls of the Now Playing screen and the playback bar.  -->
+    <Style x:Key="StageFocus" TargetType="Control">
         <Setter Property="Template">
             <Setter.Value>
-                <ControlTemplate TargetType="Button">
-                    <Border
-                        x:Name="Plate"
-                        Padding="{TemplateBinding Padding}"
-                        Background="{TemplateBinding Background}"
-                        BorderBrush="{TemplateBinding BorderBrush}"
-                        BorderThickness="{TemplateBinding BorderThickness}"
-                        CornerRadius="{DynamicResource VaultButtonCornerRadius}"
-                        SnapsToDevicePixels="True">
-                        <ContentPresenter
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center"
-                            RecognizesAccessKey="True" />
-                    </Border>
+                <ControlTemplate TargetType="Control">
+                    <Rectangle
+                        Margin="-2"
+                        RadiusX="8"
+                        RadiusY="8"
+                        Stroke="{DynamicResource StagePrimary}"
+                        StrokeThickness="2" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="StageButton" TargetType="ButtonBase">
+        <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
+        <Setter Property="FontSize" Value="19" />
+        <Setter Property="Width" Value="44" />
+        <Setter Property="Height" Value="44" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Foreground" Value="{DynamicResource StageSecondary}" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource StageFocus}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ButtonBase">
+                    <Grid>
+                        <Ellipse x:Name="Halo" Fill="{DynamicResource StageHalo}" Opacity="0" />
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Ellipse
+                            x:Name="Dot"
+                            Width="4"
+                            Height="4"
+                            Margin="0,0,0,3"
+                            VerticalAlignment="Bottom"
+                            Fill="{DynamicResource ArtAccent}"
+                            Visibility="Collapsed" />
+                    </Grid>
                     <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource ArtAccent}" />
+                            <Setter TargetName="Dot" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Plate" Property="BorderBrush" Value="{DynamicResource {x:Static mosaic:MosaicTheme.ControlSelectedBorderBrush}}" />
+                            <Setter TargetName="Halo" Property="Opacity" Value=".12" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Plate" Property="Opacity" Value="0.72" />
+                            <Setter TargetName="Halo" Property="Opacity" Value=".2" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Plate" Property="Opacity" Value="0.38" />
-                        </Trigger>
-                        <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Plate" Property="BorderBrush" Value="{DynamicResource {x:Static mosaic:MosaicTheme.AccentBrush}}" />
+                            <Setter Property="Opacity" Value=".4" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
     </Style>
-    <Style x:Key="VaultSlider" TargetType="Slider">
-        <Setter Property="Height" Value="18" />
-        <Setter Property="Foreground" Value="{DynamicResource {x:Static mosaic:MosaicTheme.ControlSelectedBorderBrush}}" />
+    <Style
+        x:Key="StageToggle"
+        BasedOn="{StaticResource StageButton}"
+        TargetType="ToggleButton">
+        <Setter Property="Tag" Value="{Binding IsChecked, RelativeSource={RelativeSource Self}}" />
+    </Style>
+    <Style x:Key="PlayButton" TargetType="Button">
+        <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
+        <Setter Property="FontSize" Value="27" />
+        <Setter Property="Width" Value="70" />
+        <Setter Property="Height" Value="70" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Foreground" Value="{DynamicResource StageOnAccent}" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource StageFocus}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid x:Name="Face" RenderTransformOrigin=".5,.5">
+                        <Grid.RenderTransform>
+                            <ScaleTransform />
+                        </Grid.RenderTransform>
+                        <Ellipse Fill="{DynamicResource ArtAccent}" />
+                        <Ellipse
+                            x:Name="Halo"
+                            Fill="White"
+                            Opacity="0" />
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Halo" Property="Opacity" Value=".22" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Face" Property="RenderTransform">
+                                <Setter.Value>
+                                    <ScaleTransform ScaleX=".95" ScaleY=".95" />
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="StageSlider" TargetType="Slider">
+        <Setter Property="Height" Value="24" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource StageFocus}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Slider">
                     <Grid Background="Transparent">
                         <Border
                             Height="4"
-                            Background="{DynamicResource {x:Static mosaic:MosaicTheme.ControlBorderBrush}}"
+                            Background="{DynamicResource StageTrack}"
                             CornerRadius="2" />
                         <Track x:Name="PART_Track">
                             <Track.DecreaseRepeatButton>
@@ -120,9 +189,11 @@
                                     <RepeatButton.Template>
                                         <ControlTemplate TargetType="RepeatButton">
                                             <Border Background="Transparent">
+                                                <!--  Reach the center of the thumb so there is no gap while it is hidden.  -->
                                                 <Border
                                                     Height="4"
-                                                    Background="{DynamicResource {x:Static mosaic:MosaicTheme.ControlSelectedBorderBrush}}"
+                                                    Margin="0,0,-7,0"
+                                                    Background="{DynamicResource ArtAccent}"
                                                     CornerRadius="2" />
                                             </Border>
                                         </ControlTemplate>
@@ -139,14 +210,14 @@
                                 </RepeatButton>
                             </Track.IncreaseRepeatButton>
                             <Track.Thumb>
-                                <Thumb Width="13">
+                                <Thumb x:Name="Handle" Width="14" Opacity="0">
                                     <Thumb.Template>
                                         <ControlTemplate TargetType="Thumb">
                                             <Grid Background="Transparent">
                                                 <Ellipse
-                                                    Width="11"
-                                                    Height="11"
-                                                    Fill="{DynamicResource {x:Static mosaic:MosaicTheme.AccentBrush}}" />
+                                                    Width="14"
+                                                    Height="14"
+                                                    Fill="{DynamicResource StageThumb}" />
                                             </Grid>
                                         </ControlTemplate>
                                     </Thumb.Template>
@@ -155,8 +226,76 @@
                         </Track>
                     </Grid>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Handle" Property="Opacity" Value="1" />
+                        </Trigger>
+                        <Trigger Property="IsMouseCaptureWithin" Value="True">
+                            <Setter TargetName="Handle" Property="Opacity" Value="1" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Handle" Property="Opacity" Value="1" />
+                        </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="PART_Track" Property="Opacity" Value="0.35" />
+                            <Setter Property="Opacity" Value=".5" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!--  Appears only during keyboard navigation, so a clicked row has no outline.  -->
+    <Style x:Key="RowFocus" TargetType="Control">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Control">
+                    <Rectangle
+                        Margin="1"
+                        RadiusX="8"
+                        RadiusY="8"
+                        Stroke="{DynamicResource {x:Static mosaic:MosaicTheme.ControlForegroundBrush}}"
+                        StrokeThickness="1.5" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <CornerRadius x:Key="VaultButtonCornerRadius">8</CornerRadius>
+    <Style x:Key="VaultButton" TargetType="Button">
+        <Setter Property="Background" Value="{DynamicResource {x:Static mosaic:MosaicTheme.ControlBackgroundLightBrush}}" />
+        <Setter Property="Foreground" Value="{DynamicResource {x:Static mosaic:MosaicTheme.ControlForegroundBrush}}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource {x:Static mosaic:MosaicTheme.ControlBorderBrush}}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="13,7" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource RowFocus}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid x:Name="Plate" SnapsToDevicePixels="True">
+                        <Border
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{DynamicResource VaultButtonCornerRadius}" />
+                        <Border
+                            x:Name="Halo"
+                            Background="{DynamicResource StageHalo}"
+                            CornerRadius="{DynamicResource VaultButtonCornerRadius}"
+                            Opacity="0" />
+                        <ContentPresenter
+                            Margin="{TemplateBinding Padding}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            RecognizesAccessKey="True" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Halo" Property="Opacity" Value=".12" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Plate" Property="Opacity" Value="0.72" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Plate" Property="Opacity" Value="0.38" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -175,13 +314,23 @@
         <Setter Property="Width" Value="34" />
         <Setter Property="Height" Value="34" />
     </Style>
+    <Style
+        x:Key="PrimaryButton"
+        BasedOn="{StaticResource VaultButton}"
+        TargetType="Button">
+        <Setter Property="Background" Value="{DynamicResource ArtAccent}" />
+        <Setter Property="Foreground" Value="{DynamicResource StageOnAccent}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
     <Style x:Key="VaultItem" TargetType="ListBoxItem">
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{DynamicResource {x:Static mosaic:MosaicTheme.ControlForegroundBrush}}" />
-        <Setter Property="Padding" Value="7,4" />
+        <Setter Property="Padding" Value="8,5" />
         <Setter Property="Margin" Value="0,1" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource RowFocus}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ListBoxItem">
@@ -189,21 +338,15 @@
                         x:Name="Row"
                         Padding="{TemplateBinding Padding}"
                         Background="{TemplateBinding Background}"
-                        BorderBrush="Transparent"
-                        BorderThickness="1"
-                        CornerRadius="6">
+                        CornerRadius="8">
                         <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource {x:Static mosaic:MosaicTheme.ControlHoverBackgroundBrush}}" />
+                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource VaultHover}" />
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource {x:Static mosaic:MosaicTheme.SidebarSelectedBackgroundBrush}}" />
-                            <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource {x:Static mosaic:MosaicTheme.ControlSelectedBorderBrush}}" />
-                        </Trigger>
-                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                            <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource {x:Static mosaic:MosaicTheme.ControlSelectedBorderBrush}}" />
+                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource VaultSelected}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -295,24 +438,120 @@
             </Setter.Value>
         </Setter>
     </Style>
-    <Style
-        x:Key="TransportToggle"
-        BasedOn="{StaticResource TransportButton}"
-        TargetType="ToggleButton">
-        <Setter Property="Tag" Value="{Binding IsChecked, RelativeSource={RelativeSource Self}}" />
+    <!--  Wraps artwork that opens the Now Playing screen.  -->
+    <Style x:Key="ArtworkButton" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource TransportFocus}" />
+        <Setter Property="ToolTip" Value="Open the Now Playing screen" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid>
+                        <ContentPresenter />
+                        <Border
+                            x:Name="Expand"
+                            Width="32"
+                            Height="32"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Background="#B3000000"
+                            CornerRadius="16"
+                            Opacity="0">
+                            <TextBlock
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                FontSize="14"
+                                Foreground="White"
+                                Text="&#xE740;" />
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Expand" Property="Opacity" Value="1" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Expand" Property="Opacity" Value="1" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
     <Style
         x:Key="VaultSearch"
         BasedOn="{StaticResource {x:Type mosaic:SearchBox}}"
         TargetType="mosaic:SearchBox">
-        <Setter Property="Height" Value="37" />
-        <Setter Property="FontSize" Value="16" />
+        <Setter Property="Height" Value="38" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="Padding" Value="12,0,0,0" />
         <Setter Property="Background" Value="{DynamicResource {x:Static mosaic:MosaicTheme.ControlTextBackgroundBrush}}" />
         <Setter Property="Foreground" Value="{DynamicResource {x:Static mosaic:MosaicTheme.ControlTextForegroundBrush}}" />
         <Setter Property="CaretBrush" Value="{DynamicResource {x:Static mosaic:MosaicTheme.ControlTextForegroundBrush}}" />
         <Setter Property="BorderBrush" Value="{DynamicResource {x:Static mosaic:MosaicTheme.ControlBorderBrush}}" />
-        <Setter Property="SelectedBorderBrush" Value="{DynamicResource {x:Static mosaic:MosaicTheme.ControlSelectedBorderBrush}}" />
+        <Setter Property="SelectedBorderBrush" Value="{DynamicResource StageTertiary}" />
         <Setter Property="ClearTextOnEnter" Value="False" />
+        <!--  Mosaic's template has square corners and paints the background twice, which shows when it is translucent.  -->
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="mosaic:SearchBox">
+                    <Border
+                        x:Name="PART_Border"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="10">
+                        <DockPanel>
+                            <Border
+                                x:Name="PART_SearchBorder"
+                                Width="38"
+                                Background="Transparent"
+                                DockPanel.Dock="Right">
+                                <TextBlock
+                                    x:Name="Glyph"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                    FontSize="15"
+                                    Foreground="{DynamicResource StageSecondary}"
+                                    Text="&#xE721;" />
+                            </Border>
+                            <Grid>
+                                <TextBlock
+                                    x:Name="Hint"
+                                    Margin="2,0,0,0"
+                                    Padding="{TemplateBinding Padding}"
+                                    VerticalAlignment="Center"
+                                    Foreground="{DynamicResource StageTertiary}"
+                                    IsHitTestVisible="False"
+                                    Text="{TemplateBinding Watermark}"
+                                    TextTrimming="CharacterEllipsis"
+                                    Visibility="Collapsed" />
+                                <ScrollViewer
+                                    x:Name="PART_ContentHost"
+                                    Padding="{TemplateBinding Padding}"
+                                    VerticalAlignment="Center" />
+                            </Grid>
+                        </DockPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="HasText" Value="True">
+                            <Setter TargetName="Glyph" Property="Text" Value="&#xE8BB;" />
+                            <Setter TargetName="Glyph" Property="FontSize" Value="12" />
+                        </Trigger>
+                        <Trigger Property="Text" Value="">
+                            <Setter TargetName="Hint" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="PART_Border" Property="BorderBrush" Value="{Binding SelectedBorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="PART_Border" Property="Opacity" Value=".5" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 </ResourceDictionary>
 

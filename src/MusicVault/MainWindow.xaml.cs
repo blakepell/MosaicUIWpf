@@ -44,11 +44,10 @@ public partial class MainWindow : Window
     private readonly SideMenuItem _settings;
     private readonly SideMenuItem _database;
     private readonly SideMenuItem _scripting;
+    private readonly SideMenuItem _sheets;
     private readonly int _playlistStart;
     private readonly DispatcherTimer _clock;
     private readonly DispatcherTimer _settingsFilterDebounce;
-    private long? _seekTrackKey;
-    private double _seekThumbOffset;
 
     public MainWindow()
     {
@@ -81,19 +80,19 @@ public partial class MainWindow : Window
         {
             ImageSource = (ImageSource)FindResource("ScriptingIcon")
         };
+        _sheets = new SideMenuItem("Chord Sheets", command: new CommunityToolkit.Mvvm.Input.RelayCommand(OpenSheetLibrary))
+        {
+            ImageSource = (ImageSource)FindResource("SheetIcon")
+        };
         var optionsEnd = Navigation.MenuItems.Count - 1;
         Navigation.MenuItems.Insert(optionsEnd, _music);
         Navigation.MenuItems.Insert(optionsEnd + 1, _settings);
         Navigation.MenuItems.Insert(optionsEnd + 2, _database);
         Navigation.MenuItems.Insert(optionsEnd + 3, _scripting);
-        Navigation.MenuItems.Insert(optionsEnd + 4, new SideMenuItem("Chord Sheets",
-            command: new CommunityToolkit.Mvvm.Input.RelayCommand(OpenSheetLibrary))
-        {
-            ImageSource = (ImageSource)FindResource("SheetIcon")
-        });
+        Navigation.MenuItems.Insert(optionsEnd + 4, _sheets);
         _playlistStart = Navigation.MenuItems.Count;
         _clock = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(150) };
-        _clock.Tick += (_, _) => _vault.Tick(_seekTrackKey.HasValue);
+        _clock.Tick += (_, _) => _vault.Tick(SeekSlider.IsSeeking || NowPlaying.IsSeeking);
         _settingsFilterDebounce = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(275) };
         _settingsFilterDebounce.Tick += (_, _) =>
         {
@@ -101,6 +100,7 @@ public partial class MainWindow : Window
             ApplySettingsFilter();
         };
         ThemeManager.ThemeChanged += SyncThemeSelection;
+        InitializeAmbience();
     }
 
     private void SettingsSearchTextChanged(object sender, TextChangedEventArgs e)
@@ -124,18 +124,28 @@ public partial class MainWindow : Window
         }
     }
 
-    private void CycleTheme(object sender, RoutedEventArgs e) => _themeManager.CycleTheme();
+    private void CycleTheme(object sender, RoutedEventArgs e) =>
+        ApplyTheme(_themeManager.Theme == MosaicThemeMode.Light ? MosaicThemeMode.Dark : MosaicThemeMode.Light);
 
     private void ThemeSelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (ThemeSelector.SelectedValue is MosaicThemeMode theme && theme != _themeManager.Theme)
         {
-            _themeManager.Theme = theme;
-            _appSettings.Theme = theme;
+            ApplyTheme(theme);
         }
     }
 
-    private void SyncThemeSelection(object? sender, MosaicThemeMode theme) => ThemeSelector.SelectedValue = _themeManager.Theme;
+    private void ApplyTheme(MosaicThemeMode theme)
+    {
+        _themeManager.Theme = theme;
+        _appSettings.Theme = theme;
+    }
+
+    private void SyncThemeSelection(object? sender, MosaicThemeMode theme)
+    {
+        ThemeSelector.SelectedValue = _themeManager.Theme;
+        ApplyAmbience();
+    }
 
     private async void ToggleFavorite(object? sender, EventArgs e)
     {
@@ -181,6 +191,7 @@ public partial class MainWindow : Window
     {
         _editor?.Close(false);
         _clock.Stop();
+        _ambienceRequest?.Cancel();
         ThemeManager.ThemeChanged -= SyncThemeSelection;
         DatabaseQuery.Dispose();
         ScriptEditor.Stop();
@@ -195,11 +206,16 @@ public partial class MainWindow : Window
         {
             case nameof(VaultViewModel.CurrentTrack):
                 RefreshSheetShortcut();
+                _ = RefreshAmbienceAsync();
                 break;
             case nameof(VaultViewModel.IsReady):
                 RefreshSheetLinks();
+                if (_vault.IsReady && _vault.IsSheets)
+                {
+                    OpenSheetLibrary();
+                }
                 break;
-            case nameof(VaultViewModel.IsQueueOpen):
+            case nameof(VaultViewModel.ShowQueue):
                 UpdatePaneLimits();
                 break;
             case nameof(VaultViewModel.Screen):
@@ -212,7 +228,7 @@ public partial class MainWindow : Window
             case nameof(VaultViewModel.CurrentQueueItem) when _vault.CurrentQueueItem is { } item:
                 _ = Dispatcher.InvokeAsync(() =>
                 {
-                    if (_vault.IsQueueOpen)
+                    if (_vault.ShowQueue)
                     {
                         QueueList.ScrollIntoView(item);
                     }
@@ -268,6 +284,7 @@ public partial class MainWindow : Window
             VaultScreen.Settings => _settings,
             VaultScreen.Database => _database,
             VaultScreen.Scripting => _scripting,
+            VaultScreen.Sheets => _sheets,
             VaultScreen.Playlist when _vault.ActivePlaylist is { } active =>
                 Navigation.MenuItems.FirstOrDefault(item => item.Tag is Playlist playlist && playlist.Id == active.Id),
             _ => _music
@@ -297,6 +314,15 @@ public partial class MainWindow : Window
         {
             e.Handled = true;
             Navigation.SelectItem(item);
+        }
+    }
+
+    private async void GoBack(object sender, RoutedEventArgs e)
+    {
+        await _vault.GoBackAsync();
+        if (_vault.IsSheets)
+        {
+            OpenSheetLibrary();
         }
     }
 
@@ -544,7 +570,7 @@ public partial class MainWindow : Window
     private async void ActivateEntry(object sender, MouseButtonEventArgs e)
     {
         if (e.ChangedButton != MouseButton.Left || Ancestor<ButtonBase>(e.OriginalSource) is not null
-            || Ancestor<ListBoxItem>(e.OriginalSource) is not { } row)
+            || EntryRow(e.OriginalSource) is not { } row)
         {
             return;
         }
@@ -566,6 +592,20 @@ public partial class MainWindow : Window
         {
             return;
         }
+        if (_vault.IsNowPlayingOpen && _editor is null)
+        {
+            if (e.Key == Key.Escape)
+            {
+                e.Handled = true;
+                NowPlaying.Close();
+                return;
+            }
+            if (Keyboard.Modifiers == ModifierKeys.Control)
+            {
+                // Navigation shortcuts would change the page hidden behind the Now Playing screen.
+                return;
+            }
+        }
         if (Keyboard.Modifiers == ModifierKeys.Control && e.Key is Key.D1 or Key.D2 or Key.D3 && _editor is null)
         {
             Navigation.SelectItem(e.Key switch { Key.D1 => _music, Key.D2 => _settings, _ => _database });
@@ -575,6 +615,12 @@ public partial class MainWindow : Window
         var isToolFocused = DatabaseQuery.IsKeyboardFocusWithin || ScriptEditor.IsKeyboardFocusWithin;
         if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.F && !isToolFocused)
         {
+            if (_vault.IsSheets)
+            {
+                e.Handled = true;
+                _sheetPanel?.FocusFilter();
+                return;
+            }
             if (!_vault.ShowSearch)
             {
                 Navigation.SelectItem(_music);
@@ -592,11 +638,11 @@ public partial class MainWindow : Window
             await _vault.RemoveFromQueueCommand.ExecuteAsync(selectedItem);
             return;
         }
-        if (e.Key == Key.Enter && Ancestor<ListBoxItem>(e.OriginalSource)?.DataContext is LibraryEntry or QueueItem
+        if (e.Key == Key.Enter && EntryRow(e.OriginalSource)?.DataContext is LibraryEntry or QueueItem
             && Ancestor<ButtonBase>(e.OriginalSource) is null)
         {
             e.Handled = true;
-            await ActivateAsync(Ancestor<ListBoxItem>(e.OriginalSource)!.DataContext);
+            await ActivateAsync(EntryRow(e.OriginalSource)!.DataContext);
             return;
         }
         if (e.Key == Key.MediaPlayPause || (e.Key == Key.Space && Keyboard.Modifiers == ModifierKeys.None
@@ -604,7 +650,8 @@ public partial class MainWindow : Window
             && !AudioFileTypes.IsKeyboardFocusWithin
             && Ancestor<TextBoxBase>(e.OriginalSource) is null && Ancestor<ButtonBase>(e.OriginalSource) is null
             && Ancestor<SideMenuItemControl>(e.OriginalSource)?.MenuItem is not PlaylistMenuItem
-            && Ancestor<Slider>(e.OriginalSource) is null && !e.IsRepeat))
+            && Ancestor<Slider>(e.OriginalSource) is null && Ancestor<ComboBox>(e.OriginalSource) is null
+            && Ancestor<ComboBoxItem>(e.OriginalSource) is null && !e.IsRepeat))
         {
             e.Handled = true;
             await _vault.TogglePlayCommand.ExecuteAsync(null);
@@ -621,99 +668,13 @@ public partial class MainWindow : Window
         }
     }
 
-    private void BeginSeek(object sender, MouseButtonEventArgs e)
-    {
-        if (_vault.CurrentQueueItem is not { } item ||
-            SeekSlider.Template.FindName("PART_Track", SeekSlider) is not System.Windows.Controls.Primitives.Track track ||
-            !SeekSlider.CaptureMouse())
-        {
-            return;
-        }
+    private void OpenNowPlaying(object sender, RoutedEventArgs e) =>
+        NowPlaying.Open(ReferenceEquals(sender, PlaybackArtworkButton) ? PlaybackCover : NowPlayingCover);
 
-        e.Handled = true;
-        SeekSlider.Focus();
-        _seekTrackKey = item.Key;
-        _seekThumbOffset = track.Thumb.IsMouseOver
-            ? e.GetPosition(track.Thumb).X - track.Thumb.ActualWidth / 2
-            : 0;
-        UpdateSeekPreview(e);
-    }
-
-    private void PreviewSeek(object sender, MouseEventArgs e)
-    {
-        if (_seekTrackKey.HasValue)
-        {
-            e.Handled = true;
-            UpdateSeekPreview(e);
-        }
-    }
-
-    private void UpdateSeekPreview(MouseEventArgs e)
-    {
-        if (_seekTrackKey == _vault.CurrentQueueItem?.Key &&
-            SeekSlider.Template.FindName("PART_Track", SeekSlider) is System.Windows.Controls.Primitives.Track track)
-        {
-            var distance = e.GetPosition(track).X - track.Thumb.ActualWidth / 2 - _seekThumbOffset;
-            var position = SeekSlider.Minimum + track.ValueFromDistance(distance, 0);
-            if (double.IsFinite(position))
-            {
-                SeekSlider.SetCurrentValue(Slider.ValueProperty, Math.Clamp(position, SeekSlider.Minimum, SeekSlider.Maximum));
-            }
-        }
-    }
-
-    private async void EndSeek(object sender, MouseButtonEventArgs e)
-    {
-        if (_seekTrackKey is not { } key)
-        {
-            return;
-        }
-
-        e.Handled = true;
-        UpdateSeekPreview(e);
-        var position = SeekSlider.Value;
-        _seekTrackKey = null;
-        SeekSlider.ReleaseMouseCapture();
-        if (_vault.CurrentQueueItem?.Key == key)
-        {
-            await _vault.SeekAsync(position);
-        }
-        if (!_seekTrackKey.HasValue)
-        {
-            SeekSlider.GetBindingExpression(Slider.ValueProperty)?.UpdateTarget();
-        }
-    }
-
-    private void CancelSeek(object sender, MouseEventArgs e)
-    {
-        if (_seekTrackKey.HasValue)
-        {
-            _seekTrackKey = null;
-            SeekSlider.GetBindingExpression(Slider.ValueProperty)?.UpdateTarget();
-        }
-    }
-
-    private async void KeyboardSeek(object sender, KeyEventArgs e)
-    {
-        var position = e.Key switch
-        {
-            Key.Left or Key.Down => _vault.Elapsed - SeekSlider.SmallChange,
-            Key.Right or Key.Up => _vault.Elapsed + SeekSlider.SmallChange,
-            Key.PageDown => _vault.Elapsed - SeekSlider.LargeChange,
-            Key.PageUp => _vault.Elapsed + SeekSlider.LargeChange,
-            Key.Home => 0,
-            Key.End => SeekSlider.Maximum,
-            _ => double.NaN
-        };
-        if (!double.IsNaN(position))
-        {
-            e.Handled = true;
-            if (!_seekTrackKey.HasValue)
-            {
-                await _vault.SeekAsync(Math.Clamp(position, 0, _vault.Duration));
-            }
-        }
-    }
+    /// <summary>
+    /// Finds the list row for an input event. Drop-down items also derive from ListBoxItem but aren't library rows.
+    /// </summary>
+    private static ListBoxItem? EntryRow(object? source) => Ancestor<ListBoxItem>(source) is { } row and not ComboBoxItem ? row : null;
 
     private static T? Ancestor<T>(object? source) where T : DependencyObject
     {
@@ -742,6 +703,17 @@ public sealed class EmptyCountVisibility : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
         value is 0 ? Visibility.Visible : Visibility.Collapsed;
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => Binding.DoNothing;
+}
+
+/// <summary>
+/// Collapses an element when its Boolean view property is true.
+/// </summary>
+public sealed class CollapseWhenTrue : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
+        value is true ? Visibility.Collapsed : Visibility.Visible;
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => Binding.DoNothing;
 }

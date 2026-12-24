@@ -7,6 +7,7 @@
         <Setter Property="FontFamily" Value="Consolas, Courier New" />
         <Setter Property="FontSize" Value="16" />
         <Setter Property="Background" Value="{DynamicResource {x:Static mosaic:MosaicTheme.ControlTextBackgroundBrush}}" />
+        <Setter Property="ChordBrush" Value="{DynamicResource {x:Static mosaic:MosaicTheme.AccentBrush}}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type c:ChordSheetViewer}">

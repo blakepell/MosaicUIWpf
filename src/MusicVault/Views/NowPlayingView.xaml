@@ -1,0 +1,478 @@
+<UserControl
+    x:Class="MusicVault.NowPlayingView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:MusicVault"
+    xmlns:mosaic="http://schemas.apexgate.net/wpf/mosaic-ui"
+    x:Name="View"
+    AutomationProperties.Name="Now Playing screen"
+    FocusVisualStyle="{x:Null}"
+    Focusable="True"
+    Foreground="White"
+    KeyboardNavigation.ControlTabNavigation="Cycle"
+    KeyboardNavigation.DirectionalNavigation="Contained"
+    KeyboardNavigation.TabNavigation="Cycle"
+    SizeChanged="ViewSizeChanged">
+    <!--  This screen takes its colors from the artwork, so it stays dark in every Mosaic theme.  -->
+    <UserControl.Resources>
+        <SolidColorBrush x:Key="PrimaryText" Color="#FFFFFFFF" />
+        <SolidColorBrush x:Key="SecondaryText" Color="#CCFFFFFF" />
+        <SolidColorBrush x:Key="TertiaryText" Color="#A6FFFFFF" />
+        <SolidColorBrush x:Key="StagePrimary" Color="#FFFFFFFF" />
+        <SolidColorBrush x:Key="StageSecondary" Color="#CCFFFFFF" />
+        <SolidColorBrush x:Key="StageHalo" Color="#FFFFFFFF" />
+        <SolidColorBrush x:Key="StageThumb" Color="#FFFFFFFF" />
+        <SolidColorBrush x:Key="StageTrack" Color="#40FFFFFF" />
+        <SolidColorBrush x:Key="StageOnAccent" Color="#FF101014" />
+        <Style x:Key="BareButton" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource StageFocus}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <ContentPresenter />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style
+            x:Key="UpNextButton"
+            BasedOn="{StaticResource BareButton}"
+            TargetType="Button">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border
+                            x:Name="Row"
+                            Padding="8,6"
+                            Background="Transparent"
+                            CornerRadius="8">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Row" Property="Background" Value="#1FFFFFFF" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid ClipToBounds="True">
+        <Grid x:Name="Backdrop" Opacity="0">
+            <Rectangle Fill="#FF0C0C10" />
+            <Grid
+                x:Name="BackdropArt"
+                IsHitTestVisible="False"
+                RenderTransformOrigin=".5,.5">
+                <Grid.RenderTransform>
+                    <TransformGroup>
+                        <ScaleTransform ScaleX="1.3" ScaleY="1.3" />
+                        <TranslateTransform x:Name="Drift" />
+                    </TransformGroup>
+                </Grid.RenderTransform>
+                <Image
+                    x:Name="BackdropImage"
+                    RenderOptions.BitmapScalingMode="Linear"
+                    Stretch="Fill" />
+                <Image
+                    x:Name="BackdropPrevious"
+                    RenderOptions.BitmapScalingMode="Linear"
+                    Stretch="Fill" />
+            </Grid>
+            <Rectangle IsHitTestVisible="False">
+                <Rectangle.Fill>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Offset="0" Color="#33000000" />
+                        <GradientStop Offset=".5" Color="#1A000000" />
+                        <GradientStop Offset="1" Color="#A6000000" />
+                    </LinearGradientBrush>
+                </Rectangle.Fill>
+            </Rectangle>
+            <mosaic:AudioPlayerSpectrumAnalyzer
+                x:Name="Spectrum"
+                Height="190"
+                VerticalAlignment="Bottom"
+                Background="Transparent"
+                BandCount="28"
+                BarBrush="{DynamicResource ArtAccent}"
+                DisplayType="Flames"
+                IsActive="{Binding IsNowPlayingSpectrumActive, Mode=OneWay}"
+                IsHitTestVisible="False"
+                Opacity=".2"
+                Visibility="{Binding ShowSpectrumBackground, Converter={StaticResource BoolVisibility}}" />
+            <Rectangle x:Name="Grain" IsHitTestVisible="False" />
+        </Grid>
+
+        <Grid
+            x:Name="Stage"
+            Margin="0,56,0,28"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition x:Name="GapColumn" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Grid x:Name="Record" VerticalAlignment="Center">
+                <Grid
+                    x:Name="Disc"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Center"
+                    IsHitTestVisible="False"
+                    Opacity="0">
+                    <Grid.RenderTransform>
+                        <TranslateTransform x:Name="DiscSlide" />
+                    </Grid.RenderTransform>
+                    <Image x:Name="DiscImage" RenderOptions.BitmapScalingMode="HighQuality" />
+                    <Grid
+                        x:Name="DiscLabel"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        RenderTransformOrigin=".5,.5">
+                        <Grid.RenderTransform>
+                            <RotateTransform x:Name="Spin" />
+                        </Grid.RenderTransform>
+                        <Ellipse x:Name="LabelArt" Fill="{DynamicResource ArtAccent}" />
+                        <Ellipse
+                            Fill="#26000000"
+                            Stroke="#59000000"
+                            StrokeThickness="1.5" />
+                        <Ellipse
+                            Width="13"
+                            Height="13"
+                            Fill="#FF08080A"
+                            Stroke="#66FFFFFF"
+                            StrokeThickness="1" />
+                    </Grid>
+                </Grid>
+
+                <Button
+                    x:Name="Sleeve"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Center"
+                    AutomationProperties.Name="Close the Now Playing screen"
+                    Click="CloseClicked"
+                    IsTabStop="False"
+                    Style="{StaticResource BareButton}">
+                    <Button.RenderTransform>
+                        <TransformGroup>
+                            <ScaleTransform x:Name="SleeveScale" />
+                            <TranslateTransform x:Name="SleeveMove" />
+                        </TransformGroup>
+                    </Button.RenderTransform>
+                    <Grid>
+                        <Border Background="#FF17171B" CornerRadius="10">
+                            <Border.Effect>
+                                <DropShadowEffect
+                                    BlurRadius="56"
+                                    Direction="270"
+                                    Opacity=".6"
+                                    RenderingBias="Performance"
+                                    ShadowDepth="16"
+                                    Color="Black" />
+                            </Border.Effect>
+                        </Border>
+                        <mosaic:ClipBorder CornerRadius="10">
+                            <Grid>
+                                <Image Source="{Binding Source, ElementName=BackdropImage}" Stretch="Fill" />
+                                <TextBlock
+                                    x:Name="Placeholder"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    FontSize="150"
+                                    Foreground="{DynamicResource ArtAccent}"
+                                    Opacity=".8"
+                                    Text="♫"
+                                    Visibility="Collapsed" />
+                                <Image x:Name="CoverImage" RenderOptions.BitmapScalingMode="HighQuality" />
+                                <Image x:Name="CoverPrevious" RenderOptions.BitmapScalingMode="HighQuality" />
+                            </Grid>
+                        </mosaic:ClipBorder>
+                        <Border
+                            BorderBrush="#24FFFFFF"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            IsHitTestVisible="False" />
+                    </Grid>
+                </Button>
+            </Grid>
+
+            <StackPanel
+                x:Name="Details"
+                Grid.Column="2"
+                VerticalAlignment="Center"
+                Opacity="0">
+                <StackPanel.RenderTransform>
+                    <TranslateTransform x:Name="DetailsSlide" />
+                </StackPanel.RenderTransform>
+                <StackPanel x:Name="Titles">
+                    <StackPanel.RenderTransform>
+                        <TranslateTransform x:Name="TitlesSlide" />
+                    </StackPanel.RenderTransform>
+                    <TextBlock
+                        x:Name="SongTitle"
+                        AutomationProperties.LiveSetting="Polite"
+                        FontFamily="Segoe UI Variable Display, Segoe UI"
+                        FontWeight="Bold"
+                        LineStackingStrategy="BlockLineHeight"
+                        Text="{Binding CurrentTrack.Title, FallbackValue=Nothing playing}"
+                        TextTrimming="CharacterEllipsis"
+                        TextWrapping="Wrap"
+                        ToolTip="{Binding CurrentTrack.Title}" />
+                    <TextBlock
+                        x:Name="ArtistName"
+                        Margin="1,10,0,0"
+                        FontFamily="Segoe UI Variable Display, Segoe UI"
+                        Foreground="{StaticResource SecondaryText}"
+                        Text="{Binding CurrentTrack.Subtitle, FallbackValue=Play a song or playlist.}"
+                        TextTrimming="CharacterEllipsis" />
+                    <TextBlock
+                        Margin="1,3,0,0"
+                        FontSize="15"
+                        Foreground="{StaticResource TertiaryText}"
+                        Text="{Binding CurrentTrack.Album}"
+                        TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+
+                <local:SeekSlider
+                    x:Name="Seek"
+                    Margin="0,24,0,0"
+                    AutomationProperties.Name="Playback position"
+                    IsEnabled="{Binding CanSeek}"
+                    LargeChange="15"
+                    Maximum="{Binding SeekLimit}"
+                    Minimum="0"
+                    SmallChange="5"
+                    Style="{StaticResource StageSlider}"
+                    Value="{Binding Elapsed, Mode=OneWay}" />
+                <DockPanel Margin="1,0">
+                    <TextBlock
+                        DockPanel.Dock="Right"
+                        FontSize="12"
+                        Foreground="{StaticResource SecondaryText}"
+                        Text="{Binding DurationText}"
+                        Typography.NumeralAlignment="Tabular" />
+                    <TextBlock
+                        FontSize="12"
+                        Foreground="{StaticResource SecondaryText}"
+                        Text="{Binding ElapsedText}"
+                        Typography.NumeralAlignment="Tabular" />
+                </DockPanel>
+
+                <Grid Margin="0,14,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <ToggleButton
+                        AutomationProperties.Name="Shuffle"
+                        Content="&#xE8B1;"
+                        IsChecked="{Binding Shuffle}"
+                        Style="{StaticResource StageToggle}"
+                        ToolTip="Shuffle" />
+                    <Button
+                        Grid.Column="2"
+                        AutomationProperties.Name="Previous track"
+                        Command="{Binding PreviousCommand}"
+                        Content="&#xE892;"
+                        FontSize="24"
+                        Foreground="{StaticResource PrimaryText}"
+                        Style="{StaticResource StageButton}"
+                        ToolTip="Previous track" />
+                    <Button
+                        x:Name="PlayPause"
+                        Grid.Column="4"
+                        AutomationProperties.Name="{Binding PlayLabel}"
+                        Command="{Binding TogglePlayCommand}"
+                        Content="{Binding PlayIcon}"
+                        Style="{StaticResource PlayButton}"
+                        ToolTip="{Binding PlayLabel}" />
+                    <Button
+                        Grid.Column="6"
+                        AutomationProperties.Name="Next track"
+                        Command="{Binding NextCommand}"
+                        Content="&#xE893;"
+                        FontSize="24"
+                        Foreground="{StaticResource PrimaryText}"
+                        Style="{StaticResource StageButton}"
+                        ToolTip="Next track" />
+                    <Button
+                        Grid.Column="8"
+                        AutomationProperties.Name="{Binding RepeatLabel}"
+                        Command="{Binding CycleRepeatCommand}"
+                        Content="{Binding RepeatIcon}"
+                        Style="{StaticResource StageButton}"
+                        Tag="{Binding RepeatEnabled}"
+                        ToolTip="{Binding RepeatLabel}" />
+                </Grid>
+
+                <DockPanel Margin="0,14,0,0" LastChildFill="False">
+                    <local:TrackFavoriteCheckBox
+                        Width="44"
+                        Height="44"
+                        DataContext="{Binding CurrentTrack}"
+                        IsChecked="{Binding IsFavorite, Mode=OneWay, FallbackValue=False}"
+                        Toggled="FavoriteClicked">
+                        <local:TrackFavoriteCheckBox.Style>
+                            <Style BasedOn="{StaticResource TrackFavorite}" TargetType="mosaic:FavoriteCheckBox">
+                                <Setter Property="SymbolSize" Value="26" />
+                                <Setter Property="CheckedBrush" Value="{DynamicResource ArtAccent}" />
+                                <Setter Property="UncheckedBrush" Value="{StaticResource TertiaryText}" />
+                                <Setter Property="HoverBrush" Value="{StaticResource PrimaryText}" />
+                                <Setter Property="FocusVisualStyle" Value="{StaticResource StageFocus}" />
+                            </Style>
+                        </local:TrackFavoriteCheckBox.Style>
+                    </local:TrackFavoriteCheckBox>
+                    <Button
+                        x:Name="SheetsButton"
+                        Margin="6,0,0,0"
+                        AutomationProperties.Name="Chord sheets for this recording"
+                        Click="SheetsClicked"
+                        IsEnabled="False"
+                        Style="{StaticResource StageButton}">
+                        <Image x:Name="SheetsIcon" Width="25" Height="25" />
+                    </Button>
+                    <Slider
+                        Width="120"
+                        VerticalAlignment="Center"
+                        AutomationProperties.Name="Volume"
+                        DockPanel.Dock="Right"
+                        IsMoveToPointEnabled="True"
+                        LargeChange=".1"
+                        Maximum="1"
+                        Minimum="0"
+                        SmallChange=".05"
+                        Style="{StaticResource StageSlider}"
+                        Value="{Binding Volume, Mode=TwoWay}" />
+                    <TextBlock
+                        Margin="0,0,10,0"
+                        VerticalAlignment="Center"
+                        DockPanel.Dock="Right"
+                        FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                        FontSize="17"
+                        Foreground="{StaticResource SecondaryText}"
+                        Text="&#xE767;" />
+                </DockPanel>
+
+                <StackPanel
+                    x:Name="UpNext"
+                    Margin="-8,20,-8,0"
+                    Visibility="Collapsed">
+                    <TextBlock
+                        Margin="9,0,0,6"
+                        FontSize="15"
+                        FontWeight="SemiBold"
+                        Text="Up next" />
+                    <ItemsControl
+                        x:Name="UpNextList"
+                        AutomationProperties.Name="Up next"
+                        Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type local:QueueItem}">
+                                <Button
+                                    AutomationProperties.Name="{Binding Track}"
+                                    Command="{Binding DataContext.PlayQueueItemCommand, ElementName=View}"
+                                    CommandParameter="{Binding}"
+                                    Style="{StaticResource UpNextButton}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="52" />
+                                            <ColumnDefinition />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <mosaic:ClipBorder
+                                            Width="40"
+                                            Height="40"
+                                            HorizontalAlignment="Left"
+                                            Background="#29FFFFFF"
+                                            CornerRadius="5">
+                                            <Grid>
+                                                <TextBlock
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    FontSize="17"
+                                                    Foreground="{StaticResource TertiaryText}"
+                                                    Text="♫" />
+                                                <local:CoverArt Stretch="UniformToFill" Track="{Binding Track}" />
+                                            </Grid>
+                                        </mosaic:ClipBorder>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock
+                                                FontWeight="SemiBold"
+                                                Foreground="{StaticResource PrimaryText}"
+                                                Text="{Binding Track.Title}"
+                                                TextTrimming="CharacterEllipsis" />
+                                            <TextBlock
+                                                FontSize="12"
+                                                Foreground="{StaticResource TertiaryText}"
+                                                Text="{Binding Track.Subtitle}"
+                                                TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <TextBlock
+                                            Grid.Column="2"
+                                            Margin="12,0,0,0"
+                                            VerticalAlignment="Center"
+                                            FontSize="12"
+                                            Foreground="{StaticResource TertiaryText}"
+                                            Text="{Binding Track.DurationText}"
+                                            Typography.NumeralAlignment="Tabular" />
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+
+        <Border
+            x:Name="TopBar"
+            Height="60"
+            VerticalAlignment="Top"
+            Background="Transparent"
+            MouseLeftButtonDown="MoveWindow"
+            Opacity="0">
+            <DockPanel Margin="26,0,14,0">
+                <Button
+                    x:Name="CloseButton"
+                    VerticalAlignment="Center"
+                    AutomationProperties.Name="Close the Now Playing screen"
+                    Click="CloseClicked"
+                    Content="&#xE8BB;"
+                    DockPanel.Dock="Right"
+                    FontSize="15"
+                    Foreground="{StaticResource PrimaryText}"
+                    Style="{StaticResource StageButton}"
+                    ToolTip="Close (Esc)" />
+                <TextBlock
+                    VerticalAlignment="Center"
+                    FontSize="14"
+                    FontWeight="SemiBold"
+                    Foreground="{StaticResource SecondaryText}"
+                    Text="Now playing" />
+            </DockPanel>
+        </Border>
+
+        <!--  Playback errors appear in the main window's status bar, which this screen covers.  -->
+        <TextBlock
+            Margin="40,0,40,12"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Bottom"
+            AutomationProperties.LiveSetting="Polite"
+            FontSize="12"
+            Foreground="{StaticResource SecondaryText}"
+            Text="{Binding Status}"
+            TextTrimming="CharacterEllipsis" />
+    </Grid>
+</UserControl>

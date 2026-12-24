@@ -44,7 +44,7 @@ public partial class VaultViewModel
     private QueueItem? _currentQueueItem;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(PlayIcon), nameof(PlayLabel), nameof(IsSpectrumActive))]
+    [NotifyPropertyChangedFor(nameof(PlayIcon), nameof(PlayLabel), nameof(IsSpectrumActive), nameof(IsNowPlayingSpectrumActive))]
     private bool _isPlaying;
 
     [ObservableProperty] private bool _isOpening;
@@ -64,15 +64,27 @@ public partial class VaultViewModel
     [NotifyPropertyChangedFor(nameof(RepeatIcon), nameof(RepeatLabel), nameof(RepeatEnabled))]
     private RepeatMode _repeat;
 
-    [ObservableProperty] private bool _isQueueOpen = true;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowQueue))]
+    private bool _isQueueOpen = true;
+
     [ObservableProperty] private bool _showNowPlayingArtwork = true;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsSpectrumActive))]
+    [NotifyPropertyChangedFor(nameof(IsSpectrumActive), nameof(IsNowPlayingSpectrumActive))]
     private bool _showSpectrumBackground = true;
 
-    // The analyzer captures all system audio, so it only listens while Music Vault is playing.
-    public bool IsSpectrumActive => ShowSpectrumBackground && IsPlaying;
+    /// <summary>
+    /// Gets or sets a value that indicates whether the full-window Now Playing screen covers the library.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsSpectrumActive), nameof(IsNowPlayingSpectrumActive))]
+    private bool _isNowPlayingOpen;
+
+    // The analyzers capture all system audio, so only the visible one listens, and only while Music Vault is playing.
+    public bool IsSpectrumActive => ShowSpectrumBackground && IsPlaying && !IsNowPlayingOpen;
+
+    public bool IsNowPlayingSpectrumActive => ShowSpectrumBackground && IsPlaying && IsNowPlayingOpen;
 
     public Track? CurrentTrack => CurrentQueueItem?.Track;
 
@@ -661,6 +673,25 @@ public partial class VaultViewModel
         {
             Duration = 0;
         }
+    }
+
+    /// <summary>
+    /// Returns the tracks that will play after the current one, in playback order.
+    /// </summary>
+    internal QueueItem[] GetUpNext(int count)
+    {
+        if (Shuffle)
+        {
+            return _shuffleRemaining.Take(count).ToArray();
+        }
+
+        var index = CurrentQueueItem is { } current ? Queue.IndexOf(current) : -1;
+        var upcoming = Queue.Skip(index + 1);
+        if (Repeat == RepeatMode.All)
+        {
+            upcoming = upcoming.Concat(Queue.Take(index));
+        }
+        return upcoming.Take(count).ToArray();
     }
 
     private void ResetShuffle()

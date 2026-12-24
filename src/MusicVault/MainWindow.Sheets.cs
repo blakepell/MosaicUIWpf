@@ -29,7 +29,7 @@ public sealed class SheetVisibilityConverter : IMultiValueConverter
 
 public partial class MainWindow
 {
-    private SheetWindow? _sheetWindow;
+    private SheetPanel? _sheetPanel;
     private int _sheetRequest;
 
     private async void RefreshSheetLinks()
@@ -52,6 +52,7 @@ public partial class MainWindow
         var sheets = track == null ? [] : LinksFor(track);
         GuitarIcon.Source = (ImageSource)FindResource(sheets.Length > 0 ? "SheetIcon" : "UnlinkedSheetIcon");
         SheetShortcut.ToolTip = track == null ? "Chord sheets" : SheetActionLabel(sheets);
+        NowPlaying.SetSheetAction(GuitarIcon.Source, (string)SheetShortcut.ToolTip, SheetShortcut.IsEnabled);
     }
 
     private SheetSummary[] LinksFor(Track track) => _vault.SheetLinks?[track.Id].ToArray() ?? [];
@@ -63,10 +64,25 @@ public partial class MainWindow
         _ => $"Open chord sheet ({sheets.Length})"
     };
 
-    private void OpenSheetLibrary()
+    private async void OpenSheetLibrary()
     {
-        Dispatcher.InvokeAsync(SyncNavigation);
-        if (_vault.IsReady) ShowSheets(null, null);
+        _vault.NavigateSheets();
+        // The catalog opens after the window appears. ModelChanged calls this again once it is ready.
+        if (_vault.IsReady) await EnsureSheetPanel().EnsureOpenedAsync();
+    }
+
+    /// <summary>
+    /// Returns the single chord sheet page, which keeps its state while other pages are shown.
+    /// </summary>
+    private SheetPanel EnsureSheetPanel()
+    {
+        if (_sheetPanel == null)
+        {
+            _sheetPanel = new SheetPanel(_vault.SheetCatalog);
+            _sheetPanel.LinksChanged += RefreshSheetLinks;
+            SheetHost.Child = _sheetPanel;
+        }
+        return _sheetPanel;
     }
 
     private void OpenTrackSheets(object sender, RoutedEventArgs e)
@@ -112,15 +128,8 @@ public partial class MainWindow
 
     private async void ShowSheets(Track? track, long? id)
     {
-        if (_sheetWindow == null)
-        {
-            _sheetWindow = new SheetWindow(_vault.SheetCatalog) { Owner = this };
-            _sheetWindow.LinksChanged += RefreshSheetLinks;
-            _sheetWindow.Closed += (_, _) => _sheetWindow = null;
-            _sheetWindow.Show();
-        }
-        if (_sheetWindow.WindowState == WindowState.Minimized) _sheetWindow.WindowState = WindowState.Normal;
-        _sheetWindow.Activate();
-        await _sheetWindow.OpenAsync(track, id);
+        _vault.NavigateSheets();
+        NowPlaying.Close();
+        await EnsureSheetPanel().OpenAsync(track, id);
     }
 }

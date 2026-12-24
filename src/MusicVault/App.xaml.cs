@@ -44,9 +44,16 @@ public sealed class AppSettings : IAppSettings
     [JsonIgnore]
     public LocalSettings? ClientSettings { get; set; }
 
+    /// <summary>
+    /// Gets or sets the color theme. Music Vault offers only Light and Dark, so any other saved theme becomes Dark.
+    /// </summary>
     // Earlier builds saved a fixed "Theme" value before Music Vault offered a theme choice.
     [JsonPropertyName("PreferredTheme")]
-    public MosaicThemeMode Theme { get; set; } = MosaicThemeMode.Black;
+    public MosaicThemeMode Theme
+    {
+        get;
+        set => field = value == MosaicThemeMode.Light ? MosaicThemeMode.Light : MosaicThemeMode.Dark;
+    } = MosaicThemeMode.Dark;
 
     public double Volume { get; set; } = 0.7;
 

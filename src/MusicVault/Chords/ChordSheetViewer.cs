@@ -12,7 +12,9 @@ using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Documents;
+using System.Windows.Data;
 using System.Windows.Input;
+using System.Windows.Media;
 using CommunityToolkit.Mvvm.Input;
 using Mosaic.UI.Wpf.Themes;
 
@@ -80,6 +82,19 @@ public sealed class ChordSheetViewer : Control
     {
         get => (bool)GetValue(ShowCommentsProperty);
         set => SetValue(ShowCommentsProperty, value);
+    }
+
+    /// <summary>
+    /// Identifies the brush that draws chord names.
+    /// </summary>
+    public static readonly DependencyProperty ChordBrushProperty = DependencyProperty.Register(
+        nameof(ChordBrush), typeof(Brush), typeof(ChordSheetViewer));
+
+    /// <inheritdoc cref="ChordBrushProperty"/>
+    public Brush? ChordBrush
+    {
+        get => (Brush?)GetValue(ChordBrushProperty);
+        set => SetValue(ChordBrushProperty, value);
     }
 
     private static readonly DependencyPropertyKey PageLabelKey = DependencyProperty.RegisterReadOnly(
@@ -181,12 +196,15 @@ public sealed class ChordSheetViewer : Control
                 if (block.Inlines.Count > 0) block.Inlines.Add(new LineBreak());
                 var run = new Run(row.Text);
                 if (row.Kind == RowKind.Section) run.FontWeight = FontWeights.Bold;
-                run.SetResourceReference(ForegroundProperty, row.Kind switch
+                if (row.Kind == RowKind.Chords)
                 {
-                    RowKind.Chords => MosaicTheme.AccentBrush,
-                    RowKind.Comment => MosaicTheme.ControlTextSecondaryForegroundBrush,
-                    _ => MosaicTheme.ControlTextForegroundBrush
-                });
+                    run.SetBinding(ForegroundProperty, new Binding(nameof(ChordBrush)) { Source = this });
+                }
+                else
+                {
+                    run.SetResourceReference(ForegroundProperty, row.Kind == RowKind.Comment
+                        ? MosaicTheme.ControlTextSecondaryForegroundBrush : MosaicTheme.ControlTextForegroundBrush);
+                }
                 block.Inlines.Add(run);
             }
             var border = new Border { Child = block, BorderThickness = new Thickness(i == _page ? 0 : 1, 0, 0, 0) };

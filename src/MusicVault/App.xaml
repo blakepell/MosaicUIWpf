@@ -15,7 +15,7 @@
                 <mosaic:ThemeManager
                     Native="True"
                     SystemColors="False"
-                    Theme="Black" />
+                    Theme="Dark" />
                 <ResourceDictionary Source="Views/VaultStyles.xaml" />
                 <ResourceDictionary Source="Chords/ChordSheetViewer.xaml" />
             </ResourceDictionary.MergedDictionaries>

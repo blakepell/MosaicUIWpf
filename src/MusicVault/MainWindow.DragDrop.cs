@@ -28,7 +28,7 @@ public partial class MainWindow
     {
         _dragSource = null;
         if (Ancestor<ButtonBase>(e.OriginalSource) is not null ||
-            Ancestor<ListBoxItem>(e.OriginalSource) is not { } row)
+            EntryRow(e.OriginalSource) is not { } row)
         {
             return;
         }

@@ -1,21 +1,9 @@
-<Window x:Class="MusicVault.SheetWindow"
+<UserControl x:Class="MusicVault.SheetPanel"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:c="clr-namespace:MusicVault.Chords"
-    xmlns:mosaic="http://schemas.apexgate.net/wpf/mosaic-ui"
-    Title="Chord Sheets · Music Vault" Width="1180" Height="800" MinWidth="820" MinHeight="570"
-    WindowStartupLocation="CenterOwner" Closing="CheckClosing"
-    Icon="/MusicVault;component/Assets/guitar-48.png"
-    mosaic:WindowChromeBehavior.CaptionHeight="0"
-    mosaic:WindowChromeBehavior.GlassFrameThickness="0"
-    mosaic:WindowChromeBehavior.IsEnabled="True"
-    mosaic:WindowChromeBehavior.ResizeBorderThickness="6"
-    SnapsToDevicePixels="True" UseLayoutRounding="True"
-    Background="{DynamicResource {x:Static mosaic:MosaicTheme.WindowBackgroundBrush}}"
-    Foreground="{DynamicResource {x:Static mosaic:MosaicTheme.WindowForegroundBrush}}"
-    FontFamily="Segoe UI Variable Text" FontSize="13">
-    <Window.Resources>
-        <CornerRadius x:Key="{x:Static mosaic:MosaicTheme.ButtonCornerRadius}">0</CornerRadius>
+    xmlns:mosaic="http://schemas.apexgate.net/wpf/mosaic-ui">
+    <UserControl.Resources>
         <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Padding" Value="10,5" />
             <Setter Property="Margin" Value="0,2,5,2" />
@@ -24,13 +12,8 @@
             <Setter Property="VerticalAlignment" Value="Center" />
             <Setter Property="Margin" Value="6,4" />
         </Style>
-    </Window.Resources>
-    <DockPanel Background="{DynamicResource {x:Static mosaic:MosaicTheme.WindowBackgroundBrush}}">
-        <mosaic:WindowTitleBar DockPanel.Dock="Top" Height="35"
-            IconSource="{Binding Icon, RelativeSource={RelativeSource AncestorType=Window}}"
-            TitleText="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" />
-        <Border DockPanel.Dock="Top" Height="1" Background="{DynamicResource {x:Static mosaic:MosaicTheme.ControlBorderBrush}}" />
-        <DockPanel x:Name="Workspace" Margin="14">
+    </UserControl.Resources>
+    <DockPanel x:Name="Workspace">
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
             <StackPanel x:Name="Actions" DockPanel.Dock="Right" Orientation="Horizontal" IsEnabled="False">
                 <Button Content="_Edit / Links" Click="Edit" />
@@ -49,8 +32,9 @@
                 <Button Content="Delete" Click="Delete" />
             </StackPanel>
             <Button x:Name="LibraryButton" Content="☰  _Library" Click="ToggleLibrary" />
-            <TextBlock x:Name="Heading" Margin="10,0" VerticalAlignment="Center" FontSize="20"
-                       FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="Chord Sheets" />
+            <Image Source="/MusicVault;component/Assets/guitar-48.png" Width="28" Height="28" Margin="8,0,0,0" />
+            <TextBlock x:Name="Heading" Margin="8,0,10,0" VerticalAlignment="Center" FontFamily="{StaticResource DisplayFont}" FontSize="26"
+                       FontWeight="Bold" TextTrimming="CharacterEllipsis" Text="Chord Sheets" />
         </DockPanel>
         <DockPanel x:Name="Library" Width="255" Margin="0,0,14,0">
             <StackPanel DockPanel.Dock="Top">
@@ -65,7 +49,6 @@
                 </Button>
             </StackPanel>
             <ListBox x:Name="Sheets" AutomationProperties.Name="Chord sheets" Style="{StaticResource VaultList}"
-                     Background="{DynamicResource {x:Static mosaic:MosaicTheme.WindowBackgroundBrush}}"
                      SelectionChanged="SelectSheet" MouseDoubleClick="EditSheet" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                 <ListBox.Template>
                     <ControlTemplate TargetType="ListBox">
@@ -150,11 +133,12 @@
                 </StackPanel>
             </WrapPanel>
             <Grid>
-                <c:ChordSheetViewer x:Name="Reader" AutomationProperties.Name="Chord sheet preview" />
+                <Border Background="{DynamicResource VaultInset}" CornerRadius="10" />
+                <c:ChordSheetViewer x:Name="Reader" AutomationProperties.Name="Chord sheet preview" Margin="4"
+                                    Background="Transparent" ChordBrush="{DynamicResource ArtAccent}" />
                 <TextBlock x:Name="Welcome" HorizontalAlignment="Center" VerticalAlignment="Center"
                            Margin="24" MaxWidth="400" TextAlignment="Center" TextWrapping="Wrap" />
             </Grid>
         </DockPanel>
-        </DockPanel>
     </DockPanel>
-</Window>
+</UserControl>
