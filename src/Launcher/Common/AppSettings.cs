@@ -80,7 +80,7 @@ public enum LauncherBackdrop
 /// </summary>
 public sealed class AppSettings : ObservableObject, IAppSettings
 {
-    internal const int MinColumns = 5, MaxColumns = 10, MinRows = 3, MaxRows = 8;
+    internal const int MinColumns = 5, MaxColumns = 10, MinRows = 3, MaxRows = 8, MinNameLines = 1, MaxNameLines = 3;
 
     [JsonIgnore]
     public string? ApplicationDataFolder { get; set; }
@@ -114,6 +114,11 @@ public sealed class AppSettings : ObservableObject, IAppSettings
     public int Rows { get; set => this.SetProperty(ref field, Math.Clamp(value, MinRows, MaxRows)); } = 5;
 
     public bool ShowLabels { get; set => this.SetProperty(ref field, value); } = true;
+
+    /// <summary>
+    /// Gets or sets how many lines a tile's name can wrap onto before it is cut off with an ellipsis, from 1 to 3.
+    /// </summary>
+    public int NameLines { get; set => this.SetProperty(ref field, Math.Clamp(value, MinNameLines, MaxNameLines)); } = 1;
 
     /// <summary>
     /// Gets or sets a value that indicates whether every tile shows its card. When <see langword="false"/>, a tile's

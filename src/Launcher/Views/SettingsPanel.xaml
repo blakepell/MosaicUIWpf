@@ -130,6 +130,25 @@
                 <mosaic:ToggleSwitch AutomationProperties.Name="Show names" IsOn="{Binding ShowLabels}" />
             </mosaic:SettingsItem>
             <mosaic:SettingsItem
+                Title="Name lines"
+                Description="Lines a long name can use before it ends in ..."
+                IconSource="/Assets/font-48.png"
+                IsEnabled="{Binding ShowLabels}">
+                <StackPanel Orientation="Horizontal">
+                    <Slider
+                        x:Name="NameLinesSlider"
+                        Width="154"
+                        VerticalAlignment="Center"
+                        AutomationProperties.Name="Name lines"
+                        IsSnapToTickEnabled="True"
+                        LargeChange="1"
+                        SmallChange="1"
+                        TickFrequency="1"
+                        Value="{Binding NameLines}" />
+                    <TextBlock Style="{StaticResource SliderValue}" Text="{Binding NameLines}" />
+                </StackPanel>
+            </mosaic:SettingsItem>
+            <mosaic:SettingsItem
                 Title="Show cards"
                 Description="When off, the card around an icon appears only when you point to it"
                 IconSource="/Assets/button-48.png">

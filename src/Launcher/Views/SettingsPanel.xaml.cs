@@ -43,6 +43,7 @@ public partial class SettingsPanel : UserControl
         // Set the ranges before the bindings, or the sliders' default ranges would change the saved values.
         (ColumnsSlider.Minimum, ColumnsSlider.Maximum) = (AppSettings.MinColumns, AppSettings.MaxColumns);
         (RowsSlider.Minimum, RowsSlider.Maximum) = (AppSettings.MinRows, AppSettings.MaxRows);
+        (NameLinesSlider.Minimum, NameLinesSlider.Maximum) = (AppSettings.MinNameLines, AppSettings.MaxNameLines);
         this.DataContext = settings;
 
         StartupSwitch.IsOn = WindowsIntegration.StartsWithWindows;

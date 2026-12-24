@@ -21,6 +21,7 @@ public partial class MainWindow
 {
     // Everything around the tiles: the search row, the heading, the page bubbles, and the bar at the bottom.
     private const double PanelPadding = 48, PanelChrome = 78 + 44 + 2 + 28 + 8 + 56;
+    private const int MaxFolderRows = 3;
     private const double MinPanelWidth = 568, MinPanelHeight = 540;
 
     private WorkArea _workArea;
@@ -212,6 +213,11 @@ public partial class MainWindow
     }
 
     /// <summary>
+    /// The height of one line of a tile's name, which matches the line height in the tile's style.
+    /// </summary>
+    private const double NameLineHeight = 16;
+
+    /// <summary>
     /// Returns the icon size and the size of a tile, including the gap around it.
     /// </summary>
     private (double Icon, double Width, double Height) GetTileMetrics()
@@ -222,7 +228,7 @@ public partial class MainWindow
             TileSize.Large => (58.0, 122.0),
             _ => (44.0, 104.0)
         };
-        return (icon, width, icon + (this.Settings.ShowLabels ? 56 : 36));
+        return (icon, width, icon + (this.Settings.ShowLabels ? 40 + this.Settings.NameLines * NameLineHeight : 36));
     }
 
     /// <summary>
@@ -244,6 +250,7 @@ public partial class MainWindow
         PinnedGrid.TileHeight = FolderGrid.TileHeight = tileHeight;
         PinnedGrid.Columns = Math.Clamp((int)((availableWidth - PanelPadding) / tileWidth), 1, this.Settings.Columns);
         PinnedGrid.Rows = Math.Clamp((int)((availableHeight - PanelChrome) / tileHeight), 1, this.Settings.Rows);
+        FolderGrid.Rows = Math.Min(MaxFolderRows, PinnedGrid.Rows);
         FolderGrid.Width = FolderGrid.Columns * tileWidth;
 
         var width = Math.Min(availableWidth, Math.Max(MinPanelWidth, PinnedGrid.Columns * tileWidth + PanelPadding)) + margin.Left + margin.Right;

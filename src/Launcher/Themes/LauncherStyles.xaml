@@ -28,6 +28,8 @@
     <!--  MainWindow replaces these when the tile size, label or card settings change.  -->
     <sys:Double x:Key="TileIconSize">44</sys:Double>
     <Visibility x:Key="TileLabelVisibility">Visible</Visibility>
+    <sys:Double x:Key="TileLabelHeight">16</sys:Double>
+    <TextWrapping x:Key="TileLabelWrapping">NoWrap</TextWrapping>
     <sys:Double x:Key="TileCardOpacity">1</sys:Double>
 
     <BooleanToVisibilityConverter x:Key="BoolVisibility" />
@@ -287,11 +289,15 @@
                                 </ContentPresenter.RenderTransform>
                             </ContentPresenter>
                             <TextBlock
+                                Height="{DynamicResource TileLabelHeight}"
                                 Margin="0,7,0,0"
-                                HorizontalAlignment="Center"
                                 FontSize="12"
+                                LineHeight="16"
+                                LineStackingStrategy="BlockLineHeight"
                                 Text="{Binding Name}"
+                                TextAlignment="Center"
                                 TextTrimming="CharacterEllipsis"
+                                TextWrapping="{DynamicResource TileLabelWrapping}"
                                 Visibility="{DynamicResource TileLabelVisibility}" />
                         </StackPanel>
                     </Grid>

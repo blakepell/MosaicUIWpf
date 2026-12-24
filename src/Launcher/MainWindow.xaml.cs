@@ -118,7 +118,7 @@ public partial class MainWindow : Window, IDisposable
     {
         switch (e.PropertyName)
         {
-            case nameof(AppSettings.TileSize) or nameof(AppSettings.ShowLabels):
+            case nameof(AppSettings.TileSize) or nameof(AppSettings.ShowLabels) or nameof(AppSettings.NameLines):
                 this.ApplyTileSize();
                 this.PlaceWindow();
                 break;
@@ -148,6 +148,10 @@ public partial class MainWindow : Window, IDisposable
         var resources = Application.Current.Resources;
         resources["TileIconSize"] = icon;
         resources["TileLabelVisibility"] = this.Settings.ShowLabels ? Visibility.Visible : Visibility.Collapsed;
+
+        // Every name takes the same height, however many lines it needs, so the icons in a row stay level.
+        resources["TileLabelHeight"] = this.Settings.NameLines * NameLineHeight;
+        resources["TileLabelWrapping"] = this.Settings.NameLines > 1 ? TextWrapping.Wrap : TextWrapping.NoWrap;
     }
 
     private void ApplyCards()
