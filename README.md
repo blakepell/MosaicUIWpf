@@ -112,6 +112,10 @@ For a complete wiring example, see `MosaicTemplateApp` in the repository.
 
 ![Blue Theme](./docs/images/TextEditorBlueTheme.png)
 
+## Music Vault (Music Player Demo Project)
+
+![Music Vault Now Playing Screen](./docs/images/MusicVault.png)
+
 ## Architecture Blueprint
 
 See `docs/ARCHITECTURE_BLUEPRINT.md` for the control-library architecture, theming model, interoperability rules, accessibility baseline, and DX guidelines.
