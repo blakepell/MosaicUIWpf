@@ -28,6 +28,8 @@ public partial class MainWindow
     private bool _isOpen;
     private bool _isPointerOnTray;
     private long _closedByTrayPress;
+    private long _taskbarFocused;
+    private bool _wasTaskbarMenuOpen;
 
     /// <summary>
     /// Opens the launcher on the monitor with the mouse pointer and gives it the keyboard focus.
@@ -82,6 +84,7 @@ public partial class MainWindow
         }
 
         this.CancelDrag();
+        _taskbarTimer.Stop();
         _isOpen = false;
 
         // Animating a bitmap is smoother than drawing the shadow and every tile again for each frame.
@@ -199,8 +202,44 @@ public partial class MainWindow
         {
             _closedByTrayPress = Environment.TickCount64;
         }
+        else if (this.Settings.ShowInTaskbar && !WindowsIntegration.IsPrimaryButtonDown
+                 && WindowsIntegration.GetFocusedShellPart() == ShellPart.Taskbar)
+        {
+            // The user can be opening the menu of the launcher's taskbar button, which would disappear with the launcher.
+            // A left click, such as on the clock, takes the focus before the button is released. A right click does not.
+            _taskbarFocused = Environment.TickCount64;
+            _wasTaskbarMenuOpen = false;
+            _taskbarTimer.Start();
+            return;
+        }
 
         this.CloseLauncher();
+    }
+
+    /// <summary>
+    /// Closes the launcher once the focus leaves the taskbar and its menu, or when no menu opens.
+    /// </summary>
+    private void WatchTaskbar()
+    {
+        if (!_isOpen || this.IsActive || _viewModel.IsPinned || _dialogCount > 0)
+        {
+            _taskbarTimer.Stop();
+            return;
+        }
+
+        const int menuDelay = 1000;
+        switch (WindowsIntegration.GetFocusedShellPart())
+        {
+            case ShellPart.TaskbarMenu:
+                _wasTaskbarMenuOpen = true;
+                break;
+            case ShellPart.Taskbar when _wasTaskbarMenuOpen || Environment.TickCount64 - _taskbarFocused < menuDelay:
+            case ShellPart.Changing:
+                break;
+            default:
+                this.CloseLauncher();
+                break;
+        }
     }
 
     private void Window_OnClosing(object? sender, CancelEventArgs e)

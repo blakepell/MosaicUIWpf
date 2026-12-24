@@ -8,6 +8,7 @@
  * @license           : MIT - https://opensource.org/license/mit/
  */
 
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
 using static Launcher.Services.NativeMethods;
@@ -18,6 +19,29 @@ namespace Launcher.Services;
 /// A monitor's work area in physical pixels, and the number of pixels in a device-independent unit.
 /// </summary>
 internal readonly record struct WorkArea(int Left, int Top, int Right, int Bottom, double Scale);
+
+/// <summary>
+/// Specifies which part of Windows has the keyboard focus.
+/// </summary>
+internal enum ShellPart
+{
+    /// <summary>
+    /// None that the launcher knows, so usually another program.
+    /// </summary>
+    Other,
+
+    /// <summary>
+    /// Nothing, because the focus is moving to another window.
+    /// </summary>
+    Changing,
+
+    Taskbar,
+
+    /// <summary>
+    /// The menu that opens when the user right-clicks a taskbar button.
+    /// </summary>
+    TaskbarMenu
+}
 
 /// <summary>
 /// Reads and changes the parts of Windows that the launcher cooperates with.
@@ -86,6 +110,46 @@ internal static class WindowsIntegration
         {
             SetForegroundWindow(window);
             AttachThreadInput(current, other, false);
+        }
+    }
+
+    /// <summary>
+    /// Gets a value that indicates whether the mouse button that selects things is down, wherever the pointer is.
+    /// </summary>
+    public static bool IsPrimaryButtonDown => (GetAsyncKeyState(SystemParameters.SwapButtons ? VkRightButton : VkLeftButton) & 0x8000) != 0;
+
+    /// <summary>
+    /// Gets the part of Windows that has the keyboard focus.
+    /// </summary>
+    public static ShellPart GetFocusedShellPart()
+    {
+        var window = GetForegroundWindow();
+        if (window == IntPtr.Zero)
+        {
+            return ShellPart.Changing;
+        }
+
+        var buffer = new char[256];
+        switch (new string(buffer, 0, GetClassName(window, buffer, buffer.Length)))
+        {
+            // Monitors other than the main one have the second kind.
+            case "Shell_TrayWnd" or "Shell_SecondaryTrayWnd":
+                return ShellPart.Taskbar;
+            case "Windows.UI.Core.CoreWindow":
+                // Other programs use this class too. The menu's title depends on the display language.
+                GetWindowThreadProcessId(window, out var id);
+                try
+                {
+                    using var process = Process.GetProcessById((int)id);
+                    return process.ProcessName == "ShellExperienceHost" ? ShellPart.TaskbarMenu : ShellPart.Other;
+                }
+                catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+                {
+                    // The process ended.
+                    return ShellPart.Other;
+                }
+            default:
+                return ShellPart.Other;
         }
     }
 

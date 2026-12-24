@@ -17,6 +17,7 @@ namespace Launcher.Services;
 internal static class NativeMethods
 {
     public const int WhKeyboardLowLevel = 13;
+    public const int VkLeftButton = 0x1, VkRightButton = 0x2;
     public const int VkControl = 0x11, VkMenu = 0x12, VkShift = 0x10, VkLeftWindows = 0x5B, VkRightWindows = 0x5C,
         VkLeftShift = 0xA0, VkRightShift = 0xA1, VkLeftControl = 0xA2, VkRightControl = 0xA3, VkLeftMenu = 0xA4, VkRightMenu = 0xA5;
 
@@ -161,6 +162,9 @@ internal static class NativeMethods
 
     [DllImport("user32.dll")]
     public static extern uint GetWindowThreadProcessId(IntPtr window, out uint processId);
+
+    [DllImport("user32.dll", EntryPoint = "GetClassNameW", CharSet = CharSet.Unicode)]
+    public static extern int GetClassName(IntPtr window, [Out] char[] name, int size);
 
     [DllImport("user32.dll")]
     public static extern bool AttachThreadInput(uint attach, uint attachTo, bool isAttached);

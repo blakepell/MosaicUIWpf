@@ -34,6 +34,7 @@ public partial class MainWindow : Window, IDisposable
     private readonly DispatcherTimer _saveTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly DispatcherTimer _wallpaperTimer = new() { Interval = TimeSpan.FromSeconds(1.5) };
     private readonly DispatcherTimer _noticeTimer = new() { Interval = TimeSpan.FromSeconds(7) };
+    private readonly DispatcherTimer _taskbarTimer = new() { Interval = TimeSpan.FromMilliseconds(50) };
     private readonly TrayIcon _tray;
 
     private HotKeyListener? _openKey;
@@ -60,6 +61,7 @@ public partial class MainWindow : Window, IDisposable
         _saveTimer.Tick += (_, _) => this.SaveNow();
         _wallpaperTimer.Tick += (_, _) => this.RefreshWallpaper();
         _noticeTimer.Tick += (_, _) => this.HideNotice();
+        _taskbarTimer.Tick += (_, _) => this.WatchTaskbar();
         _viewModel.PropertyChanged += this.ViewModel_OnPropertyChanged;
         this.Settings.PropertyChanged += this.Settings_OnPropertyChanged;
         SystemEvents.UserPreferenceChanged += this.SystemEvents_OnUserPreferenceChanged;
