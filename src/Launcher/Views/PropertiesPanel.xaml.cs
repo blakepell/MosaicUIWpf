@@ -21,6 +21,7 @@ public partial class PropertiesPanel : UserControl
     private readonly LaunchItem _item;
     private readonly LaunchItem _draft;
     private readonly Func<CommonDialog, bool> _showDialog;
+    private readonly bool _hasTarget;
     private readonly bool _isWebsite;
     private readonly DispatcherTimer _typingTimer = new() { Interval = TimeSpan.FromMilliseconds(800) };
     private string _suggestedName = "";
@@ -33,6 +34,7 @@ public partial class PropertiesPanel : UserControl
         _item = item;
         _showDialog = showDialog;
         _draft = item.CreateDraft();
+        _hasTarget = item.Kind is LaunchItemKind.File or LaunchItemKind.App;
 
         if (item.IsFolder)
         {
@@ -43,7 +45,7 @@ public partial class PropertiesPanel : UserControl
         this.InitializeComponent();
         this.DataContext = _draft;
         Usage.Text = GetUsage(item);
-        TargetFields.Visibility = item.IsFolder ? Visibility.Collapsed : Visibility.Visible;
+        TargetFields.Visibility = _hasTarget ? Visibility.Visible : Visibility.Collapsed;
         ProgramFields.Visibility = item.Kind == LaunchItemKind.File ? Visibility.Visible : Visibility.Collapsed;
 
         if (item.Kind == LaunchItemKind.App)
@@ -53,7 +55,7 @@ public partial class PropertiesPanel : UserControl
             BrowseTarget.Visibility = Visibility.Collapsed;
         }
 
-        var isNew = !item.IsFolder && item.Target.Length == 0;
+        var isNew = _hasTarget && item.Target.Length == 0;
         _isWebsite = isNew || (item.Kind == LaunchItemKind.File && WebsiteIcons.IsWebsite(item.Target));
         if (_isWebsite)
         {
@@ -159,7 +161,7 @@ public partial class PropertiesPanel : UserControl
             return;
         }
 
-        if (!_draft.IsFolder && string.IsNullOrWhiteSpace(_draft.Target))
+        if (_hasTarget && string.IsNullOrWhiteSpace(_draft.Target))
         {
             TargetField.Focus();
             return;

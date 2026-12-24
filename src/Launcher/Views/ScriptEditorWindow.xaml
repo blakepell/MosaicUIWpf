@@ -1,0 +1,94 @@
+<Window
+    x:Class="Launcher.Views.ScriptEditorWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mosaic="http://schemas.apexgate.net/wpf/mosaic-ui"
+    Width="960"
+    Height="680"
+    MinWidth="560"
+    MinHeight="380"
+    mosaic:WindowChromeBehavior.CaptionHeight="0"
+    mosaic:WindowChromeBehavior.GlassFrameThickness="0"
+    mosaic:WindowChromeBehavior.IsEnabled="True"
+    mosaic:WindowChromeBehavior.ResizeBorderThickness="6"
+    Background="{DynamicResource {x:Static mosaic:MosaicTheme.WindowBackgroundBrush}}"
+    FontFamily="Segoe UI Variable Text, Segoe UI"
+    FontSize="13"
+    Foreground="{StaticResource PrimaryText}"
+    Icon="/Assets/javascript-48.png"
+    SnapsToDevicePixels="True"
+    UseLayoutRounding="True"
+    WindowStartupLocation="CenterScreen">
+    <Grid>
+        <Border
+            x:Name="Shade"
+            Background="Black"
+            Opacity="{Binding BackdropShade}" />
+
+        <DockPanel>
+            <mosaic:WindowTitleBar DockPanel.Dock="Top" IconSource="/Assets/javascript-48.png" />
+
+            <DockPanel Margin="24,10,24,14" DockPanel.Dock="Top">
+                <Image
+                    Width="34"
+                    Height="34"
+                    Margin="0,0,12,0"
+                    RenderOptions.BitmapScalingMode="HighQuality"
+                    Source="{Binding Icon}" />
+                <TextBox
+                    x:Name="NameField"
+                    AutomationProperties.Name="Name"
+                    Style="{StaticResource Field}"
+                    ToolTip="The name on the script's tile" />
+            </DockPanel>
+
+            <Border
+                Padding="24,12"
+                Background="{StaticResource BarBackground}"
+                DockPanel.Dock="Bottom">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button
+                            MinWidth="84"
+                            Margin="0,0,8,0"
+                            Click="Close_OnClick"
+                            Content="Close"
+                            Style="{StaticResource LauncherButton}" />
+                        <Button
+                            MinWidth="84"
+                            Command="{Binding SaveCommand, ElementName=Editor}"
+                            Content="Save"
+                            Style="{StaticResource PrimaryButton}"
+                            ToolTip="Save (Ctrl+S)" />
+                    </StackPanel>
+                    <Button
+                        Margin="0,0,8,0"
+                        Command="{Binding RunCommand, ElementName=Editor}"
+                        Content="Run"
+                        Style="{StaticResource LauncherButton}"
+                        ToolTip="Run the script as it is now, without saving it (F5)" />
+                    <Button
+                        Command="{Binding StopCommand, ElementName=Editor}"
+                        Content="Stop"
+                        Style="{StaticResource LauncherButton}"
+                        ToolTip="Stop (F6)" />
+                    <TextBlock
+                        x:Name="Status"
+                        Margin="14,0"
+                        VerticalAlignment="Center"
+                        AutomationProperties.LiveSetting="Polite"
+                        Foreground="{StaticResource SecondaryText}"
+                        TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+            </Border>
+
+            <mosaic:ScriptEditorControl
+                x:Name="Editor"
+                Margin="24,0,24,16"
+                AutomationProperties.Name="Script"
+                Background="{StaticResource InsetBackground}"
+                BorderBrush="{StaticResource ButtonBorder}"
+                ToolBarVisibility="Collapsed" />
+        </DockPanel>
+    </Grid>
+</Window>

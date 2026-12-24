@@ -26,12 +26,8 @@ internal static class IconService
 
     private static readonly string[] IconContainers = [".ico", ".exe", ".dll", ".icl", ".cpl", ".ocx", ".mun"];
 
-    private static readonly Lazy<ImageSource> LinkIcon = new(() =>
-    {
-        var image = new BitmapImage(new Uri("pack://application:,,,/Launcher;component/Assets/link-48.png"));
-        image.Freeze();
-        return image;
-    });
+    private static readonly Lazy<ImageSource> LinkIcon = new(() => LoadAsset("link-48.png"));
+    private static readonly Lazy<ImageSource> ScriptIcon = new(() => LoadAsset("javascript-48.png"));
 
     /// <summary>
     /// Returns whether an icon is the general one for addresses, which stands in until a website's own icon is known.
@@ -49,6 +45,7 @@ internal static class IconService
             return await ShellThread.RunAsync(() =>
                 (string.IsNullOrEmpty(customIcon) ? null : TryRead(customIcon, LoadFile))
                 ?? (string.IsNullOrEmpty(iconLocation) ? null : TryRead(iconLocation, LoadFile))
+                ?? (kind == LaunchItemKind.Script ? ScriptIcon.Value : null)
                 ?? (kind == LaunchItemKind.Folder || target.Length == 0 ? null : TryRead(target, x => LoadShellIcon(kind, x))));
         }
         catch (TaskCanceledException)
@@ -75,6 +72,13 @@ internal static class IconService
         return comma > 0 && int.TryParse(location.AsSpan(comma + 1), out var index)
             ? (Environment.ExpandEnvironmentVariables(location[..comma].Trim('"')), index)
             : (Environment.ExpandEnvironmentVariables(location.Trim('"')), 0);
+    }
+
+    private static ImageSource LoadAsset(string name)
+    {
+        var image = new BitmapImage(new Uri("pack://application:,,,/Launcher;component/Assets/" + name));
+        image.Freeze();
+        return image;
     }
 
     private static ImageSource? TryRead(string source, Func<string, ImageSource?> read)

@@ -29,6 +29,7 @@ public partial class MainWindow : Window, IDisposable
     private const string IconGlyphFont = "IconFont";
 
     private readonly LauncherViewModel _viewModel = AppServices.GetRequiredService<LauncherViewModel>();
+    private readonly ScriptHost _scripts = AppServices.GetRequiredService<ScriptHost>();
     private readonly ThemeManager _themes = AppServices.GetRequiredService<ThemeManager>();
     private readonly DispatcherTimer _saveTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly DispatcherTimer _wallpaperTimer = new() { Interval = TimeSpan.FromSeconds(1.5) };
@@ -99,7 +100,13 @@ public partial class MainWindow : Window, IDisposable
             this.ShowSettings();
         }));
         menu.Items.Add(new Separator());
-        menu.Items.Add(this.CreateMenuItem("Exit", "\uE7E8", Application.Current.Shutdown));
+        menu.Items.Add(this.CreateMenuItem("Exit", "\uE7E8", () =>
+        {
+            if (CloseScriptEditors())
+            {
+                Application.Current.Shutdown();
+            }
+        }));
 
         var tray = new TrayIcon
         {
@@ -344,6 +351,12 @@ public partial class MainWindow : Window, IDisposable
 
     private async void Launch(LaunchItem item, bool asAdministrator = false)
     {
+        if (item.Kind == LaunchItemKind.Script)
+        {
+            this.RunScript(item);
+            return;
+        }
+
         var launch = ItemLauncher.LaunchAsync(item, asAdministrator);
 
         if (!_viewModel.IsPinned)
@@ -363,6 +376,82 @@ public partial class MainWindow : Window, IDisposable
         }
     }
 
+    private async void RunScript(LaunchItem item)
+    {
+        if (_scripts.IsRunning(item))
+        {
+            this.ShowNotice($"{item.Name} is still running.", "Stop", () => _scripts.Stop(item));
+            return;
+        }
+
+        if (!_viewModel.IsPinned)
+        {
+            this.CloseLauncher();
+        }
+
+        var run = _scripts.RunAsync(item);
+        this.SaveSoon();
+
+        if ((await run).Error is { } error)
+        {
+            this.OpenLauncher();
+            this.ShowNotice($"{item.Name} failed. {error}", "Edit", () => this.EditScript(item));
+        }
+    }
+
+    /// <summary>
+    /// Opens the editor for a script, or shows the one that is already open. Saving a script that is not in the launcher
+    /// adds it.
+    /// </summary>
+    private void EditScript(LaunchItem item)
+    {
+        this.CloseLauncher();
+        var editor = Application.Current.Windows.OfType<ScriptEditorWindow>().FirstOrDefault(x => x.Item == item);
+
+        if (editor is null)
+        {
+            editor = new ScriptEditorWindow(item, _scripts.Environment, this.Settings, this.ScriptSaved);
+            editor.Show();
+        }
+        else if (editor.WindowState == WindowState.Minimized)
+        {
+            editor.WindowState = WindowState.Normal;
+        }
+
+        editor.Activate();
+    }
+
+    private void ScriptSaved(LaunchItem item)
+    {
+        if (!this.HasItem(item))
+        {
+            _viewModel.Items.Add(item);
+        }
+
+        this.ItemsChanged();
+        this.SaveNow();
+    }
+
+    /// <summary>
+    /// Closes every script editor, which asks the user about changes that are not saved.
+    /// </summary>
+    /// <returns>Whether all of them closed. It is <see langword="false"/> when the user canceled.</returns>
+    internal static bool CloseScriptEditors()
+    {
+        foreach (var editor in Application.Current.Windows.OfType<ScriptEditorWindow>().ToList())
+        {
+            editor.Close();
+            if (editor.IsLoaded)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private bool HasItem(LaunchItem item) => this.GetParent(item).Contains(item);
+
     private void RemoveItem(LaunchItem item)
     {
         if (LauncherLibrary.Remove(_viewModel.Items, item) is not { } removed)
@@ -373,8 +462,12 @@ public partial class MainWindow : Window, IDisposable
         this.ItemsChanged();
         this.ShowNotice($"Removed {item.Name}", "Undo", () =>
         {
-            LauncherLibrary.Restore(_viewModel.Items, removed);
-            this.ItemsChanged();
+            // Saving a script in its editor also puts it back.
+            if (!this.HasItem(item))
+            {
+                LauncherLibrary.Restore(_viewModel.Items, removed);
+                this.ItemsChanged();
+            }
         });
     }
 
@@ -478,6 +571,7 @@ public partial class MainWindow : Window, IDisposable
         menu.Items.Add(this.CreateMenuItem("Programs and files...", "\uE8E5", this.BrowseForFiles));
         menu.Items.Add(this.CreateMenuItem("Directories...", "\uE8B7", this.BrowseForDirectories));
         menu.Items.Add(this.CreateMenuItem("Web address...", "\uE774", this.ShowAddWebsite));
+        menu.Items.Add(this.CreateMenuItem("Script...", "\uE943", () => this.EditScript(new LaunchItem { Kind = LaunchItemKind.Script })));
         menu.IsOpen = true;
     }
 
@@ -551,7 +645,17 @@ public partial class MainWindow : Window, IDisposable
         }
         else
         {
-            menu.Items.Add(this.CreateMenuItem("Open", "\uE8A7", () => this.Launch(item)));
+            if (item.Kind == LaunchItemKind.Script)
+            {
+                menu.Items.Add(_scripts.IsRunning(item)
+                    ? this.CreateMenuItem("Stop", "\uE71A", () => _scripts.Stop(item))
+                    : this.CreateMenuItem("Run", "\uE768", () => this.Launch(item)));
+                menu.Items.Add(this.CreateMenuItem("Edit", "\uE70F", () => this.EditScript(item)));
+            }
+            else
+            {
+                menu.Items.Add(this.CreateMenuItem("Open", "\uE8A7", () => this.Launch(item)));
+            }
 
             if (item.Kind == LaunchItemKind.File && !IconService.IsAddress(item.Target))
             {

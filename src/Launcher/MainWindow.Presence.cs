@@ -108,8 +108,9 @@ public partial class MainWindow
 
     private void ToggleLauncher()
     {
-        // A dialog belongs to the launcher and would disappear with it while still waiting for an answer.
-        if (_dialogCount > 0)
+        // A dialog belongs to the launcher and would disappear with it while still waiting for an answer. One that a
+        // script shows also keeps the launcher from accepting input.
+        if (_dialogCount > 0 || ComponentDispatcher.IsThreadModal)
         {
             return;
         }

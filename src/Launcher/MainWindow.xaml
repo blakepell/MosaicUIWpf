@@ -206,7 +206,7 @@
                                         <TextBlock
                                             FontSize="11.5"
                                             Foreground="{StaticResource TertiaryText}"
-                                            Text="{Binding Target}"
+                                            Text="{Binding Description}"
                                             TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
                                 </DockPanel>

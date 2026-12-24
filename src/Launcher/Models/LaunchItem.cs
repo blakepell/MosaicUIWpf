@@ -31,7 +31,12 @@ public enum LaunchItemKind
     /// <summary>
     /// A group of other launch items.
     /// </summary>
-    Folder
+    Folder,
+
+    /// <summary>
+    /// A Mosaic script that the launcher runs itself.
+    /// </summary>
+    Script
 }
 
 /// <summary>
@@ -72,6 +77,7 @@ public sealed class LaunchItem : ObservableObject
             if (this.SetProperty(ref field, value))
             {
                 this.OnPropertyChanged(nameof(this.IsFolder));
+                this.OnPropertyChanged(nameof(this.Description));
             }
         }
     }
@@ -91,7 +97,22 @@ public sealed class LaunchItem : ObservableObject
     /// <summary>
     /// Gets or sets the path or address to open, or the application user model ID of an app.
     /// </summary>
-    public string Target { get; set => this.SetProperty(ref field, value); } = "";
+    public string Target
+    {
+        get;
+        set
+        {
+            if (this.SetProperty(ref field, value))
+            {
+                this.OnPropertyChanged(nameof(this.Description));
+            }
+        }
+    } = "";
+
+    /// <summary>
+    /// Gets or sets the source code of a script. It is empty for every other kind of item.
+    /// </summary>
+    public string Script { get; set => this.SetProperty(ref field, value ?? ""); } = "";
 
     /// <summary>
     /// Gets or sets the command line arguments that are passed to the target.
@@ -181,6 +202,12 @@ public sealed class LaunchItem : ObservableObject
 
     [JsonIgnore]
     public bool IsFolder => this.Kind == LaunchItemKind.Folder;
+
+    /// <summary>
+    /// Gets what the item opens, which is shown under its name in the search results.
+    /// </summary>
+    [JsonIgnore]
+    public string Description => this.Kind == LaunchItemKind.Script ? "Script" : this.Target;
 
     [JsonIgnore]
     public bool HasCustomIcon => !string.IsNullOrEmpty(this.CustomIcon);
@@ -272,7 +299,8 @@ public sealed class LaunchItem : ObservableObject
     }
 
     /// <summary>
-    /// Copies the properties the user can edit from another item.
+    /// Copies the properties the user can edit from another item. The script is not one of them, because it has its own
+    /// editor, which can be open and save at the same time.
     /// </summary>
     public void ApplyDraft(LaunchItem draft)
     {

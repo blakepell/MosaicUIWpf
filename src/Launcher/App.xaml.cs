@@ -65,7 +65,11 @@ public partial class App : MosaicApp<AppSettings, LauncherViewModel>
         }
 
         base.OnStartup(e);
+        AppServices.AddSingleton(new ScriptHost());
         _window = new MainWindow();
+
+        // Windows is about to close the launcher, so ask about scripts that are not saved.
+        this.SessionEnding += (_, args) => args.Cancel = !Launcher.MainWindow.CloseScriptEditors();
         _openRequestWait = ThreadPool.RegisterWaitForSingleObject(_openRequest,
             (_, _) => this.Dispatcher.BeginInvoke(() => _window.OpenLauncher()), null, Timeout.Infinite, false);
 
