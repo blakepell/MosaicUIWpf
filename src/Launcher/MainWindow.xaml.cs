@@ -426,14 +426,16 @@ public partial class MainWindow : Window, IDisposable
     /// Opens the editor for a script, or shows the one that is already open. Saving a script that is not in the launcher
     /// adds it.
     /// </summary>
-    private void EditScript(LaunchItem item)
+    /// <param name="item">The script.</param>
+    /// <param name="folder">The folder that receives a new script, or <see langword="null"/> for the launcher itself.</param>
+    private void EditScript(LaunchItem item, LaunchItem? folder = null)
     {
         this.CloseLauncher();
         var editor = Application.Current.Windows.OfType<ScriptEditorWindow>().FirstOrDefault(x => x.Item == item);
 
         if (editor is null)
         {
-            editor = new ScriptEditorWindow(item, _scripts.Environment, this.Settings, this.ScriptSaved);
+            editor = new ScriptEditorWindow(item, _scripts.Environment, this.Settings, x => this.ScriptSaved(x, folder));
             editor.Show();
         }
         else if (editor.WindowState == WindowState.Minimized)
@@ -444,11 +446,13 @@ public partial class MainWindow : Window, IDisposable
         editor.Activate();
     }
 
-    private void ScriptSaved(LaunchItem item)
+    private void ScriptSaved(LaunchItem item, LaunchItem? folder)
     {
         if (!this.HasItem(item))
         {
-            _viewModel.Items.Add(item);
+            // The folder can have been removed while the editor was open.
+            var parent = folder is not null && _viewModel.Items.Contains(folder) ? folder.Items : _viewModel.Items;
+            parent.Add(item);
         }
 
         this.ItemsChanged();
@@ -587,14 +591,30 @@ public partial class MainWindow : Window, IDisposable
         };
     }
 
-    private void AddButton_OnClick(object sender, RoutedEventArgs e)
+    private void AddButton_OnClick(object sender, RoutedEventArgs e) => this.ShowAddMenu(AddButton);
+
+    private void FolderAddButton_OnClick(object sender, RoutedEventArgs e)
     {
-        var menu = new ContextMenu { PlacementTarget = AddButton, Placement = PlacementMode.Bottom };
-        menu.Items.Add(this.CreateMenuItem("Installed and Microsoft Store apps...", "\uE719", this.ShowAppPicker));
-        menu.Items.Add(this.CreateMenuItem("Programs and files...", "\uE8E5", this.BrowseForFiles));
-        menu.Items.Add(this.CreateMenuItem("Directories...", "\uE8B7", this.BrowseForDirectories));
-        menu.Items.Add(this.CreateMenuItem("Web address...", "\uE774", this.ShowAddWebsite));
-        menu.Items.Add(this.CreateMenuItem("Script...", "\uE943", () => this.EditScript(new LaunchItem { Kind = LaunchItemKind.Script })));
+        // There is no open folder while its closing animation runs.
+        if (_viewModel.OpenFolder is { } folder)
+        {
+            this.ShowAddMenu(FolderAddButton, folder);
+        }
+    }
+
+    /// <summary>
+    /// Shows the kinds of items that can be added.
+    /// </summary>
+    /// <param name="target">The button that opens the menu.</param>
+    /// <param name="folder">The folder that receives the items, or <see langword="null"/> for the launcher itself.</param>
+    private void ShowAddMenu(Button target, LaunchItem? folder = null)
+    {
+        var menu = new ContextMenu { PlacementTarget = target, Placement = PlacementMode.Bottom };
+        menu.Items.Add(this.CreateMenuItem("Installed and Microsoft Store apps...", "\uE719", () => this.ShowAppPicker(folder)));
+        menu.Items.Add(this.CreateMenuItem("Programs and files...", "\uE8E5", () => this.BrowseForFiles(folder)));
+        menu.Items.Add(this.CreateMenuItem("Directories...", "\uE8B7", () => this.BrowseForDirectories(folder)));
+        menu.Items.Add(this.CreateMenuItem("Web address...", "\uE774", () => this.ShowAddWebsite(folder)));
+        menu.Items.Add(this.CreateMenuItem("Script...", "\uE943", () => this.EditScript(new LaunchItem { Kind = LaunchItemKind.Script }, folder)));
         menu.IsOpen = true;
     }
 
@@ -602,7 +622,7 @@ public partial class MainWindow : Window, IDisposable
 
     private void AddFiles_OnClick(object sender, RoutedEventArgs e) => this.BrowseForFiles();
 
-    private async void BrowseForFiles()
+    private async void BrowseForFiles(LaunchItem? folder = null)
     {
         var dialog = new OpenFileDialog
         {
@@ -616,16 +636,16 @@ public partial class MainWindow : Window, IDisposable
 
         if (this.ShowDialog(dialog))
         {
-            await this.AddItemsAsync(dialog.FileNames.Select(ShortcutReader.FromPath).ToList());
+            await this.AddItemsAsync(dialog.FileNames.Select(ShortcutReader.FromPath).ToList(), folder?.Items);
         }
     }
 
-    private async void BrowseForDirectories()
+    private async void BrowseForDirectories(LaunchItem? folder = null)
     {
         var dialog = new OpenFolderDialog { Title = "Add to Launcher", Multiselect = true };
         if (this.ShowDialog(dialog))
         {
-            await this.AddItemsAsync(dialog.FolderNames.Select(ShortcutReader.FromPath).ToList());
+            await this.AddItemsAsync(dialog.FolderNames.Select(ShortcutReader.FromPath).ToList(), folder?.Items);
         }
     }
 
@@ -1012,14 +1032,14 @@ public partial class MainWindow : Window, IDisposable
         this.ShowSheet("Properties", panel);
     }
 
-    private void ShowAddWebsite()
+    private void ShowAddWebsite(LaunchItem? folder = null)
     {
         var item = new LaunchItem();
         var panel = new PropertiesPanel(item, this.ShowDialog);
         panel.Finished += async (_, isSaved) =>
         {
             // The panel stays open when the user does not want to add an address a second time.
-            if (isSaved && (await this.AddItemsAsync([item])).Count == 0)
+            if (isSaved && (await this.AddItemsAsync([item], folder?.Items)).Count == 0)
             {
                 return;
             }
@@ -1027,27 +1047,36 @@ public partial class MainWindow : Window, IDisposable
             this.CloseSheet();
             if (isSaved)
             {
-                PinnedGrid.PageIndex = PinnedGrid.PageCount - 1;
+                this.ShowLastPage();
             }
         };
         this.ShowSheet("Add web address", panel);
     }
 
-    private void ShowAppPicker()
+    private void ShowAppPicker(LaunchItem? folder = null)
     {
         var panel = new AppPickerPanel();
         panel.Chosen += async (_, items) =>
         {
             // After a cancel the panel stays open with the same apps selected.
-            if ((await this.AddItemsAsync(items)).Count == 0)
+            if ((await this.AddItemsAsync(items, folder?.Items)).Count == 0)
             {
                 return;
             }
 
             this.CloseSheet();
-            PinnedGrid.PageIndex = PinnedGrid.PageCount - 1;
+            this.ShowLastPage();
         };
         this.ShowSheet("Add apps", panel);
+    }
+
+    /// <summary>
+    /// Turns to the page with the items that were just added, in the open folder if there is one.
+    /// </summary>
+    private void ShowLastPage()
+    {
+        var grid = _viewModel.OpenFolder is null ? PinnedGrid : FolderGrid;
+        grid.PageIndex = grid.PageCount - 1;
     }
 
     private void ShowNotice(string message, string? actionText = null, Action? action = null)

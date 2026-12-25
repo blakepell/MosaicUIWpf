@@ -288,23 +288,42 @@
                         <Border.RenderTransform>
                             <ScaleTransform x:Name="FolderScale" />
                         </Border.RenderTransform>
-                        <StackPanel Margin="16,12,16,10">
-                            <TextBox
-                                x:Name="FolderTitle"
-                                Margin="0,0,0,8"
-                                AutomationProperties.Name="Folder name"
-                                Style="{StaticResource TitleField}"
-                                Text="{Binding OpenFolder.Name, UpdateSourceTrigger=PropertyChanged}" />
-                            <controls:TileGrid
-                                x:Name="FolderGrid"
-                                AutomationProperties.Name="Folder items"
-                                ButtonBase.Click="Tile_OnClick"
-                                Columns="4"
-                                PreviewKeyDown="Tile_OnPreviewKeyDown"
-                                PreviewMouseLeftButtonDown="Tile_OnPreviewMouseLeftButtonDown"
-                                PreviewMouseMove="Tile_OnPreviewMouseMove"
-                                PreviewMouseRightButtonUp="Item_OnPreviewMouseRightButtonUp"
-                                Rows="3" />
+                        <StackPanel>
+                            <StackPanel Margin="16,12,16,10">
+                                <TextBox
+                                    x:Name="FolderTitle"
+                                    Margin="0,0,0,8"
+                                    AutomationProperties.Name="Folder name"
+                                    Style="{StaticResource TitleField}"
+                                    Text="{Binding OpenFolder.Name, UpdateSourceTrigger=PropertyChanged}" />
+                                <controls:TileGrid
+                                    x:Name="FolderGrid"
+                                    AutomationProperties.Name="Folder items"
+                                    ButtonBase.Click="Tile_OnClick"
+                                    Columns="4"
+                                    PreviewKeyDown="Tile_OnPreviewKeyDown"
+                                    PreviewMouseLeftButtonDown="Tile_OnPreviewMouseLeftButtonDown"
+                                    PreviewMouseMove="Tile_OnPreviewMouseMove"
+                                    PreviewMouseRightButtonUp="Item_OnPreviewMouseRightButtonUp"
+                                    Rows="3" />
+                            </StackPanel>
+
+                            <!--  The corners fit inside the card's border.  -->
+                            <Border
+                                Height="48"
+                                Background="{StaticResource BarBackground}"
+                                CornerRadius="0,0,11,11">
+                                <Button
+                                    x:Name="FolderAddButton"
+                                    Margin="0,0,10,0"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.Name="Add to folder"
+                                    Click="FolderAddButton_OnClick"
+                                    Content="&#xE710;"
+                                    Style="{StaticResource IconButton}"
+                                    ToolTip="Add to this folder" />
+                            </Border>
                         </StackPanel>
                     </Border>
                 </Grid>
