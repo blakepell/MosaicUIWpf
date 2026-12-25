@@ -344,30 +344,34 @@
                     IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}"
                     PlacementTarget="{Binding ElementName=TemplateRoot}"
                     PopupAnimation="{DynamicResource {x:Static SystemParameters.MenuPopupAnimationKey}}">
-                    <controls:SystemDropShadowChrome x:Name="Shdw" Color="Transparent">
-                        <Border
-                            x:Name="SubMenuBorder"
-                            Padding="2"
-                            Background="{DynamicResource Menu.Popup.Background}"
-                            BorderBrush="{DynamicResource Menu.Popup.Border}"
-                            BorderThickness="1">
-                            <ScrollViewer x:Name="SubMenuScrollViewer" Style="{DynamicResource {ComponentResourceKey {x:Type FrameworkElement}, MenuScrollViewer}}">
-                                <Grid Background="{Binding Background, ElementName=SubMenuBorder}" RenderOptions.ClearTypeHint="Enabled">
-                                    <Border
-                                        x:Name="PopupGutter"
-                                        Width="28"
-                                        HorizontalAlignment="Left"
-                                        Background="{DynamicResource Menu.PopupGutter.Background}"
-                                        BorderBrush="{DynamicResource Menu.PopupGutter.Border}"
-                                        BorderThickness="0,0,1,0" />
-                                    <ItemsPresenter
-                                        x:Name="ItemsPresenter"
-                                        Grid.IsSharedSizeScope="True"
-                                        KeyboardNavigation.DirectionalNavigation="Cycle"
-                                        KeyboardNavigation.TabNavigation="Cycle"
-                                        SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
-                                </Grid>
-                            </ScrollViewer>
+                    <controls:SystemDropShadowChrome
+                        x:Name="Shdw"
+                        UseLayoutRounding="True"
+                        Color="Transparent">
+                        <!--  The background is on its own border so that it is also behind a translucent border brush, which would otherwise show the shadow.  -->
+                        <Border x:Name="SubMenuBorder" Background="{DynamicResource Menu.Popup.Background}">
+                            <Border
+                                Padding="2"
+                                BorderBrush="{DynamicResource Menu.Popup.Border}"
+                                BorderThickness="1">
+                                <ScrollViewer x:Name="SubMenuScrollViewer" Style="{DynamicResource {ComponentResourceKey {x:Type FrameworkElement}, MenuScrollViewer}}">
+                                    <Grid Background="{Binding Background, ElementName=SubMenuBorder}" RenderOptions.ClearTypeHint="Enabled">
+                                        <Border
+                                            x:Name="PopupGutter"
+                                            Width="28"
+                                            HorizontalAlignment="Left"
+                                            Background="{DynamicResource Menu.PopupGutter.Background}"
+                                            BorderBrush="{DynamicResource Menu.PopupGutter.Border}"
+                                            BorderThickness="0,0,1,0" />
+                                        <ItemsPresenter
+                                            x:Name="ItemsPresenter"
+                                            Grid.IsSharedSizeScope="True"
+                                            KeyboardNavigation.DirectionalNavigation="Cycle"
+                                            KeyboardNavigation.TabNavigation="Cycle"
+                                            SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                                    </Grid>
+                                </ScrollViewer>
+                            </Border>
                         </Border>
                     </controls:SystemDropShadowChrome>
                 </Popup>
@@ -610,30 +614,34 @@
                     Placement="Right"
                     PopupAnimation="{DynamicResource {x:Static SystemParameters.MenuPopupAnimationKey}}"
                     VerticalOffset="-4">
-                    <controls:SystemDropShadowChrome x:Name="Shdw" Color="Transparent">
-                        <Border
-                            x:Name="SubMenuBorder"
-                            Padding="2"
-                            Background="{DynamicResource Menu.Popup.Background}"
-                            BorderBrush="{DynamicResource Menu.Popup.Border}"
-                            BorderThickness="1">
-                            <ScrollViewer x:Name="SubMenuScrollViewer" Style="{DynamicResource {ComponentResourceKey {x:Type FrameworkElement}, MenuScrollViewer}}">
-                                <Grid Background="{Binding Background, ElementName=SubMenuBorder}" RenderOptions.ClearTypeHint="Enabled">
-                                    <Border
-                                        x:Name="PopupGutter"
-                                        Width="28"
-                                        HorizontalAlignment="Left"
-                                        Background="{DynamicResource Menu.PopupGutter.Background}"
-                                        BorderBrush="{DynamicResource Menu.PopupGutter.Border}"
-                                        BorderThickness="0,0,1,0" />
-                                    <ItemsPresenter
-                                        x:Name="ItemsPresenter"
-                                        Grid.IsSharedSizeScope="True"
-                                        KeyboardNavigation.DirectionalNavigation="Cycle"
-                                        KeyboardNavigation.TabNavigation="Cycle"
-                                        SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
-                                </Grid>
-                            </ScrollViewer>
+                    <controls:SystemDropShadowChrome
+                        x:Name="Shdw"
+                        UseLayoutRounding="True"
+                        Color="Transparent">
+                        <!--  The background is on its own border so that it is also behind a translucent border brush, which would otherwise show the shadow.  -->
+                        <Border x:Name="SubMenuBorder" Background="{DynamicResource Menu.Popup.Background}">
+                            <Border
+                                Padding="2"
+                                BorderBrush="{DynamicResource Menu.Popup.Border}"
+                                BorderThickness="1">
+                                <ScrollViewer x:Name="SubMenuScrollViewer" Style="{DynamicResource {ComponentResourceKey {x:Type FrameworkElement}, MenuScrollViewer}}">
+                                    <Grid Background="{Binding Background, ElementName=SubMenuBorder}" RenderOptions.ClearTypeHint="Enabled">
+                                        <Border
+                                            x:Name="PopupGutter"
+                                            Width="28"
+                                            HorizontalAlignment="Left"
+                                            Background="{DynamicResource Menu.PopupGutter.Background}"
+                                            BorderBrush="{DynamicResource Menu.PopupGutter.Border}"
+                                            BorderThickness="0,0,1,0" />
+                                        <ItemsPresenter
+                                            x:Name="ItemsPresenter"
+                                            Grid.IsSharedSizeScope="True"
+                                            KeyboardNavigation.DirectionalNavigation="Cycle"
+                                            KeyboardNavigation.TabNavigation="Cycle"
+                                            SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                                    </Grid>
+                                </ScrollViewer>
+                            </Border>
                         </Border>
                     </controls:SystemDropShadowChrome>
                 </Popup>
@@ -763,6 +771,8 @@
         <Setter Property="HasDropShadow" Value="{DynamicResource {x:Static SystemParameters.DropShadowKey}}" />
         <Setter Property="ScrollViewer.PanningMode" Value="Both" />
         <Setter Property="Stylus.IsFlicksEnabled" Value="False" />
+        <!--  A menu without a placement target, such as a tray icon's, inherits no rounding from a window.  -->
+        <Setter Property="UseLayoutRounding" Value="True" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ContextMenu}">
@@ -770,32 +780,31 @@
                         x:Name="Shdw"
                         SnapsToDevicePixels="True"
                         Color="Transparent">
-                        <Border
-                            x:Name="ContextMenuBorder"
-                            Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}">
-                            <ScrollViewer
-                                x:Name="ContextMenuScrollViewer"
-                                Margin="0"
-                                Style="{DynamicResource {ComponentResourceKey {x:Type FrameworkElement},
-                                                                              MenuScrollViewer}}">
-                                <Grid Background="{Binding Background, ElementName=ContextMenuBorder}" RenderOptions.ClearTypeHint="Enabled">
-                                    <Border
-                                        x:Name="PopupGutter"
-                                        Width="28"
-                                        Margin="2,2,0,2"
-                                        HorizontalAlignment="Left"
-                                        Background="{DynamicResource Menu.PopupGutter.Background}"
-                                        BorderBrush="{DynamicResource Menu.PopupGutter.Border}"
-                                        BorderThickness="0,0,1,0" />
-                                    <ItemsPresenter
-                                        x:Name="ItemsPresenter"
-                                        Margin="{TemplateBinding Padding}"
-                                        KeyboardNavigation.DirectionalNavigation="Cycle"
-                                        SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
-                                </Grid>
-                            </ScrollViewer>
+                        <!--  The background is on its own border so that it is also behind a translucent border brush, which would otherwise show the shadow.  -->
+                        <Border x:Name="ContextMenuBorder" Background="{TemplateBinding Background}">
+                            <Border BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                                <ScrollViewer
+                                    x:Name="ContextMenuScrollViewer"
+                                    Margin="0"
+                                    Style="{DynamicResource {ComponentResourceKey {x:Type FrameworkElement},
+                                                                                  MenuScrollViewer}}">
+                                    <Grid Background="{Binding Background, ElementName=ContextMenuBorder}" RenderOptions.ClearTypeHint="Enabled">
+                                        <Border
+                                            x:Name="PopupGutter"
+                                            Width="28"
+                                            Margin="2,2,0,2"
+                                            HorizontalAlignment="Left"
+                                            Background="{DynamicResource Menu.PopupGutter.Background}"
+                                            BorderBrush="{DynamicResource Menu.PopupGutter.Border}"
+                                            BorderThickness="0,0,1,0" />
+                                        <ItemsPresenter
+                                            x:Name="ItemsPresenter"
+                                            Margin="{TemplateBinding Padding}"
+                                            KeyboardNavigation.DirectionalNavigation="Cycle"
+                                            SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                                    </Grid>
+                                </ScrollViewer>
+                            </Border>
                         </Border>
                     </controls:SystemDropShadowChrome>
                     <ControlTemplate.Triggers>

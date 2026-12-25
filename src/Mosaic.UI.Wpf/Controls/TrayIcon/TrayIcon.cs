@@ -1066,6 +1066,10 @@ namespace Mosaic.UI.Wpf.Controls
             int width = (int)Math.Ceiling(menu.DesiredSize.Width * scale);
             int height = (int)Math.Ceiling(menu.DesiredSize.Height * scale);
 
+            // HasDropShadow only turns on when the popup opens, and the template then adds a margin for the shadow. The
+            // popup must measure again to include it, or the window is too small and cuts off the right and bottom edges.
+            menu.InvalidateMeasure();
+
             if (TryGetWorkArea(_menuAnchor, out var workArea))
             {
                 var position = ComputeMenuPosition(_menuAnchor, width, height, workArea);
