@@ -146,16 +146,16 @@ public static class LauncherLibrary
     }
 
     /// <summary>
-    /// Finds items by name, best match first. Items in folders are included, and folders themselves are not.
+    /// Finds items by name or alias, best match first. Items in folders are included, and folders themselves are not.
     /// </summary>
     public static IReadOnlyList<LaunchItem> Search(IEnumerable<LaunchItem> root, string? query) => Search(root, query, out _);
 
     /// <summary>
-    /// Finds items by name, best match first, and before them the scripts that the query passes arguments to.
+    /// Finds items by name or alias, best match first, and before them the scripts that the query passes arguments to.
     /// </summary>
     /// <param name="root">The launcher's items.</param>
     /// <param name="query">The text the user typed.</param>
-    /// <param name="scripts">The scripts whose whole name the query starts with, followed by a space.</param>
+    /// <param name="scripts">The scripts whose whole name or alias the query starts with, followed by a space.</param>
     public static IReadOnlyList<LaunchItem> Search(IEnumerable<LaunchItem> root, string? query, out IReadOnlyList<LaunchItem> scripts)
     {
         var text = query ?? "";
@@ -171,7 +171,7 @@ public static class LauncherLibrary
 
         // With scripts named "kb" and "kb add", "kb add test" most likely means the second one.
         var named = scripts = items.Where(x => GetArguments(x, text) is not null)
-            .OrderByDescending(x => x.Name.Trim().Length)
+            .OrderByDescending(x => GetTypedName(x, text)!.Length)
             .ThenByDescending(x => x.LaunchCount)
             .ToList();
 
@@ -183,25 +183,58 @@ public static class LauncherLibrary
             .ThenBy(x => x.Item.Name, StringComparer.CurrentCultureIgnoreCase)
             .Select(x => x.Item);
 
-        // An item with exactly the typed name comes first, even when a script's name is the start of it.
-        return named.Concat(matches).OrderByDescending(x => string.Equals(x.Name.Trim(), query, StringComparison.OrdinalIgnoreCase)).ToList();
+        // An item with exactly the typed name or alias comes first, even when a script's name is the start of it.
+        return named.Concat(matches).OrderByDescending(x => GetNames(x).Contains(query, StringComparer.OrdinalIgnoreCase)).ToList();
     }
 
     /// <summary>
-    /// Returns what follows a script's name in the text the user typed.
+    /// Returns what follows a script's name or alias in the text the user typed.
     /// </summary>
     /// <returns>
-    /// The arguments, which can be empty, or <see langword="null"/> when the text is not the name of the script and a space.
+    /// The arguments, which can be empty, or <see langword="null"/> when the text is not the name or alias of the script and
+    /// a space.
     /// </returns>
     public static string? GetArguments(LaunchItem item, string text)
     {
-        var name = item.Name.Trim();
+        return GetTypedName(item, text) is { } name ? text.TrimStart()[name.Length..].Trim() : null;
+    }
+
+    /// <summary>
+    /// Returns the text that Tab puts in the search box for a script: its name or alias and a space, followed by any
+    /// arguments that were already typed for it.
+    /// </summary>
+    /// <param name="script">The script.</param>
+    /// <param name="text">The text the user typed.</param>
+    public static string Complete(LaunchItem script, string text)
+    {
+        var query = text.Trim();
+        var names = GetNames(script).ToList();
+
+        // Keep the one the user is typing, and prefer the name when it could be either.
+        var name = GetTypedName(script, text)
+                   ?? names.Find(x => x.Equals(query, StringComparison.OrdinalIgnoreCase))
+                   ?? names.Find(x => x.StartsWith(query, StringComparison.CurrentCultureIgnoreCase))
+                   ?? script.Name.Trim();
+
+        return $"{name} {GetArguments(script, text)}";
+    }
+
+    /// <summary>
+    /// Returns the name and the alias of an item, without the ones that are empty.
+    /// </summary>
+    private static IEnumerable<string> GetNames(LaunchItem item) => new[] { item.Name.Trim(), item.Alias.Trim() }.Where(x => x.Length > 0);
+
+    /// <summary>
+    /// Returns the name or alias of a script that the text starts with, followed by a space. When both fit, the longer
+    /// one is what the user most likely means.
+    /// </summary>
+    private static string? GetTypedName(LaunchItem item, string text)
+    {
         text = text.TrimStart();
 
-        return item.Kind == LaunchItemKind.Script && name.Length > 0 && text.Length > name.Length && char.IsWhiteSpace(text[name.Length])
-               && text.StartsWith(name, StringComparison.OrdinalIgnoreCase)
-            ? text[name.Length..].Trim()
-            : null;
+        return item.Kind != LaunchItemKind.Script ? null : GetNames(item)
+            .Where(x => text.Length > x.Length && char.IsWhiteSpace(text[x.Length]) && text.StartsWith(x, StringComparison.OrdinalIgnoreCase))
+            .MaxBy(x => x.Length);
     }
 
     /// <summary>
@@ -209,14 +242,27 @@ public static class LauncherLibrary
     /// </summary>
     private static int GetRank(LaunchItem item, string query)
     {
+        var rank = GetNames(item).Select(x => GetRank(x, query)).Where(x => x >= 0).DefaultIfEmpty(-1).Min();
+
+        return rank < 0 && item.Kind == LaunchItemKind.File
+               && Path.GetFileName(item.Target).Contains(query, StringComparison.CurrentCultureIgnoreCase)
+            ? 4
+            : rank;
+    }
+
+    /// <summary>
+    /// Returns how well a name or an alias matches, where 0 is best and -1 is no match.
+    /// </summary>
+    private static int GetRank(string name, string query)
+    {
         const StringComparison ignoreCase = StringComparison.CurrentCultureIgnoreCase;
 
-        if (item.Name.StartsWith(query, ignoreCase))
+        if (name.StartsWith(query, ignoreCase))
         {
             return 0;
         }
 
-        var words = item.Name.Split([' ', '-', '_', '.'], StringSplitOptions.RemoveEmptyEntries);
+        var words = name.Split([' ', '-', '_', '.'], StringSplitOptions.RemoveEmptyEntries);
         var terms = query.Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
         if (terms.All(term => words.Any(word => word.StartsWith(term, ignoreCase))))
@@ -230,11 +276,6 @@ public static class LauncherLibrary
             return 2;
         }
 
-        if (terms.All(term => item.Name.Contains(term, ignoreCase)))
-        {
-            return 3;
-        }
-
-        return item.Kind == LaunchItemKind.File && Path.GetFileName(item.Target).Contains(query, ignoreCase) ? 4 : -1;
+        return terms.All(term => name.Contains(term, ignoreCase)) ? 3 : -1;
     }
 }

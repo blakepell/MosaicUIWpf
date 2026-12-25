@@ -106,9 +106,23 @@ public class LauncherLibraryTests
     }
 
     [Fact]
+    public void SearchFindsAliases()
+    {
+        LaunchItem code = Item("Visual Studio Code"), editor = Item("Editor Plus", 9), paint = Item("Paint");
+        code.Alias = " ed ";
+        LaunchItem[] root = [editor, Folder("Work", code), paint];
+
+        Assert.Equal([code, editor], LauncherLibrary.Search(root, "ED"));
+        Assert.Equal([editor, code], LauncherLibrary.Search(root, "e"));
+        Assert.Equal([code], LauncherLibrary.Search(root, "vis"));
+        Assert.Null(LauncherLibrary.GetArguments(code, "ed file.txt"));
+    }
+
+    [Fact]
     public void SettingsSurviveJson()
     {
         var item = Item("A", 0, @"C:\a.exe");
+        item.Alias = "first";
         item.RecordLaunch(new DateTimeOffset(2026, 12, 24, 9, 0, 0, TimeSpan.Zero));
         var settings = new AppSettings { Animation = LauncherAnimation.Fade, Columns = 99, Items = [Folder("F", item)] };
 
@@ -118,7 +132,11 @@ public class LauncherLibraryTests
         Assert.Equal(AppSettings.MaxColumns, copy.Columns);
         var read = Assert.Single(Assert.Single(copy.Items).Items);
         Assert.Equal((1, item.LastLaunched, item.Target), (read.LaunchCount, read.LastLaunched, read.Target));
+        Assert.Equal("first", read.Alias);
         Assert.Single(copy.Items[0].PreviewItems);
+
+        // Items saved by earlier versions have no alias.
+        Assert.Equal("", JsonSerializer.Deserialize<LaunchItem>("{\"Name\":\"A\"}")!.Alias);
     }
 
     [Fact]
@@ -127,10 +145,11 @@ public class LauncherLibraryTests
         var item = Item("A", 4);
         var draft = item.CreateDraft();
         draft.Name = "B";
+        draft.Alias = "bee";
         draft.Arguments = "-x";
         Assert.Equal("A", item.Name);
 
         item.ApplyDraft(draft);
-        Assert.Equal(("B", "-x", 4), (item.Name, item.Arguments, item.LaunchCount));
+        Assert.Equal(("B", "bee", "-x", 4), (item.Name, item.Alias, item.Arguments, item.LaunchCount));
     }
 }

@@ -95,6 +95,11 @@ public sealed class LaunchItem : ObservableObject
     } = "";
 
     /// <summary>
+    /// Gets or sets an optional second name that searches also find the item by. Folders do not use it.
+    /// </summary>
+    public string Alias { get; set => this.SetProperty(ref field, value ?? ""); } = "";
+
+    /// <summary>
     /// Gets or sets the path or address to open, or the application user model ID of an app.
     /// </summary>
     public string Target
@@ -318,6 +323,7 @@ public sealed class LaunchItem : ObservableObject
         var targetChanged = this.Target != draft.Target || this.IconLocation != draft.IconLocation;
         this.Kind = draft.Kind;
         this.Name = draft.Name;
+        this.Alias = draft.Alias;
         this.Target = draft.Target;
         this.Arguments = draft.Arguments;
         this.WorkingDirectory = draft.WorkingDirectory;

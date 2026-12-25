@@ -171,6 +171,39 @@ public class ScriptTests
         Assert.Null(LauncherLibrary.GetArguments(viewer, "KB Viewer x"));
     }
 
+    [Fact]
+    public void AliasOfAScriptTakesArguments()
+    {
+        var search = CreateScript("", "Knowledge Base");
+        search.Alias = "kb";
+        var add = CreateScript("", "kb add");
+        LaunchItem[] items = [search, add];
+
+        Assert.Equal([search], LauncherLibrary.Search(items, "KB test"));
+        Assert.Equal([add, search], LauncherLibrary.Search(items, "kb add test"));
+        Assert.Equal("test", LauncherLibrary.GetArguments(search, "KB test"));
+        Assert.Equal("test", LauncherLibrary.GetArguments(search, "knowledge base test"));
+        Assert.Null(LauncherLibrary.GetArguments(search, "kb"));
+
+        // When the alias starts with the name, the longer one is meant.
+        add.Alias = "kb add new";
+        Assert.Equal("test", LauncherLibrary.GetArguments(add, "kb add new test"));
+    }
+
+    [Theory]
+    [InlineData("know", "Knowledge Base ")]
+    [InlineData("base", "Knowledge Base ")]
+    [InlineData("k", "Knowledge Base ")]
+    [InlineData("KB", "kb ")]
+    [InlineData("kb one two", "kb one two")]
+    [InlineData("knowledge base one", "Knowledge Base one")]
+    public void CompletingAScriptKeepsTheNameOrAliasThatWasTyped(string text, string expected)
+    {
+        var script = CreateScript("", "Knowledge Base");
+        script.Alias = "kb";
+        Assert.Equal(expected, LauncherLibrary.Complete(script, text));
+    }
+
     private static LaunchItem CreateScript(string script, string name = "Test")
     {
         return new LaunchItem { Kind = LaunchItemKind.Script, Name = name, Script = script };

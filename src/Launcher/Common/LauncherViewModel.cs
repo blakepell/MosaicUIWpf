@@ -65,8 +65,8 @@ public sealed class LauncherViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Gets the selected script when <see cref="SearchText"/> is its name and a space, so that the user is typing its
-    /// arguments.
+    /// Gets the selected script when <see cref="SearchText"/> is its name or alias and a space, so that the user is
+    /// typing its arguments.
     /// </summary>
     public LaunchItem? ArgumentScript { get; private set => this.SetProperty(ref field, value); }
 
@@ -97,19 +97,19 @@ public sealed class LauncherViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Replaces the search text with a script's name and a space, which are followed by any arguments that were already
+    /// Replaces the search text with a script's name or alias and a space, which are followed by any arguments that were already
     /// typed for it.
     /// </summary>
     public void CompleteScript(LaunchItem script)
     {
         _completedScript = script;
         _isCompleting = true;
-        this.SearchText = $"{script.Name.Trim()} {this.GetArguments(script)}";
+        this.SearchText = LauncherLibrary.Complete(script, this.SearchText);
         _isCompleting = false;
     }
 
     /// <summary>
-    /// Returns what was typed after a script's name, or an empty string when the search text is not that name.
+    /// Returns what was typed after a script's name or alias, or an empty string when the search text is neither.
     /// </summary>
     public string GetArguments(LaunchItem script) => LauncherLibrary.GetArguments(script, this.SearchText) ?? "";
 

@@ -75,6 +75,15 @@
                         AutomationProperties.Name="Name"
                         Style="{StaticResource Field}"
                         Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+
+                    <StackPanel x:Name="AliasFields">
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="Alias (optional)" />
+                        <TextBox
+                            AutomationProperties.Name="Alias"
+                            Style="{StaticResource Field}"
+                            Text="{Binding Alias, UpdateSourceTrigger=PropertyChanged}"
+                            ToolTip="Another name to find this by when you search" />
+                    </StackPanel>
                 </StackPanel>
 
                 <StackPanel x:Name="TargetFields">

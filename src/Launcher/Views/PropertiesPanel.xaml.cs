@@ -45,6 +45,7 @@ public partial class PropertiesPanel : UserControl
         this.InitializeComponent();
         this.DataContext = _draft;
         Usage.Text = GetUsage(item);
+        AliasFields.Visibility = item.IsFolder ? Visibility.Collapsed : Visibility.Visible;
         TargetFields.Visibility = _hasTarget ? Visibility.Visible : Visibility.Collapsed;
         ProgramFields.Visibility = item.Kind == LaunchItemKind.File ? Visibility.Visible : Visibility.Collapsed;
 
