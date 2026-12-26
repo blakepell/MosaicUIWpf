@@ -295,8 +295,8 @@ public partial class MainWindow : Window, IDisposable
         switch (key)
         {
             case Key.Delete:
-                this.RemoveItem(item);
-                grid.FocusItem(Math.Min(index, items.Count - 1));
+                // The focus goes back to the item when the user keeps it.
+                grid.FocusItem(this.RemoveItem(item) ? Math.Min(index, items.Count - 1) : items.IndexOf(item));
                 break;
             case Key.F2:
                 this.ShowProperties(item);
@@ -479,11 +479,15 @@ public partial class MainWindow : Window, IDisposable
 
     private bool HasItem(LaunchItem item) => this.GetParent(item).Contains(item);
 
-    private void RemoveItem(LaunchItem item)
+    /// <summary>
+    /// Removes an item after asking the user to confirm it.
+    /// </summary>
+    /// <returns>Whether the item was removed.</returns>
+    private bool RemoveItem(LaunchItem item)
     {
-        if (LauncherLibrary.Remove(_viewModel.Items, item) is not { } removed)
+        if (!this.ConfirmRemoval(item) || LauncherLibrary.Remove(_viewModel.Items, item) is not { } removed)
         {
-            return;
+            return false;
         }
 
         this.ItemsChanged();
@@ -496,6 +500,24 @@ public partial class MainWindow : Window, IDisposable
                 this.ItemsChanged();
             }
         });
+        return true;
+    }
+
+    private bool ConfirmRemoval(LaunchItem item)
+    {
+        var contents = !item.IsFolder ? "" : item.Items.Count == 1 ? " and the item in it" : $" and the {item.Items.Count} items in it";
+        _dialogCount++;
+
+        try
+        {
+            return MessageBox.Show(this, $"Remove {item.Name}{contents} from the launcher?", item.IsFolder ? "Remove Folder" : "Remove Item",
+                MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes;
+        }
+        finally
+        {
+            _dialogCount--;
+            this.Activate();
+        }
     }
 
     /// <summary>
@@ -1019,7 +1041,7 @@ public partial class MainWindow : Window, IDisposable
 
     private void ShowProperties(LaunchItem item)
     {
-        var panel = new PropertiesPanel(item, this.ShowDialog);
+        var panel = new PropertiesPanel(item, this.Settings, this.ShowDialog);
         panel.Finished += (_, isSaved) =>
         {
             if (isSaved)
@@ -1035,7 +1057,7 @@ public partial class MainWindow : Window, IDisposable
     private void ShowAddWebsite(LaunchItem? folder = null)
     {
         var item = new LaunchItem();
-        var panel = new PropertiesPanel(item, this.ShowDialog);
+        var panel = new PropertiesPanel(item, this.Settings, this.ShowDialog);
         panel.Finished += async (_, isSaved) =>
         {
             // The panel stays open when the user does not want to add an address a second time.

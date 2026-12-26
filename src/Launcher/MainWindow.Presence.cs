@@ -87,6 +87,9 @@ public partial class MainWindow
         _taskbarTimer.Stop();
         _isOpen = false;
 
+        // The border around the focused tile is drawn above the panel, so it would stay in place while the panel moves.
+        Keyboard.ClearFocus();
+
         // Animating a bitmap is smoother than drawing the shadow and every tile again for each frame.
         Stage.CacheMode = new BitmapCache(_workArea.Scale);
 

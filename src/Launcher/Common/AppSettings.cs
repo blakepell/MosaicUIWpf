@@ -139,6 +139,11 @@ public sealed class AppSettings : ObservableObject, IAppSettings
     public double BackdropShade { get; set => this.SetProperty(ref field, Math.Clamp(value, 0, 0.8)); } = 0.15;
 
     /// <summary>
+    /// Gets or sets the folder that the last custom icon was chosen from, which is where choosing the next one starts.
+    /// </summary>
+    public string? LastIconFolder { get; set => this.SetProperty(ref field, value); }
+
+    /// <summary>
     /// Gets or sets a value that indicates whether pressing <see cref="HotKey"/> opens the launcher.
     /// </summary>
     /// <remarks>The saved name is from before the keys could be changed, so earlier choices are kept.</remarks>

@@ -20,6 +20,7 @@ public partial class PropertiesPanel : UserControl
 {
     private readonly LaunchItem _item;
     private readonly LaunchItem _draft;
+    private readonly AppSettings _settings;
     private readonly Func<CommonDialog, bool> _showDialog;
     private readonly bool _hasTarget;
     private readonly bool _isWebsite;
@@ -28,10 +29,12 @@ public partial class PropertiesPanel : UserControl
     private bool _isIconNew;
 
     /// <param name="item">The item to edit. One without a target is a website that is being added.</param>
+    /// <param name="settings">The settings that remember the folder icons are chosen from.</param>
     /// <param name="showDialog">Shows a Windows dialog over the launcher and returns whether the user confirmed it.</param>
-    public PropertiesPanel(LaunchItem item, Func<CommonDialog, bool> showDialog)
+    public PropertiesPanel(LaunchItem item, AppSettings settings, Func<CommonDialog, bool> showDialog)
     {
         _item = item;
+        _settings = settings;
         _showDialog = showDialog;
         _draft = item.CreateDraft();
         _hasTarget = item.Kind is LaunchItemKind.File or LaunchItemKind.App;
@@ -193,9 +196,16 @@ public partial class PropertiesPanel : UserControl
             Filter = "Images and icons|*.png;*.ico;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff;*.webp;*.exe;*.dll|All files|*.*"
         };
 
+        // The folder can be gone, such as one on a drive that is no longer connected.
+        if (Directory.Exists(_settings.LastIconFolder))
+        {
+            dialog.InitialDirectory = _settings.LastIconFolder;
+        }
+
         if (_showDialog(dialog))
         {
             _draft.CustomIcon = dialog.FileName;
+            _settings.LastIconFolder = Path.GetDirectoryName(dialog.FileName);
         }
     }
 
