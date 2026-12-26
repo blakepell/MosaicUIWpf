@@ -112,11 +112,15 @@ public partial class MainWindow
         }
     }
 
+    /// <summary>
+    /// Gets a value that indicates whether a dialog is open. One that belongs to the launcher would disappear with it while
+    /// still waiting for an answer, and one that a script shows also keeps the launcher from accepting input.
+    /// </summary>
+    private bool IsShowingDialog => _dialogCount > 0 || ComponentDispatcher.IsThreadModal;
+
     private void ToggleLauncher()
     {
-        // A dialog belongs to the launcher and would disappear with it while still waiting for an answer. One that a
-        // script shows also keeps the launcher from accepting input.
-        if (_dialogCount > 0 || ComponentDispatcher.IsThreadModal)
+        if (this.IsShowingDialog)
         {
             return;
         }

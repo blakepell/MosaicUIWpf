@@ -122,21 +122,56 @@ internal sealed class HotKeyChord(HotKey hotKey)
 }
 
 /// <summary>
-/// Watches the keyboard for a hot key. <c>RegisterHotKey</c> is not enough, because it does not accept hot keys that
+/// Recognizes any of several hot keys.
+/// </summary>
+internal sealed class HotKeySet(IEnumerable<HotKey> hotKeys)
+{
+    private readonly List<(HotKey HotKey, HotKeyChord Chord)> _chords = hotKeys.Distinct().Select(x => (x, new HotKeyChord(x))).ToList();
+
+    /// <summary>
+    /// Processes one key event.
+    /// </summary>
+    /// <param name="key">The virtual key code.</param>
+    /// <param name="isDown">Whether the key went down.</param>
+    /// <param name="held">The modifier keys that were down before this event.</param>
+    /// <param name="pressed">The hot key that the user pressed, if any.</param>
+    public ChordResponse Process(int key, bool isDown, ModifierKeys held, out HotKey? pressed)
+    {
+        var result = ChordResponse.None;
+        pressed = null;
+
+        // Every hot key has to see every event, even one that belongs to another hot key.
+        foreach (var (hotKey, chord) in _chords)
+        {
+            var response = chord.Process(key, isDown, held);
+            result |= response;
+
+            if (response.HasFlag(ChordResponse.Pressed))
+            {
+                pressed = hotKey;
+            }
+        }
+
+        return result;
+    }
+}
+
+/// <summary>
+/// Watches the keyboard for hot keys. <c>RegisterHotKey</c> is not enough, because it does not accept hot keys that
 /// have only modifier keys, such as Ctrl and Windows.
 /// </summary>
 internal sealed class HotKeyListener : IDisposable
 {
-    private readonly HotKeyChord _chord;
-    private readonly Action _pressed;
+    private readonly HotKeySet _hotKeys;
+    private readonly Action<HotKey> _pressed;
     private readonly Dispatcher _target = Dispatcher.CurrentDispatcher;
     private readonly KeyboardHook _hook;
 
-    /// <param name="hotKey">The keys to wait for.</param>
-    /// <param name="pressed">Called on the current thread's dispatcher when the keys are pressed.</param>
-    public HotKeyListener(HotKey hotKey, Action pressed)
+    /// <param name="hotKeys">The hot keys to wait for.</param>
+    /// <param name="pressed">Called on the current thread's dispatcher with the hot key that was pressed.</param>
+    public HotKeyListener(IEnumerable<HotKey> hotKeys, Action<HotKey> pressed)
     {
-        _chord = new HotKeyChord(hotKey);
+        _hotKeys = new HotKeySet(hotKeys);
         _pressed = pressed;
         _hook = new KeyboardHook(this.OnKey);
     }
@@ -150,16 +185,16 @@ internal sealed class HotKeyListener : IDisposable
 
     private bool OnKey(int key, bool isDown)
     {
-        var response = _chord.Process(key, isDown, GetHeldModifiers());
+        var response = _hotKeys.Process(key, isDown, GetHeldModifiers(), out var pressed);
 
         if (response.HasFlag(ChordResponse.BlockMenus))
         {
             KeyboardHook.PressUnassignedKey();
         }
 
-        if (response.HasFlag(ChordResponse.Pressed))
+        if (pressed is not null)
         {
-            _target.BeginInvoke(DispatcherPriority.Input, _pressed);
+            _target.BeginInvoke(DispatcherPriority.Input, () => _pressed(pressed));
         }
 
         return response.HasFlag(ChordResponse.Swallow);

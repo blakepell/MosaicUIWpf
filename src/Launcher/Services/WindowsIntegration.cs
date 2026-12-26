@@ -90,12 +90,17 @@ internal static class WindowsIntegration
     }
 
     /// <summary>
+    /// Makes the launcher the program that received the last input, which is the only one that Windows allows to choose
+    /// what comes to the front. An empty mouse event counts.
+    /// </summary>
+    public static void ClaimLastInput() => SendInput(1, [new Input()], Marshal.SizeOf<Input>());
+
+    /// <summary>
     /// Gives a window the keyboard focus even though the user is working in another program.
     /// </summary>
     public static void BringToFront(IntPtr window)
     {
-        // Windows allows this only for the program that received the last input, and an empty mouse event counts.
-        SendInput(1, [new Input()], Marshal.SizeOf<Input>());
+        ClaimLastInput();
         SetForegroundWindow(window);
 
         var foreground = GetForegroundWindow();

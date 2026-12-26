@@ -105,6 +105,13 @@ public sealed class LaunchItem : ObservableObject
     public string Alias { get; set => this.SetProperty(ref field, value ?? ""); } = "";
 
     /// <summary>
+    /// Gets or sets the keys that open the item while the user works in any program, or <see langword="null"/> when it
+    /// has none. Folders do not use it.
+    /// </summary>
+    [JsonConverter(typeof(OptionalHotKeyJsonConverter))]
+    public HotKey? MacroKey { get; set => this.SetProperty(ref field, value); }
+
+    /// <summary>
     /// Gets or sets the path or address to open, or the application user model ID of an app.
     /// </summary>
     public string Target
@@ -351,6 +358,7 @@ public sealed class LaunchItem : ObservableObject
         this.Kind = draft.Kind;
         this.Name = draft.Name;
         this.Alias = draft.Alias;
+        this.MacroKey = draft.MacroKey;
         this.Target = draft.Target;
         this.Arguments = draft.Arguments;
         this.WorkingDirectory = draft.WorkingDirectory;

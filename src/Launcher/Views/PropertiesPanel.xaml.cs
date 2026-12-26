@@ -9,6 +9,7 @@
  */
 
 using System.Windows.Data;
+using Launcher.Controls;
 using Microsoft.Win32;
 
 namespace Launcher.Views;
@@ -49,6 +50,10 @@ public partial class PropertiesPanel : UserControl
         this.DataContext = _draft;
         Usage.Text = GetUsage(item);
         AliasFields.Visibility = item.IsFolder ? Visibility.Collapsed : Visibility.Visible;
+        MacroKeyFields.Visibility = AliasFields.Visibility;
+        MacroKeyBox.FindConflict = this.FindMacroKeyConflict;
+        MacroKeyBox.HotKeyChanged += (_, _) => this.UpdateClearButton();
+        this.UpdateClearButton();
         TargetFields.Visibility = _hasTarget ? Visibility.Visible : Visibility.Collapsed;
         ProgramFields.Visibility = item.Kind == LaunchItemKind.File ? Visibility.Visible : Visibility.Collapsed;
 
@@ -82,6 +87,29 @@ public partial class PropertiesPanel : UserControl
         return item.LaunchCount == 0
             ? $"Not launched yet, added {item.DateAdded.LocalDateTime:d}"
             : $"Launched {item.LaunchCount:N0} {(item.LaunchCount == 1 ? "time" : "times")}, last on {item.LastLaunched?.LocalDateTime:g}";
+    }
+
+    /// <summary>
+    /// Returns what a key already does in the launcher, or <see langword="null"/> when it is free.
+    /// </summary>
+    private string? FindMacroKeyConflict(HotKey key)
+    {
+        if (key == _settings.HotKey)
+        {
+            return $"{key} is the hot key of the launcher itself";
+        }
+
+        return LauncherLibrary.FindByMacroKey(_settings.Items, key, _item) is { } other
+            ? $"{key} already opens {other.Name}"
+            : null;
+    }
+
+    private void UpdateClearButton() => ClearMacroKey.Visibility = MacroKeyBox.HotKey is null ? Visibility.Collapsed : Visibility.Visible;
+
+    private void ClearMacroKey_OnClick(object sender, RoutedEventArgs e)
+    {
+        MacroKeyBox.SetCurrentValue(HotKeyBox.HotKeyProperty, null);
+        MacroKeyBox.Focus();
     }
 
     private void ShowWebsiteFields(bool isNew)

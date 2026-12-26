@@ -2,6 +2,7 @@
     x:Class="Launcher.Views.SettingsPanel"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:Launcher.Controls"
     xmlns:common="clr-namespace:Launcher.Common"
     xmlns:mosaic="http://schemas.apexgate.net/wpf/mosaic-ui"
     Focusable="False">
@@ -67,8 +68,8 @@
                 <mosaic:ToggleSwitch AutomationProperties.Name="Open with a hot key" IsOn="{Binding OpenWithHotKey}" />
             </mosaic:SettingsItem>
             <mosaic:SettingsItem
-                x:Name="HotKeyItem"
                 Title="Hot key"
+                Description="{Binding Hint, ElementName=HotKeyBox}"
                 IconSource="/Assets/button-48.png"
                 IsEnabled="{Binding OpenWithHotKey}">
                 <StackPanel Orientation="Horizontal">
@@ -79,11 +80,12 @@
                         Click="ResetHotKey_OnClick"
                         Content="Reset"
                         Style="{StaticResource LauncherButton}" />
-                    <Button
-                        x:Name="HotKeyButton"
+                    <controls:HotKeyBox
+                        x:Name="HotKeyBox"
                         MinWidth="150"
-                        Click="HotKey_OnClick"
-                        LostKeyboardFocus="HotKeyButton_OnLostKeyboardFocus"
+                        AutomationProperties.Name="Hot key"
+                        HotKey="{Binding HotKey}"
+                        IdleHint="Click to change it. Use up to three keys."
                         Style="{StaticResource LauncherButton}" />
                 </StackPanel>
             </mosaic:SettingsItem>

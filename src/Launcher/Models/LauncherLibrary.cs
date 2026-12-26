@@ -39,6 +39,27 @@ public static class LauncherLibrary
     }
 
     /// <summary>
+    /// Finds the first item that a macro key opens. Items in folders are included.
+    /// </summary>
+    /// <param name="root">The launcher's items.</param>
+    /// <param name="key">The macro key.</param>
+    /// <param name="except">An item to leave out, such as the one that is being edited.</param>
+    /// <returns>The item, or <see langword="null"/> when no item has the key.</returns>
+    public static LaunchItem? FindByMacroKey(IEnumerable<LaunchItem> root, HotKey key, LaunchItem? except = null) =>
+        GetLaunchable(root).FirstOrDefault(x => x != except && x.MacroKey == key);
+
+    /// <summary>
+    /// Returns the macro keys of all items, each one once.
+    /// </summary>
+    public static IEnumerable<HotKey> GetMacroKeys(IEnumerable<LaunchItem> root) => GetLaunchable(root).Select(x => x.MacroKey).OfType<HotKey>().Distinct();
+
+    /// <summary>
+    /// Returns every item that is not a folder, including those in folders.
+    /// </summary>
+    private static IEnumerable<LaunchItem> GetLaunchable(IEnumerable<LaunchItem> root) =>
+        root.SelectMany(x => x.IsFolder ? x.Items : (IEnumerable<LaunchItem>)[x]);
+
+    /// <summary>
     /// Drops an item on another one. A folder receives the item; anything else becomes a new folder with both.
     /// </summary>
     /// <returns>The folder that now holds the item, or <see langword="null"/> when the two cannot be combined.</returns>
@@ -173,7 +194,7 @@ public static class LauncherLibrary
             return [];
         }
 
-        var items = root.SelectMany(x => x.IsFolder ? x.Items : (IEnumerable<LaunchItem>)[x]).ToList();
+        var items = GetLaunchable(root).ToList();
 
         // With scripts named "kb" and "kb add", "kb add test" most likely means the second one.
         var named = scripts = items.Where(x => GetArguments(x, text) is not null)

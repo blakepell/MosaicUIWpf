@@ -102,6 +102,9 @@ public class HotKeyTests
     [InlineData(CtrlAlt, Key.Enter, true)]
     [InlineData(Ctrl | Win, Key.None, true)]
     [InlineData(None, Key.F8, true)]
+    [InlineData(None, Key.F13, true)]
+    [InlineData(None, Key.LaunchApplication2, true)]
+    [InlineData(None, Key.OemSemicolon, false)]
     [InlineData(None, Key.None, false)]
     [InlineData(Win, Key.None, false)]
     [InlineData(None, Key.A, false)]
@@ -118,6 +121,7 @@ public class HotKeyTests
     [InlineData(Ctrl | Win, Key.None, "Ctrl + Windows")]
     [InlineData(Win | ModifierKeys.Shift, Key.D4, "Windows + Shift + 4")]
     [InlineData(Ctrl, Key.PageDown, "Ctrl + Page Down")]
+    [InlineData(None, Key.BrowserHome, "Browser Home")]
     public void HotKeySurvivesJsonAndHasAReadableName(ModifierKeys modifiers, Key key, string name)
     {
         var settings = new AppSettings { HotKey = new HotKey(modifiers, key), ShowInTaskbar = true };
@@ -145,6 +149,66 @@ public class HotKeyTests
     [Fact]
     public void EarlierChoiceToTurnTheHotKeyOffIsKept() =>
         Assert.False(JsonSerializer.Deserialize<AppSettings>("""{"OpenWithControlWindows":false}""")!.OpenWithHotKey);
+
+    [Fact]
+    public void SeveralHotKeysAreToldApart()
+    {
+        const int f13 = 0x7C;
+        HotKey macro = new(None, Key.F13), combined = new(Ctrl | Win, Key.D);
+        var set = new HotKeySet([HotKey.Default, macro, combined]);
+
+        Assert.Equal(Fired, set.Process(f13, true, None, out var pressed));
+        Assert.Equal(macro, pressed);
+        Assert.Equal(ChordResponse.Swallow, set.Process(f13, false, None, out pressed));
+        Assert.Null(pressed);
+
+        // The keys of the default hot key are also the start of another one, which must not trigger both.
+        set.Process(Control, true, None, out _);
+        set.Process(Windows, true, Ctrl, out _);
+        set.Process(D, true, Ctrl | Win, out pressed);
+        Assert.Equal(combined, pressed);
+        set.Process(D, false, Ctrl | Win, out _);
+        set.Process(Windows, false, Ctrl | Win, out pressed);
+        Assert.Null(pressed);
+
+        set.Process(Windows, true, Ctrl, out _);
+        set.Process(Windows, false, Ctrl | Win, out pressed);
+        Assert.Equal(HotKey.Default, pressed);
+    }
+
+    [Fact]
+    public void MacroKeyIsSavedAndCopiedToAndFromADraft()
+    {
+        var item = new LaunchItem { MacroKey = new HotKey(Ctrl, Key.F13) };
+        Assert.Equal(item.MacroKey, JsonSerializer.Deserialize<LaunchItem>(JsonSerializer.Serialize(item))!.MacroKey);
+        Assert.Null(JsonSerializer.Deserialize<LaunchItem>(JsonSerializer.Serialize(new LaunchItem()))!.MacroKey);
+
+        var draft = item.CreateDraft();
+        Assert.Equal(item.MacroKey, draft.MacroKey);
+        draft.MacroKey = null;
+        item.ApplyDraft(draft);
+        Assert.Null(item.MacroKey);
+    }
+
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("""{"MacroKey":null}""")]
+    [InlineData("""{"MacroKey":"A"}""")]
+    [InlineData("""{"MacroKey":{"Key":[1]}}""")]
+    public void UnusableSavedMacroKeyIsNone(string json) => Assert.Null(JsonSerializer.Deserialize<LaunchItem>(json)!.MacroKey);
+
+    [Fact]
+    public void MacroKeysAreFoundInFolders()
+    {
+        HotKey f13 = new(None, Key.F13), f14 = new(None, Key.F14);
+        var inner = new LaunchItem { MacroKey = f14 };
+        LaunchItem[] root = [new() { MacroKey = f13 }, new() { Kind = LaunchItemKind.Folder, Items = [inner, new()] }];
+
+        Assert.Same(inner, LauncherLibrary.FindByMacroKey(root, f14));
+        Assert.Null(LauncherLibrary.FindByMacroKey(root, f14, inner));
+        Assert.Null(LauncherLibrary.FindByMacroKey(root, HotKey.Default));
+        Assert.Equal([f13, f14], LauncherLibrary.GetMacroKeys(root));
+    }
 
     [Fact]
     public void CaptureFinishesWhenEveryKeyIsReleased()

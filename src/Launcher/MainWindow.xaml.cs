@@ -37,7 +37,8 @@ public partial class MainWindow : Window, IDisposable
     private readonly DispatcherTimer _taskbarTimer = new() { Interval = TimeSpan.FromMilliseconds(50) };
     private readonly TrayIcon _tray;
 
-    private HotKeyListener? _openKey;
+    private HotKeyListener? _hotKeyListener;
+    private HashSet<HotKey> _hotKeys = [];
     private (string, DateTime) _wallpaper;
     private Action? _noticeAction;
     private int _dialogCount;
@@ -70,11 +71,11 @@ public partial class MainWindow : Window, IDisposable
         this.ApplyTileSize();
         this.ApplyCards();
         this.ApplyBackdrop();
-        this.ApplyOpenKey();
+        this.ApplyHotKeys();
     }
 
     /// <summary>
-    /// Removes the launcher from the tray and stops listening for the keys that open it.
+    /// Removes the launcher from the tray and stops listening for hot keys.
     /// </summary>
     public void Dispose()
     {
@@ -85,7 +86,7 @@ public partial class MainWindow : Window, IDisposable
 
         _isDisposed = true;
         SystemEvents.UserPreferenceChanged -= this.SystemEvents_OnUserPreferenceChanged;
-        _openKey?.Dispose();
+        _hotKeyListener?.Dispose();
         _tray.Dispose();
     }
 
@@ -143,7 +144,7 @@ public partial class MainWindow : Window, IDisposable
                 Shade.Opacity = this.Settings.BackdropShade;
                 break;
             case nameof(AppSettings.OpenWithHotKey) or nameof(AppSettings.HotKey):
-                this.ApplyOpenKey();
+                this.ApplyHotKeys();
                 break;
             case nameof(AppSettings.ShowInTaskbar):
                 this.ApplyTaskbarButton();
@@ -170,14 +171,44 @@ public partial class MainWindow : Window, IDisposable
         Application.Current.Resources["TileCardOpacity"] = this.Settings.ShowCards ? 1d : 0d;
     }
 
-    private void ApplyOpenKey()
+    /// <summary>
+    /// Listens for the key that opens the launcher and for the macro keys of its items.
+    /// </summary>
+    private void ApplyHotKeys()
     {
-        _openKey?.Dispose();
-        _openKey = this.Settings.OpenWithHotKey ? new HotKeyListener(this.Settings.HotKey, this.ToggleLauncher) : null;
-
-        if (_openKey is { IsActive: false })
+        var hotKeys = LauncherLibrary.GetMacroKeys(_viewModel.Items).ToHashSet();
+        if (this.Settings.OpenWithHotKey)
         {
-            this.ShowNotice($"Windows did not allow {this.Settings.HotKey} to open the launcher. Use the tray icon instead.");
+            hotKeys.Add(this.Settings.HotKey);
+        }
+
+        // This also runs after changes to the items that have nothing to do with their keys.
+        if (hotKeys.SetEquals(_hotKeys))
+        {
+            return;
+        }
+
+        _hotKeys = hotKeys;
+        _hotKeyListener?.Dispose();
+        _hotKeyListener = hotKeys.Count > 0 ? new HotKeyListener(hotKeys, this.HotKeyPressed) : null;
+
+        if (_hotKeyListener is { IsActive: false })
+        {
+            this.ShowNotice("Windows did not allow the launcher to use hot keys. Use the tray icon instead.");
+        }
+    }
+
+    private void HotKeyPressed(HotKey hotKey)
+    {
+        if (this.Settings.OpenWithHotKey && hotKey == this.Settings.HotKey)
+        {
+            this.ToggleLauncher();
+        }
+        else if (!this.IsShowingDialog && LauncherLibrary.FindByMacroKey(_viewModel.Items, hotKey) is { } item)
+        {
+            // The user is in another program, and what the item opens could otherwise stay behind it.
+            WindowsIntegration.ClaimLastInput();
+            this.Launch(item);
         }
     }
 
@@ -390,7 +421,7 @@ public partial class MainWindow : Window, IDisposable
 
         var launch = ItemLauncher.LaunchAsync(item, asAdministrator);
 
-        if (!_viewModel.IsPinned)
+        if (!this.StaysOpen)
         {
             this.CloseLauncher();
         }
@@ -432,6 +463,8 @@ public partial class MainWindow : Window, IDisposable
     {
         if (_scripts.IsRunning(item))
         {
+            // A macro key can run it while the launcher is closed.
+            this.OpenLauncher();
             this.ShowNotice($"{item.Name} is still running.", "Stop", () => _scripts.Stop(item));
             return;
         }
@@ -439,7 +472,7 @@ public partial class MainWindow : Window, IDisposable
         // Closing the launcher clears the search.
         var arguments = _viewModel.GetArguments(item);
 
-        if (!_viewModel.IsPinned)
+        if (!this.StaysOpen)
         {
             this.CloseLauncher();
         }
@@ -563,6 +596,7 @@ public partial class MainWindow : Window, IDisposable
         }
 
         _viewModel.UpdateResults();
+        this.ApplyHotKeys();
         this.SaveSoon();
     }
 

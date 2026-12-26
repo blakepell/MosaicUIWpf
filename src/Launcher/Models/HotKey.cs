@@ -53,8 +53,8 @@ public sealed record HotKey(ModifierKeys Modifiers, Key Key = Key.None)
             return modifierCount < 2 ? "Press at least two keys together" : null;
         }
 
-        // Without one of these the key could no longer be typed. Function keys are never typed.
-        if ((this.Modifiers & ~ModifierKeys.Shift) == ModifierKeys.None && this.Key is < Key.F1 or > Key.F24)
+        // Without one of these the key could no longer be typed. Function keys and media keys are never typed.
+        if ((this.Modifiers & ~ModifierKeys.Shift) == ModifierKeys.None && !IsFunctionKey(this.Key) && !IsMediaKey(this.Key))
         {
             return "Include Ctrl, Alt, or Windows";
         }
@@ -114,8 +114,21 @@ public sealed record HotKey(ModifierKeys Modifiers, Key Key = Key.None)
         return hotKey.GetProblem() is null ? hotKey : null;
     }
 
+    private static bool IsFunctionKey(Key key) => key is >= Key.F1 and <= Key.F24;
+
+    /// <summary>
+    /// Returns whether a key controls the browser, the volume, or media, or opens a program such as the calculator.
+    /// </summary>
+    private static bool IsMediaKey(Key key) => key is >= Key.BrowserBack and <= Key.LaunchApplication2;
+
     private static string GetName(Key key)
     {
+        if (IsMediaKey(key))
+        {
+            // "BrowserHome" becomes "Browser Home".
+            return string.Concat(key.ToString().Select((x, i) => i > 0 && !char.IsLower(x) ? $" {x}" : x.ToString()));
+        }
+
         switch (key)
         {
             case >= Key.D0 and <= Key.D9:
@@ -164,4 +177,23 @@ internal sealed class HotKeyJsonConverter : JsonConverter<HotKey>
     }
 
     public override void Write(Utf8JsonWriter writer, HotKey value, JsonSerializerOptions options) => writer.WriteStringValue(value.Serialize());
+}
+
+/// <summary>
+/// Saves a hot key that is optional. Text that is not a usable hot key is read as none.
+/// </summary>
+internal sealed class OptionalHotKeyJsonConverter : JsonConverter<HotKey?>
+{
+    public override HotKey? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    {
+        if (reader.TokenType == JsonTokenType.String)
+        {
+            return HotKey.Parse(reader.GetString());
+        }
+
+        reader.Skip();
+        return null;
+    }
+
+    public override void Write(Utf8JsonWriter writer, HotKey? value, JsonSerializerOptions options) => writer.WriteStringValue(value?.Serialize());
 }
