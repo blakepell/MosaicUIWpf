@@ -112,10 +112,52 @@ public class LauncherLibraryTests
         code.Alias = " ed ";
         LaunchItem[] root = [editor, Folder("Work", code), paint];
 
-        Assert.Equal([code, editor], LauncherLibrary.Search(root, "ED"));
-        Assert.Equal([editor, code], LauncherLibrary.Search(root, "e"));
+        // The built-in edit command follows the user's own items.
+        Assert.Equal([code, editor], LauncherLibrary.Search(root, "ED").SkipLast(1));
+        Assert.Equal([editor, code], LauncherLibrary.Search(root, "e").SkipLast(1));
         Assert.Equal([code], LauncherLibrary.Search(root, "vis"));
         Assert.Null(LauncherLibrary.GetArguments(code, "ed file.txt"));
+    }
+
+    [Fact]
+    public void EditCommandFindsItemsToEdit()
+    {
+        var script = new LaunchItem { Kind = LaunchItemKind.Script, Name = "kb", Alias = "know" };
+        var longer = new LaunchItem { Name = "kb add", Target = "a.exe", LaunchCount = 5 };
+        var folder = new LaunchItem { Kind = LaunchItemKind.Folder, Name = "Work" };
+        folder.Items.Add(longer);
+        LaunchItem[] root = [script, folder];
+
+        // An exact name comes before one that is used more.
+        Assert.Equal([script, longer], LauncherLibrary.Search(root, "edit KB").Select(x => x.EditTarget));
+        Assert.Same(script, Assert.Single(LauncherLibrary.Search(root, "Edit know")).EditTarget);
+        Assert.Same(folder, Assert.Single(LauncherLibrary.Search(root, "edit work")).EditTarget);
+        Assert.Empty(LauncherLibrary.Search(root, "edit missing"));
+        Assert.Empty(LauncherLibrary.Search(root, "editkb"));
+
+        // Without a name the command offers itself.
+        foreach (var text in new[] { "ed", "edit", "edit " })
+        {
+            var command = Assert.Single(LauncherLibrary.Search(root, text));
+            Assert.Equal(LaunchItemKind.EditCommand, command.Kind);
+            Assert.Null(command.EditTarget);
+            Assert.Equal("Edit ", LauncherLibrary.Complete(command, text));
+        }
+
+        Assert.Equal("Edit kb", LauncherLibrary.Complete(LauncherLibrary.Search(root, "edit k")[0], "edit k")[..7]);
+    }
+
+    [Fact]
+    public void ItemsNamedLikeTheEditCommandComeFirst()
+    {
+        var own = new LaunchItem { Kind = LaunchItemKind.Script, Name = "edit" };
+        var notes = new LaunchItem { Name = "Notes" };
+        var exact = new LaunchItem { Name = "Edit notes" };
+
+        Assert.Same(own, LauncherLibrary.Search([own, notes], "edit")[0]);
+        Assert.Same(own, LauncherLibrary.Search([own, notes], "edit notes")[0]);
+        Assert.Same(exact, LauncherLibrary.Search([notes, exact], "edit notes")[0]);
+        Assert.Same(notes, LauncherLibrary.Search([notes, exact], "edit note")[0].EditTarget);
     }
 
     [Fact]

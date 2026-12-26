@@ -330,7 +330,12 @@ public partial class MainWindow : Window, IDisposable
     {
         if (GetItem(e.OriginalSource) is { } item)
         {
-            this.ShowItemMenu(item, (FrameworkElement)sender, PlacementMode.MousePoint);
+            // An edit command has no menu of its own, so it shows the one of the item it edits.
+            if ((item.Kind == LaunchItemKind.EditCommand ? item.EditTarget : item) is { } target)
+            {
+                this.ShowItemMenu(target, (FrameworkElement)sender, PlacementMode.MousePoint);
+            }
+
             e.Handled = true;
         }
     }
@@ -371,6 +376,12 @@ public partial class MainWindow : Window, IDisposable
 
     private async void Launch(LaunchItem item, bool asAdministrator = false)
     {
+        if (item.Kind == LaunchItemKind.EditCommand)
+        {
+            this.RunEditCommand(item);
+            return;
+        }
+
         if (item.Kind == LaunchItemKind.Script)
         {
             this.RunScript(item);
@@ -393,6 +404,27 @@ public partial class MainWindow : Window, IDisposable
         {
             this.OpenLauncher();
             this.ShowNotice($"{item.Name} could not be opened. {error}", "Properties", () => this.ShowProperties(item));
+        }
+    }
+
+    /// <summary>
+    /// Opens the editor for a script and the properties of any other item. Without an item, the user can type its name.
+    /// </summary>
+    private void RunEditCommand(LaunchItem command)
+    {
+        if (command.EditTarget is not { } item)
+        {
+            this.CompleteSearch(command);
+        }
+        else if (item.Kind == LaunchItemKind.Script)
+        {
+            this.EditScript(item);
+        }
+        else
+        {
+            // The command is done, and the item's name can be about to change.
+            _viewModel.SearchText = "";
+            this.ShowProperties(item);
         }
     }
 
@@ -861,9 +893,9 @@ public partial class MainWindow : Window, IDisposable
                 ResultsList.SelectedIndex = Math.Clamp(ResultsList.SelectedIndex + step, 0, _viewModel.Results.Count - 1);
                 ResultsList.ScrollIntoView(ResultsList.SelectedItem);
                 return true;
-            case Key.Tab when Keyboard.Modifiers == ModifierKeys.None && ResultsList.SelectedItem is LaunchItem { Kind: LaunchItemKind.Script } script:
-                _viewModel.CompleteScript(script);
-                SearchInput.CaretIndex = SearchInput.Text.Length;
+            case Key.Tab when Keyboard.Modifiers == ModifierKeys.None && ResultsList.SelectedItem is LaunchItem
+                { Kind: LaunchItemKind.Script or LaunchItemKind.EditCommand } script:
+                this.CompleteSearch(script);
                 return true;
             case Key.Enter:
                 if (ResultsList.SelectedItem is LaunchItem item)
@@ -875,6 +907,16 @@ public partial class MainWindow : Window, IDisposable
             default:
                 return false;
         }
+    }
+
+    /// <summary>
+    /// Completes the name of a script or an edit command in the search box, so the user can type what follows it.
+    /// </summary>
+    private void CompleteSearch(LaunchItem item)
+    {
+        _viewModel.CompleteScript(item);
+        SearchInput.Focus();
+        SearchInput.CaretIndex = SearchInput.Text.Length;
     }
 
     private void Window_OnPreviewTextInput(object sender, TextCompositionEventArgs e)

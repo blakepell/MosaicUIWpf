@@ -36,7 +36,12 @@ public enum LaunchItemKind
     /// <summary>
     /// A Mosaic script that the launcher runs itself.
     /// </summary>
-    Script
+    Script,
+
+    /// <summary>
+    /// The launcher's own command that edits an item. It is only a search result and is never saved.
+    /// </summary>
+    EditCommand
 }
 
 /// <summary>
@@ -215,6 +220,12 @@ public sealed class LaunchItem : ObservableObject
         }
     }
 
+    /// <summary>
+    /// Gets the item that an edit command edits, or <see langword="null"/> when the user has not typed which one yet.
+    /// </summary>
+    [JsonIgnore]
+    public LaunchItem? EditTarget { get; init; }
+
     [JsonIgnore]
     public bool IsFolder => this.Kind == LaunchItemKind.Folder;
 
@@ -222,8 +233,18 @@ public sealed class LaunchItem : ObservableObject
     /// Gets what the item opens, which is shown under its name in the search results.
     /// </summary>
     [JsonIgnore]
-    public string Description => this.Kind != LaunchItemKind.Script ? this.Target
-        : ScriptArguments.IsUsedBy(this.Script) ? "Script. Press Tab to type arguments." : "Script";
+    public string Description => this.Kind switch
+    {
+        LaunchItemKind.Script => ScriptArguments.IsUsedBy(this.Script) ? "Script. Press Tab to type arguments." : "Script",
+        LaunchItemKind.EditCommand => this.EditTarget?.Kind switch
+        {
+            null => "Type the name of an item to edit it.",
+            LaunchItemKind.Script => "Open the script editor",
+            LaunchItemKind.Folder => "Open the folder's properties",
+            _ => "Open its properties"
+        },
+        _ => this.Target
+    };
 
     [JsonIgnore]
     public bool HasCustomIcon => !string.IsNullOrEmpty(this.CustomIcon);
@@ -273,6 +294,12 @@ public sealed class LaunchItem : ObservableObject
     {
         get
         {
+            // Every search creates new commands, whose icon would flicker if it loaded in the background.
+            if (this.Kind == LaunchItemKind.EditCommand)
+            {
+                return IconService.EditIcon;
+            }
+
             if (!_iconRequested)
             {
                 _iconRequested = true;

@@ -37,7 +37,7 @@ public sealed class LauncherViewModel : ObservableObject
                     this.UpdateResults();
                 }
 
-                this.UpdateArgumentScript();
+                this.UpdateArgumentItem();
             }
         }
     } = "";
@@ -59,16 +59,16 @@ public sealed class LauncherViewModel : ObservableObject
         {
             if (this.SetProperty(ref field, value))
             {
-                this.UpdateArgumentScript();
+                this.UpdateArgumentItem();
             }
         }
     }
 
     /// <summary>
-    /// Gets the selected script when <see cref="SearchText"/> is its name or alias and a space, so that the user is
-    /// typing its arguments.
+    /// Gets the selected script or edit command when <see cref="SearchText"/> is its name or alias and a space, so that
+    /// the user is typing what it needs. The search box shows its icon.
     /// </summary>
-    public LaunchItem? ArgumentScript { get; private set => this.SetProperty(ref field, value); }
+    public LaunchItem? ArgumentItem { get; private set => this.SetProperty(ref field, value); }
 
     /// <summary>
     /// Gets or sets a value that indicates whether the launcher stays open when it loses focus. This lasts until it closes.
@@ -98,12 +98,14 @@ public sealed class LauncherViewModel : ObservableObject
 
     /// <summary>
     /// Replaces the search text with a script's name or alias and a space, which are followed by any arguments that were already
-    /// typed for it.
+    /// typed for it. An edit command is completed with the name of the item it edits.
     /// </summary>
     public void CompleteScript(LaunchItem script)
     {
         _completedScript = script;
-        _isCompleting = true;
+
+        // An edit command without an item has to look for one.
+        _isCompleting = script.Kind != LaunchItemKind.EditCommand || script.EditTarget is not null;
         this.SearchText = LauncherLibrary.Complete(script, this.SearchText);
         _isCompleting = false;
     }
@@ -113,8 +115,14 @@ public sealed class LauncherViewModel : ObservableObject
     /// </summary>
     public string GetArguments(LaunchItem script) => LauncherLibrary.GetArguments(script, this.SearchText) ?? "";
 
-    private void UpdateArgumentScript()
+    private void UpdateArgumentItem()
     {
-        this.ArgumentScript = this.SelectedResult is { } item && LauncherLibrary.GetArguments(item, this.SearchText) is not null ? item : null;
+        var arguments = this.SelectedResult switch
+        {
+            null => null,
+            { Kind: LaunchItemKind.EditCommand } => LauncherLibrary.GetEditQuery(this.SearchText),
+            var item => LauncherLibrary.GetArguments(item, this.SearchText)
+        };
+        this.ArgumentItem = arguments is null ? null : this.SelectedResult;
     }
 }

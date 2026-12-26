@@ -25,6 +25,11 @@ public sealed record RemovedItem(LaunchItem Item, int Index, LaunchItem? Folder,
 public static class LauncherLibrary
 {
     /// <summary>
+    /// The name of the built-in command that edits the item whose name follows it.
+    /// </summary>
+    private const string EditCommandName = "Edit";
+
+    /// <summary>
     /// Finds the folder that holds an item.
     /// </summary>
     /// <returns>The folder, or <see langword="null"/> when the item is not in a folder.</returns>
@@ -152,6 +157,7 @@ public static class LauncherLibrary
 
     /// <summary>
     /// Finds items by name or alias, best match first, and before them the scripts that the query passes arguments to.
+    /// The built-in edit command is also found, once for each item that it could edit.
     /// </summary>
     /// <param name="root">The launcher's items.</param>
     /// <param name="query">The text the user typed.</param>
@@ -175,17 +181,58 @@ public static class LauncherLibrary
             .ThenByDescending(x => x.LaunchCount)
             .ToList();
 
-        var matches = items.Except(named)
-            .Select(x => (Item: x, Rank: GetRank(x, query)))
+        var matches = FindMatches(items.Except(named), query);
+        var results = GetEditQuery(text) is { Length: > 0 } editQuery
+            ? named.Concat(FindEditCommands(root, editQuery)).Concat(matches)
+            : named.Concat(matches);
+
+        if (EditCommandName.StartsWith(query, StringComparison.OrdinalIgnoreCase))
+        {
+            // It is last, so an item of the user's that is also named "Edit" wins.
+            results = results.Append(new LaunchItem { Kind = LaunchItemKind.EditCommand, Name = EditCommandName });
+        }
+
+        // An item with exactly the typed name or alias comes first, even when a script's name is the start of it.
+        return results.OrderByDescending(x => x.EditTarget is null && IsNamed(x, query)).ToList();
+    }
+
+    /// <summary>
+    /// Returns what follows the edit command in the text the user typed.
+    /// </summary>
+    /// <returns>
+    /// The name to look for, which can be empty, or <see langword="null"/> when the text is not the command and a space.
+    /// </returns>
+    public static string? GetEditQuery(string text)
+    {
+        text = text.TrimStart();
+        return text.Length > EditCommandName.Length && char.IsWhiteSpace(text[EditCommandName.Length])
+               && text.StartsWith(EditCommandName, StringComparison.OrdinalIgnoreCase)
+            ? text[EditCommandName.Length..].Trim()
+            : null;
+    }
+
+    /// <summary>
+    /// Creates an edit command for every item that matches, best match first. Folders are included, because they also
+    /// have properties.
+    /// </summary>
+    private static IEnumerable<LaunchItem> FindEditCommands(IEnumerable<LaunchItem> root, string query)
+    {
+        return FindMatches(root.SelectMany(x => x.Items.Prepend(x)), query)
+            .OrderByDescending(x => IsNamed(x, query))
+            .Select(x => new LaunchItem { Kind = LaunchItemKind.EditCommand, Name = $"{EditCommandName} {x.Name}", EditTarget = x });
+    }
+
+    private static IEnumerable<LaunchItem> FindMatches(IEnumerable<LaunchItem> items, string query)
+    {
+        return items.Select(x => (Item: x, Rank: GetRank(x, query)))
             .Where(x => x.Rank >= 0)
             .OrderBy(x => x.Rank)
             .ThenByDescending(x => x.Item.LaunchCount)
             .ThenBy(x => x.Item.Name, StringComparer.CurrentCultureIgnoreCase)
             .Select(x => x.Item);
-
-        // An item with exactly the typed name or alias comes first, even when a script's name is the start of it.
-        return named.Concat(matches).OrderByDescending(x => GetNames(x).Contains(query, StringComparer.OrdinalIgnoreCase)).ToList();
     }
+
+    private static bool IsNamed(LaunchItem item, string name) => GetNames(item).Contains(name, StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     /// Returns what follows a script's name or alias in the text the user typed.
@@ -201,12 +248,17 @@ public static class LauncherLibrary
 
     /// <summary>
     /// Returns the text that Tab puts in the search box for a script: its name or alias and a space, followed by any
-    /// arguments that were already typed for it.
+    /// arguments that were already typed for it. For an edit command it is the command and the name of the item.
     /// </summary>
-    /// <param name="script">The script.</param>
+    /// <param name="script">The script or edit command.</param>
     /// <param name="text">The text the user typed.</param>
     public static string Complete(LaunchItem script, string text)
     {
+        if (script.Kind == LaunchItemKind.EditCommand)
+        {
+            return $"{EditCommandName} {script.EditTarget?.Name.Trim()}";
+        }
+
         var query = text.Trim();
         var names = GetNames(script).ToList();
 

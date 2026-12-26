@@ -71,7 +71,7 @@
                     VerticalAlignment="Center"
                     AutomationProperties.Name="Search"
                     Style="{StaticResource LauncherSearch}"
-                    Tag="{Binding ArgumentScript}"
+                    Tag="{Binding ArgumentItem}"
                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                     Watermark="Search your programs" />
 

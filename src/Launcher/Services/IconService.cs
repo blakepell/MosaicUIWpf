@@ -28,6 +28,12 @@ internal static class IconService
 
     private static readonly Lazy<ImageSource> LinkIcon = new(() => LoadAsset("link-48.png"));
     private static readonly Lazy<ImageSource> ScriptIcon = new(() => LoadAsset("javascript-48.png"));
+    private static readonly Lazy<ImageSource> EditCommandIcon = new(() => LoadAsset("edit-property-48.png"));
+
+    /// <summary>
+    /// Gets the icon of the command that edits an item.
+    /// </summary>
+    public static ImageSource EditIcon => EditCommandIcon.Value;
 
     /// <summary>
     /// Returns whether an icon is the general one for addresses, which stands in until a website's own icon is known.
